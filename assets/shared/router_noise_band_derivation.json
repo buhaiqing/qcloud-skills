@@ -1,0 +1,44 @@
+{
+  "computed_at": "2026-09-26",
+  "method": "per-skill per-query flip rate stddev (1/(positives*16))",
+  "sample": "audit-results/router-confusion.json (N=31 scored skills)",
+  "stats": {
+    "n_scoreable_skills": 31,
+    "fleet_p50_step_pp": 0.625,
+    "fleet_p95_step_pp": 1.0417,
+    "fleet_max_step_pp": 2.0833,
+    "interpretation": "One flipped query moves the *fleet-average* top1 by 1/(positives*16) percentage points. p50=0.6250pp, p95=1.0417pp, max=2.0833pp. The 1.5pp fleet-level floor sits just above p95 and well below max, so it absorbs ~95% of single-query flips and still trips on a measurable regression in even the smallest skills."
+  },
+  "applied": {
+    "fleet_noise_band_pp": 1.5,
+    "meaningful_regression_pp": 2.5,
+    "rationale": "Effective fail floor = 0.28 - 0.015 - 0.025 = 0.240. The 1.5pp noise band absorbs the p95 single-flip step so a one-query move inside a single skill cannot trip the gate; the 2.5pp meaningful-regression adds a second margin so a coherent regression (several skills flipping together, or one skill flipping twice) still trips. Together they form a 4pp effective_floor band around the ratchet that distinguishes 'noise' from 'regression'."
+  },
+  "per_skill_excerpt": {
+    "qcloud-agsx-ops": {
+      "top1": 0.0,
+      "positives": 9,
+      "step_pp": 0.6944
+    },
+    "qcloud-apigw-ops": {
+      "top1": 0.0,
+      "positives": 7,
+      "step_pp": 0.8929
+    },
+    "qcloud-cam-ops": {
+      "top1": 0.0,
+      "positives": 20,
+      "step_pp": 0.3125
+    },
+    "qcloud-cbs-ops": {
+      "top1": 0.5,
+      "positives": 10,
+      "step_pp": 0.625
+    },
+    "qcloud-ccn-ops": {
+      "top1": 0.05,
+      "positives": 20,
+      "step_pp": 0.3125
+    }
+  }
+}

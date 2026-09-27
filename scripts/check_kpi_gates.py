@@ -104,14 +104,14 @@ class AggregateVerdict:
     note: str
 
 
-def aggregate(results):
+def aggregate(results: list[KpiResult]) -> AggregateVerdict:
     """H-50: downgrade any non-pass status. A single skipped rule used to let a
     CI job go green while one of its guards never ran — the silent-skip defect
     this function exists to eliminate.
 
-    Precedence:
+    Precedence (any one of these escalates to a non-pass verdict):
       - any status == "fail"  -> ("fail", 1, f"{n_fail} rule(s) failed")
-      - any status == "skip"  -> ("warn", 1, f"{n_skip} rule(s) skipped (silent degradation)")
+      - any status == "skip"  -> ("warn", 1, f"{n_skip} rule(s) skipped")
       - otherwise             -> ("pass", 0, "all pass")
     """
     statuses = [r.status for r in results]
