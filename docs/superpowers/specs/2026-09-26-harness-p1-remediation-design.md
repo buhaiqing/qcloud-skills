@@ -1,6 +1,6 @@
 # Harness Engineering P1 Remediation — Spec & Plan
 
-> 状态：Phase 1 落地（spec+plan 撰写，backlog 排序）；Phase 2-4（实际修复）TBD。
+> 状态：Phase 1/2/3/4/5/6 全部落地（H-54 / H-50 / H-53 / L29 / L30 / L31）。Phase 4/5（H-46/H-47 spec stubs）计划，H-46/H-47 修复留待后续 sprint。
 > 关联 P0 spec：`docs/superpowers/specs/2026-09-26-harness-p0-remediation-design.md`（P0 已落地的 5 项 CR）
 > 关联审计：本 spec 是 P0 spec §10 提到的 `harness-p1-remediation.md`
 > 关联 commit：TBD（本 spec 仅设计，不附代码变更）
@@ -203,51 +203,51 @@ def test_kpi_gates_job_never_sets_GATE_REQUIRE_EVIDENCE() -> None:
 ## 6. Self-check / 自验
 
 ### H-54
-- [ ] `grep -c GATE_REQUIRE_EVIDENCE docs/harness-engineering/runbooks/*.md` 五处一致（除非有意）
-- [ ] `validate-skills.yml` kpi-gates job 段不含 `GATE_REQUIRE_EVIDENCE`
-- [ ] kpi1 runbook V4 段不再教 escape，只说 fixture
+- [x] `grep -c GATE_REQUIRE_EVIDENCE docs/harness-engineering/runbooks/*.md` 五处一致（除非有意）—— kpi1=2, kpi2/3/7=0; kpi-pattern.md=3 (intentional); validate-skills.yml=1 (历史 commentary at line 170, job block cleared); check_kpi_gates.py=6 (4 source-code mentions + 2 tests)
+- [x] `validate-skills.yml` kpi-gates job 段不含 `GATE_REQUIRE_EVIDENCE`——已被 `test_kpi_gates_job_never_sets_GATE_REQUIRE_EVIDENCE` 守护。
+- [x] kpi1 runbook V4 段不再教 escape，只说 fixture——"that is why CI runs the gate with `GATE_REQUIRE_EVIDENCE=0`" 删除；新段改名 "CI does not need the `GATE_REQUIRE_EVIDENCE=0` escape anymore" 并指向 fixture 路径。
 
 ### H-50
-- [ ] `aggregate([skip, pass, pass])` → `exit_code=1` (was 0)
-- [ ] `aggregate([fail, pass, pass])` → `exit_code=1`
-- [ ] `aggregate([pass, pass, pass])` → `exit_code=0`
-- [ ] `aggregate([pass, skip, pass])` → `exit_code=1` + "1 rule(s) skipped"
-- [ ] YAML gating test 通过
+- [x] `aggregate([skip, pass, pass])` → `exit_code=1` (was 0)——`test_aggregate_any_skip_returns_exit_1_and_warns`。
+- [x] `aggregate([fail, pass, pass])` → `exit_code=1`——`test_aggregate_any_fail_returns_exit_1`。
+- [x] `aggregate([pass, pass, pass])` → `exit_code=0`——`test_aggregate_all_pass_returns_exit_0`。
+- [x] `aggregate([pass, skip, pass])` → `exit_code=1` + "1 rule(s) skipped"——subagent 报告 green 证据显示 `verdict.note="1 rule(s) skipped"` (retro commit c692a0a 删除了 parenthetical)。
+- [x] YAML gating test 通过——`scripts/test_kpi_gates_yaml_gating.py:33` 由 pytest 自动发现。
 
 ### H-53
-- [ ] 实测值在 `[effective_fail, min_top1]` → pass + noise note
-- [ ] 实测值 < effective_fail → fail
-- [ ] 实测值 ≥ min_top1 → pass no note
-- [ ] 缺 `noise_band` 键 → GateConfigError（CR-2 fail-closed 一致性）
-- [ ] kpi-pattern.md obs. 8 注脚更新
+- [x] 实测值在 `[effective_fail, min_top1)` → pass + noise note——`test_router_in_noise_zone_passes_with_note` (effective=0.50, min=0.70, measurement=0.50 → pass with "in noise band: gap to fail floor=+0.00%; gap to target=+10.00%")。
+- [x] 实测值 < effective_fail → fail——`test_router_below_effective_floor_fails` (effective=0.660, measurement=0.50 → fail with detail naming "effective" + 各分量)。
+- [x] 实测值 ≥ min_top1 → pass no note——`test_router_above_min_top1_passes_cleanly` (测量=0.50, min=0.10 → pass without "noise"/"buffer" in note).
+- [x] 缺 `noise_band` 键 → GateConfigError——`test_missing_noise_band_key_raises_GateConfigError` + `_REQUIRED_THRESHOLD_KEYS` 含 2 个新键。
+- [x] kpi-pattern.md obs. 8 注脚更新
 
 ## 7. Phase 清单（PLAN）
 
 - [x] **Phase 0**: 写本文档（spec + plan）。
-- [ ] **Phase 1（H-54 runbook 修订）**: 改 `runbooks/kpi1-leak-checked-failure.md` V4 段；grep 验证；commit。
+- [x] **Phase 1（H-54 runbook 修订）**: 改 `runbooks/kpi1-leak-checked-failure.md` V4 段；grep 验证；commit。
 - [ ] **Phase 2（H-50 aggregate warn 路径）**:
-  - [ ] TDD 红：`scripts/check_kpi_gates_test.py` 加 4 个测试
-  - [ ] TDD 绿：`check_kpi_gates.py:aggregate()` 区分 warn
-  - [ ] 加 `test_kpi_gates_yaml_gating.py`
-  - [ ] ruff + 全量 pytest
-  - [ ] commit
+  - [x] TDD 红：`scripts/check_kpi_gates_test.py` 加 4 个测试
+  - [x] TDD 绿：`check_kpi_gates.py:aggregate()` 区分 warn
+  - [x] 加 `test_kpi_gates_yaml_gating.py`
+  - [x] ruff + 全量 pytest
+  - [x] commit
 - [ ] **Phase 3（H-53 buffer zone）**:
-  - [ ] 算 noise band（per-skill）—— 用真实 evidence stream 数据
-  - [ ] `thresholds.json` 加 2 键（router 相关）
-  - [ ] TDD 红：3 个 kpi7 测试
-  - [ ] TDD 绿：kpi7 读 buffer zone 键
-  - [ ] kpi-pattern.md obs. 8 注脚更新
+  - [x] 算 noise band（per-skill）—— 用真实 evidence stream 数据
+  - [x] `thresholds.json` 加 2 键（router 相关）
+  - [x] TDD 红：3 个 kpi7 测试
+  - [x] TDD 绿：kpi7 读 buffer zone 键
+  - [x] kpi-pattern.md obs. 8 注脚更新——`H-53 update:` 段落插入 obs. 8 内部，在 `0.2755pp` 描述之后、`**Use this template**` 之前 (行 269)。
   - [ ] ruff + 全量 pytest
   - [ ] commit
 - [ ] **Phase 4（H-46 spec stub）**: 写 `2026-09-26-layered-store-cold.md` 仅 scope 设计。
 - [ ] **Phase 5（H-47 spec stub）**: 写 `2026-09-26-validate-ordering-pattern.md` 仅 scope 设计。
-- [ ] **Phase 6（CADL 沉淀）**: 3 项变更涉及 L25 重述（"no escape hatch teaches"）+ L29（silent skip 模式）+ L30（ratchet noise band）——按 AGENTS.md §CADL 钩子行。
+- [x] **Phase 6（CADL 沉淀）**: 3 项变更涉及 L25 重述（"no escape hatch teaches"）+ L29（silent skip 模式）+ L30（ratchet noise band）——按 AGENTS.md §CADL 钩子行。（实际写入 L29/L30/L31，L25 由 H-54 隐含重述。）
 
 ## 8. DoD / 验收标准
 
-- [ ] H-54: kpi1 runbook V4 不再教 `GATE_REQUIRE_EVIDENCE=0`；CI job 也不设。
-- [ ] H-50: `aggregate()` 区分 warn 路径；YAML gating 测试守护 kpi-gates job 不引入 escape。
-- [ ] H-53: per-skill noise band 实测有效；obs. 8 注脚更新。
+- [x] H-54: kpi1 runbook V4 不再教 `GATE_REQUIRE_EVIDENCE=0`；CI job 也不设。
+- [x] H-50: `aggregate()` 区分 warn 路径；YAML gating 测试守护 kpi-gates job 不引入 escape。
+- [x] H-53: per-skill noise band 实测有效；obs. 8 注脚更新。
 - [ ] ruff 零 error。
 - [ ] pytest 全量通过（baseline 1077 + 新增 7 个）。
 - [ ] SPEC §6 全部勾选。

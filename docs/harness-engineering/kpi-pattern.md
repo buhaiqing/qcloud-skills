@@ -276,6 +276,15 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 > 1.5pp fleet-level floor is a 95th-percentile worst case, not a guardrail
 > for any single skill.
 
+> **H-54 follow-up (intentional mentions):** `GATE_REQUIRE_EVIDENCE` also
+> appears in §"Skip-aware" attribute-row (line ~175) and the surrounding
+> documentation paragraphs. These describe the escape's *behaviour*, not
+> how to use it; the spec §3.1 §DoD allows the inconsistency because
+> removing all three would erase the documented *what-does-the-escape-do*
+> guidance. The "do not use it in CI" stance lives in the runbook
+> (kpi1-leak-checked-failure.md V4 paragraph) and the dedicated
+> `test_kpi_gates_job_never_sets_GATE_REQUIRE_EVIDENCE` guardrail.
+
 **Use this template to score your own KPIs.** A KPI with two ⚠️ rows
 is acceptable; four is a smell. If a KPI has ⚠️ on Failure-mode-defined
 AND Drift-detectable, treat it as a known-loose KPI and schedule a
