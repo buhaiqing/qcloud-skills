@@ -55,7 +55,6 @@ jobs:
 
       - name: Affected skills regression (informational)
         run: python3 scripts/ci_affected_skills.py --from-git
-        continue-on-error: true
         # NOTE: signal only; lists qcloud-*-ops skills touched by the diff, never blocks merges
 
       - name: GCL runner smoke test (structural critic, stubbed tccli)
@@ -98,9 +97,7 @@ jobs:
       - name: Skill quality score (informational)
         run: |
           python3 scripts/skill_quality_score.py score --json \
-            --since-hours 720 \
-            2>&1 | head -50 || true
-        continue-on-error: true
+            --since-hours 720
         # NOTE: signal only; aggregates per-skill upgrade_signal from audit-results/.
         # Skips gracefully when no traces exist (L10 convergence gate). Runs are
         # graded by Critic mode: a structural-only-fallback run (LLM Critic failed)
@@ -108,8 +105,8 @@ jobs:
 
       - name: Pattern anomaly detection (non-blocking alerts)
         run: |
-          python3 scripts/pattern_anomaly_detect.py | tee audit-results/pattern-anomaly-$(date +%Y%m%d).json || true
-        continue-on-error: true
+          set -o pipefail
+          python3 scripts/pattern_anomaly_detect.py | tee audit-results/pattern-anomaly-$(date +%Y%m%d).json
         # NOTE: script outputs to stdout/stderr only; does not block merges
 
       - name: Upload audit-results for the kpi-gates job
@@ -215,3 +212,17 @@ jobs:
   # Required-status-check name. Pull requests see a single green tick only
   # when BOTH jobs pass; a red `validate` blocks the merge via the parent
   # job, a red `kpi-gates` blocks via this job.
+  # Single required status check aggregating both jobs so a green tick means
+  # the whole pipeline (validate + kpi-gates) actually ran and passed.
+  ci-complete:
+    needs: [validate, kpi-gates]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assert both upstream jobs succeeded
+        run: |
+          set -euo pipefail
+          echo "validate=${{ needs.validate.result }}"
+          echo "kpi-gates=${{ needs.kpi-gates.result }}"
+          test "${{ needs.validate.result }}" = "success"
+          test "${{ needs.kpi-gates.result }}" = "success"

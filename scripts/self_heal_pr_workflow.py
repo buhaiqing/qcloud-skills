@@ -369,25 +369,31 @@ class SelfHealPRWorkflow:
         original = content
         lines = content.splitlines()
         new_lines: list[str] = []
+        count_idx = None
         i = 0
         while i < len(lines):
             line = lines[i]
+            if line.strip().startswith("|") and "Count" in line:
+                hdr = [c.strip().strip("`").lower() for c in line.split("|")]
+                for idx, name in enumerate(hdr):
+                    if name == "count":
+                        count_idx = idx
+                        break
             if (
                 re.match(r"\|\s*`?" + re.escape(skill) + r"`?\s*\|", line, re.IGNORECASE)
                 and error_code
                 and error_code.lower() in line.lower()
             ):
                 cells = [c.strip() for c in line.split("|")]
-                # cells[-1] is empty (trailing |), cells[-2] is last content
+                idx = count_idx if count_idx is not None else (len(cells) - 2)
                 try:
-                    count = int(cells[-2])
+                    count = int(cells[idx])
                 except (ValueError, IndexError):
                     count = 1
                 if count <= 1:
-                    # Remove the row
                     i += 1
                     continue
-                cells[-2] = str(count - 1)
+                cells[idx] = str(count - 1)
                 new_lines.append("|" + "|".join(cells) + "|")
                 i += 1
                 continue

@@ -448,6 +448,15 @@ def merge_failure_batch(
             warm[key]["last_seen"] = now
             hot[key] = warm[key]
             del warm[key]
+        elif key in cold:
+            # Cold hit (H-46): do not create a duplicate in hot. Reconcile in place;
+            # revive to hot only if recently seen again.
+            gap = _days_between(cold[key].get("last_seen", ""), now)
+            _reconcile_count(cold[key], src)
+            cold[key]["last_seen"] = now
+            if gap <= SILENCE_THRESHOLD_DAYS:
+                hot[key] = cold[key]
+                del cold[key]
         else:
             # Fresh entry in hot. Also reached when the key is in warm but the
             # gap is too wide to revive; the stale warm copy is left where it is,
@@ -807,13 +816,6 @@ def main() -> int:
         hot, warm, cold = load_all_layers()
         old_hot = len(hot)
         hot, warm, cold = merge_failure_batch(new_patterns, hot, warm, cold)
-        errors = self_verify_failure(hot, warm, cold)
-        if errors:
-            print("SELF-VERIFICATION FAILED:", file=sys.stderr)
-            for e in errors:
-                print(f"  {e}", file=sys.stderr)
-            if not args.dry_run:
-                return 1
         # HOT_PATH *is* docs/failure-patterns.md, so the 200-LINE cap AGENTS.md
         # makes P0 applies here too. HOT_LIMIT caps rows and 200 rows render as
         # ~214 lines, so the row cap alone breaches the budget this file's own
@@ -831,6 +833,14 @@ def main() -> int:
         for key in snapshot.keys() - hot.keys():
             warm.setdefault(key, snapshot[key])
         capped = len(snapshot) - len(hot)
+        # Self-verify AFTER demotion so V2 (warm cap) reflects post-demotion state (H-47).
+        errors = self_verify_failure(hot, warm, cold)
+        if errors:
+            print("SELF-VERIFICATION FAILED:", file=sys.stderr)
+            for e in errors:
+                print(f"  {e}", file=sys.stderr)
+            if not args.dry_run:
+                return 1
         new_hot = len(hot) - old_hot
         total_hits = sum(p.get("count", 0) for p in {**hot, **warm, **cold}.values())
         print(

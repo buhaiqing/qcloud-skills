@@ -19,7 +19,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "audit-results"
-AUDIT.mkdir(exist_ok=True)
 
 # The value is usually separated from the key by quotes, colons, `=` or spaces
 # (`--secretKey abc`, `"secretKey": "abc"`); requiring it to be concatenated
@@ -46,9 +45,23 @@ def is_destructive(plan_text: str) -> bool:
 def preflight(plan_text: str, human_token: str | None) -> dict:
     destructive = is_destructive(plan_text)
     decision = {"destructive": destructive, "allowed": True, "reason": ""}
+    import os as _os
+    decision["context_scope"] = {
+        "region": _os.environ.get("TENCENTCLOUD_REGION"),
+        "tenant": _os.environ.get("QCLOUD_TENANT"),
+        "env": _os.environ.get("QCLOUD_ENV", "default"),
+    }
+    try:
+        from hitl_approval import classify_action
+        tier = classify_action(plan_text, "high" if destructive else "info")
+        decision["approval_tier"] = tier.value
+    except Exception:  # noqa: BLE001
+        decision["approval_tier"] = "auto"
     if destructive and not human_token:
         decision["allowed"] = False
         decision["reason"] = "destructive op requires human-issued confirmation token"
+        if decision.get("approval_tier") == "auto":
+            decision["approval_tier"] = "human_review"
     return decision
 
 
@@ -74,8 +87,31 @@ def post_record(record: dict, span_id: str | None = None) -> Path:
     """
     if span_id is not None:
         record = {**record, "span_id": span_id}
-    # JSONL append: one line per emission, same run_id appends rather than overwrites.
+    AUDIT.mkdir(parents=True, exist_ok=True)
     out = AUDIT / f"evidence-{record['run_id']}.jsonl"
+    # Lineage: chain records via sha256 of the previous line (tamper evidence).
+    prev_hash = None
+    if out.exists() and out.stat().st_size > 0:
+        try:
+            with out.open("rb") as f:
+                size = f.seek(0, 2) or f.tell()
+                chunk_size = min(size, 4096)
+                f.seek(size - chunk_size)
+                tail = f.read().decode("utf-8", errors="replace")
+            lines = [ln for ln in tail.splitlines() if ln.strip()]
+            if lines:
+                prev_hash = hashlib.sha256(lines[-1].encode("utf-8")).hexdigest()[:16]
+        except (OSError, ValueError):
+            prev_hash = None
+    if prev_hash is not None:
+        record = {**record, "prev_hash": prev_hash}
+    # Rotation: keep individual evidence files under ~5 MB.
+    if out.exists() and out.stat().st_size > 5 * 1024 * 1024:
+        rotated = out.with_suffix(out.suffix + ".1")
+        try:
+            out.replace(rotated)
+        except OSError:
+            pass
     masked = mask_trace(record)
     with out.open("a", encoding="utf-8") as f:
         f.write(json.dumps(masked, ensure_ascii=False) + "\n")
