@@ -37,6 +37,12 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 | Preview evidence | `PreviewRegistryRecord` | ResolvedVersionId captured | HALT; preview before approve |
 | User confirmation | Explicit confirmation with IDs+Comment | Confirmed | HALT |
 
+**Safety gate (MUST, in order):**
+
+1. **MUST** preview or identify the target version (`VersionId`/resolved version) before approval.
+2. **MUST** obtain explicit confirmation with RegistryId, RecordId, VersionId, Comment.
+3. **MUST NOT** approve without user-confirmed comment and target version.
+
 ### Execution — CLI (primary)
 
 ```bash
@@ -55,6 +61,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § ApproveRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `Version`, `RequestId`.
 2. Re-query record/version state to confirm approval transition.
+3. Confirm approved version state via `DescribeRegistryRecordVersionList` / `DescribeRegistryRecord`.
 
 ### Failure Recovery
 
@@ -99,6 +106,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CancelRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `Version`, `RequestId`.
 2. Re-query record/version state to confirm approval transition.
+3. Confirm version state changed; capture RequestId.
 
 ### Failure Recovery
 
@@ -120,6 +128,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CancelRegistryRecord.
 |-------|--------|----------|------------|
 | tccli/SDK ready | `tccli ags help` or Python SDK import | Available | Auto-upgrade tccli (confirm) or SDK fallback |
 | Credentials | env vars set | Non-empty | HALT |
+| Name/ApprovalMode | User provides name; ApprovalMode valid if set | Valid | Ask user / fix |
 
 ### Execution — CLI (primary)
 
@@ -136,6 +145,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateRegistry.
 
 1. Capture `$.Response.RequestId` and key fields: `RegistryId`, `Registry`, `RequestId`.
 2. Re-query Describe API to confirm expected state/fields.
+3. Capture `$.Response.RegistryId` and confirm with `DescribeRegistry`.
 
 ### Failure Recovery
 
@@ -159,6 +169,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateRegistry.
 | Credentials | env vars set | Non-empty | HALT |
 | Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
 | Sensitive URL handling | Mask UploadURL/DownloadURL in trace | Planned | Security gate |
+| Source params | Name, DescriptorType, and one valid source | Valid | Ask/fix |
 
 ### Execution — CLI (primary)
 
@@ -177,7 +188,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `RecordId`, `Record`, `Version`, `UploadURL`, `ExpireTime`, `ContentStatus`.
 2. **Mask any presigned URL** (`<masked-presigned-url>`); record ExpireTime/SHA256/ResolvedVersionId/ContentStatus as applicable.
-2. Re-query Describe API to confirm expected state/fields.
+3. Re-query Describe API to confirm expected state/fields.
 
 ### Failure Recovery
 
@@ -202,6 +213,12 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateRegistryRecord.
 | Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
 | User confirmation | Explicit confirmation with scope/IDs | Confirmed | HALT |
 
+**Safety gate (MUST, in order):**
+
+1. **MUST** obtain explicit confirmation with `{{user.registry_id}}` and registry name.
+2. **MUST** check records/impact (list records or warn irreversible deletion).
+3. **MUST NOT** proceed without clear user assent.
+
 ### Execution — CLI (primary)
 
 ```bash
@@ -217,6 +234,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteRegistry.
 
 1. Capture `$.Response.RequestId` and key fields: `RequestId`.
 2. Confirm target absent via Describe/List API.
+3. Confirm registry absent via `DescribeRegistry` / `DescribeRegistryList`.
 
 ### Failure Recovery
 
@@ -243,6 +261,12 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteRegistry.
 | User confirmation | Explicit confirmation with scope/IDs | Confirmed | HALT |
 | Scope clarified | Whole record vs VersionId | User chose | Ask user |
 
+**Safety gate (MUST, in order):**
+
+1. **MUST** obtain explicit confirmation with RegistryId, RecordId, and optional VersionId.
+2. **MUST** display whether deleting whole record or a specific version.
+3. **MUST NOT** proceed without clear user assent.
+
 ### Execution — CLI (primary)
 
 ```bash
@@ -259,6 +283,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `RequestId`.
 2. Confirm target absent via Describe/List API.
+3. Confirm record/version absent via Describe APIs.
 
 ### Failure Recovery
 
@@ -297,6 +322,10 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistry.
 
 1. Capture `$.Response.RequestId` and key fields: `Registry`, `RequestId`.
 
+### Present to User
+
+Show RegistryId, Name, ApprovalMode, Description, Status/metadata as returned.
+
 ### Failure Recovery
 
 | Error pattern | Max retries | Backoff | Agent Action |
@@ -334,6 +363,13 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryAuditLogList
 
 1. Capture `$.Response.RequestId` and key fields: `AuditLogSet`, `TotalCount`, `RequestId`.
 
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| AuditLogSet | `$.Response.AuditLogSet[]` | Audit events |
+| TotalCount | `$.Response.TotalCount` | Pagination total |
+
 ### Failure Recovery
 
 | Error pattern | Max retries | Backoff | Agent Action |
@@ -368,6 +404,14 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryList.
 ### Post-execution Validation
 
 1. Capture `$.Response.RequestId` and key fields: `RegistrySet`, `TotalCount`, `RequestId`.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| RegistryId | `$.Response.RegistrySet[].RegistryId` | Registry identifier |
+| Name | `$.Response.RegistrySet[].Name` | Registry name |
+| TotalCount | `$.Response.TotalCount` | Pagination total |
 
 ### Failure Recovery
 
@@ -408,6 +452,10 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `Record`, `Version`, `ResolvedBy`, `ResolvedLabel`, `RequestId`.
 
+### Present to User
+
+Show Record, Version, ResolvedBy/ResolvedLabel when returned.
+
 ### Failure Recovery
 
 | Error pattern | Max retries | Backoff | Agent Action |
@@ -444,6 +492,13 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryRecordList.
 ### Post-execution Validation
 
 1. Capture `$.Response.RequestId` and key fields: `RecordSet`, `TotalCount`, `RequestId`.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| RecordId | `$.Response.RecordSet[].RecordId` | Record identifier |
+| TotalCount | `$.Response.TotalCount` | Pagination total |
 
 ### Failure Recovery
 
@@ -482,6 +537,13 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryRecordVersio
 
 1. Capture `$.Response.RequestId` and key fields: `VersionSet`, `TotalCount`, `RequestId`.
 
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| VersionId | `$.Response.VersionSet[].VersionId` | Version identifier |
+| TotalCount | `$.Response.TotalCount` | Pagination total |
+
 ### Failure Recovery
 
 | Error pattern | Max retries | Backoff | Agent Action |
@@ -505,6 +567,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryRecordVersio
 | Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
 | Record exists | `DescribeRegistryRecord` | Found | HALT; verify RecordId |
 | Sensitive URL handling | Mask UploadURL/DownloadURL in trace | Planned | Security gate |
+| Record/version resolvable | RegistryId/RecordId and optional VersionId/Label | Valid | Ask/fix |
 
 ### Execution — CLI (primary)
 
@@ -590,6 +653,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § GetSkillPackageUploadURL.
 | Credentials | env vars set | Non-empty | HALT |
 | Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
 | Record exists | `DescribeRegistryRecord` | Found | HALT; verify RecordId |
+| Record/version resolvable | RegistryId/RecordId and optional VersionId/Label | Valid | Ask/fix |
 
 ### Execution — CLI (primary)
 
@@ -650,6 +714,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § RejectRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `Version`, `RequestId`.
 2. Re-query record/version state to confirm approval transition.
+3. Confirm version state changed; capture RequestId.
 
 ### Failure Recovery
 
@@ -690,7 +755,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § SyncRegistryRecord.
 ### Post-execution Validation
 
 1. Capture `$.Response.RequestId` and key fields: `SyncStatus`, `ResolvedVersionId`, `CreatedVersion`, `Record`, `LastSyncTime`, `ErrorCode`.
-2. Inspect `SyncStatus`; if `FAILED`, surface `ErrorCode` and `ErrorMessage`, do not report success.
+2. Inspect `SyncStatus`; if `FAILED`, surface `ErrorCode`/`ErrorMessage` and RequestId; do not report success.
 
 ### Failure Recovery
 
@@ -714,6 +779,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § SyncRegistryRecord.
 | tccli/SDK ready | `tccli ags help` or Python SDK import | Available | Auto-upgrade tccli (confirm) or SDK fallback |
 | Credentials | env vars set | Non-empty | HALT |
 | Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
+| Description | User provides new Description | Non-empty string | Ask user |
 
 ### Execution — CLI (primary)
 
@@ -731,6 +797,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § UpdateRegistry.
 
 1. Capture `$.Response.RequestId` and key fields: `Registry`, `RequestId`.
 2. Re-query Describe API to confirm expected state/fields.
+3. Re-query `DescribeRegistry` and confirm Description changed.
 
 ### Failure Recovery
 
@@ -755,6 +822,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § UpdateRegistry.
 | Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
 | Record exists | `DescribeRegistryRecord` | Found | HALT; verify RecordId |
 | Sensitive URL handling | Mask UploadURL/DownloadURL in trace | Planned | Security gate |
+| Change intent | User confirms fields/source/label mutations | Confirmed | Ask user |
 
 ### Execution — CLI (primary)
 
@@ -772,7 +840,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § UpdateRegistryRecord.
 
 1. Capture `$.Response.RequestId` and key fields: `Record`, `Version`, `UploadURL`, `ExpireTime`, `ContentStatus`, `RequestId`.
 2. **Mask any presigned URL** (`<masked-presigned-url>`); record ExpireTime/SHA256/ResolvedVersionId/ContentStatus as applicable.
-2. Re-query Describe API to confirm expected state/fields.
+3. Re-query Describe API to confirm expected state/fields.
 
 ### Failure Recovery
 

@@ -30,8 +30,10 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | tccli/SDK ready | `tccli ags help` or Python SDK import | Available | Auto-upgrade tccli (confirm) or SDK fallback |
-| Credentials | env vars set | Non-empty | HALT |
-| Quota | DescribeSandboxToolList | Tool count < quota | HALT; request quota |
+| Python SDK | `pip show tencentcloud-sdk-python` | Version ≥ 3.0.1300 | `pip install tencentcloud-sdk-python` |
+| Credentials | `test -n "$TENCENTCLOUD_SECRET_ID"` | Non-empty | HALT; user configures env |
+| Region | `TENCENTCLOUD_REGION` set or use default | `ap-guangzhou` supported | Suggest valid region |
+| Quota | Call DescribeSandboxToolList | Tool count < quota | HALT; user raises quota |
 
 ### Execution — CLI (primary)
 

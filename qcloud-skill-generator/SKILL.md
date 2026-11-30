@@ -390,24 +390,47 @@ thresholds:
 
 **预估节省**：~200–400 Token/文件
 
-### TE-6: 消除跨文件重复流程
+### TE-6: eliminate duplicated flows across files
 
-**规则**：Pre-flight → Execute → Validate → Recover 流程仅在 `SKILL.md` 中完整定义，`references/` 和 `assets/` 中不重复相同流程。GCL 的 Generator/Critic/Orchestrator 共享骨架集中在 [`references/gcl-prompt-backbone.md`](references/gcl-prompt-backbone.md)；各 product skill 的 `references/prompt-templates.md` 仅保留 **§5 产品 anti-patterns**（§1–§3 链接 backbone，**§4 安全规则见 `references/rubric.md` §4**，不在 prompt-templates 重复 per-op 表）；维护脚本：`scripts/te6_gcl_compress.py`。
+**Rule**: a given flow may exist in **exactly one** place. `SKILL.md` and `references/`/`assets/` must not each hold a copy — **which side is authoritative is decided by when the content is consumed**:
+
+- **Always loaded with the skill** (the agent reads it on every invocation) → belongs in `SKILL.md`.
+- **Loaded on demand** (per-operation execution flows, GCL prompts, rubric detail) → belongs in `references/`; `SKILL.md` keeps a **pointer plus anchor**, never an inline copy.
+
+**Per-operation flows**: the authority is `references/execution-flows.md`, where one `## Operation: <ApiName>` section covers one API. `SKILL.md` **must not** write a `### Operation:` stub per API — that makes the always-loaded payload grow linearly with the API count, and creates a two-end contract with `execution-flows.md` (adding or removing an API means editing both places, so they drift). `SKILL.md` keeps only: the four-phase contract (Pre-flight → Execute → Validate → Recover), the **API-name-to-anchor lookup convention**, a safety-gate table for destructive operations (with anchors), and a pointer to `references/rubric.md` §4.
+
+The shared GCL Generator/Critic/Orchestrator skeleton lives in [`references/gcl-prompt-backbone.md`](references/gcl-prompt-backbone.md); each product skill's `references/prompt-templates.md` keeps only **§5 product anti-patterns** (§1–§3 link the backbone, **§4 safety rules live in `references/rubric.md` §4**, and prompt-templates never repeats the per-op table); maintenance script: `scripts/te6_gcl_compress.py`.
 
 ```markdown
-# ❌ 重复：execution-environment.md 中再次出现完整流程
+# ❌ Duplicated: execution-environment.md repeats the full flow
 ## Installation Flow
 1. Pre-flight: check Python...
 2. Execute: pip install...
 3. Validate: tccli --version...
 4. Recover: retry with...
 
-# ✅ 单一真相来源：仅在 SKILL.md 定义，引用文件只存唯一内容
-references/execution-environment.md → 仅含安装命令和环境变量表
-assets/example-config.yaml → 仅含配置字段示例
+# ❌ Duplicated: SKILL.md inlines a stub per API (payload grows with API count)
+### Operation: CreateSandboxTool
+#### Pre-flight Checks
+| Check | Method | Expected | On Failure |   ← same table as execution-flows.md: two-end contract
+#### Execution — CLI (primary) / SDK (fallback)
+See [execution-flows.md](references/execution-flows.md) § CreateSandboxTool.  ← a pointer, yet the pre-flight table is repeated
+
+# ✅ Single source of truth: SKILL.md keeps pointers, the reference file holds the only copy
+## Execution Flows (Agent-Readable)
+Every operation: **Pre-flight → Execute → Validate → Recover**. Do not skip phases.
+The flow for an operation is the section named after its API in
+`references/execution-flows.md`.                      ← one convention replaces N stubs
+### Safety-gated operations (MUST run the pre-flight gate first)
+| Operation | Anchor | Gate |                        ← only destructive ops need to stay always-visible
+| `DeleteSandboxTool` | § DeleteSandboxTool (anchor in execution-flows.md) | Echo tool ID + name; warn cascade |
+
+references/execution-flows.md → only copy of the per-operation flows
+references/execution-environment.md → only install commands and env-var table
+assets/example-config.yaml → only config field examples
 ```
 
-**预估节省**：~200–400 Token/文件
+**Expected saving**: ~200–400 tokens/file (cross-file dedup); sinking per-operation stubs additionally removes the **always-loaded payload proportional to the API count** (31 APIs ≈ 12 KB)
 
 ### TE-7: 消除冗余表格描述列
 

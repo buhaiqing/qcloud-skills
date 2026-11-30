@@ -21,7 +21,7 @@ compatibility: >-
   valid API credentials, network access to ags.tencentcloudapi.com.
 metadata:
   author: qcloud
-  version: "1.0.0"
+  version: "1.1.0"
   last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
@@ -66,7 +66,7 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 
 ### CLI applicability (repository policy)
 
-- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions total). This skill owns **19 Registry/Record actions**; `qcloud-agsx-ops` owns the sandbox kernel and `qcloud-ags-runtime-ops` owns Deployment/Session/Quota. You **MUST** ship **`references/cli-usage.md`** and, in **each** execution flow below, document **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
+- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions total). This skill owns **19 Registry/Record actions**; `qcloud-agsx-ops` owns the sandbox kernel and `qcloud-ags-runtime-ops` owns Deployment/Session/Quota. You **MUST** ship **`references/cli-usage.md`** and ensure **each** operation in [`references/execution-flows.md`](references/execution-flows.md) documents **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
 - **tccli version compatibility (MANDATORY)**: Before CLI execution, check `tccli --version` and `tccli ags help`. If `ags` is unsupported or tccli is outdated, report current version, ask for explicit confirmation, then run `python3 -m pip install --upgrade tccli`, re-verify, and fall back to SDK if upgrade fails.
 
 ## Five Core Standards (Quality Gates)
@@ -253,419 +253,32 @@ tccli ags DescribeRegistryList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --L
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0.0 | 2026-12-01 | Initial split from AGS 70-action surface: Registry/Record/approval/sync/audit/skill-package (19 actions), dual-path CLI+SDK, GCL recommended. |
-
+| 1.1.0 | 2026-12-01 | TE-6: removed the 19 inline `### Operation:` stubs from SKILL.md and migrated their unique content (response-field tables, op-specific pre-flight rows, safety-gate steps, extra post-validation lines) into `references/execution-flows.md`; SKILL.md keeps only the API-name anchor convention and a destructive-op safety-gate table pointing at rubric §4. SKILL.md 34,014 -> 24,628 bytes (-28%). |
 ---
 
 ## Execution Flows (Agent-Readable)
 
 Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Validate → Recover**. Do not skip phases.
 
-`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) and [references/execution-flows.md](references/execution-flows.md) for complete per-operation flows.
+`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) for the CLI surface.
 
-### Operation: CreateRegistry
+**Per-operation flows live in [`references/execution-flows.md`](references/execution-flows.md)** — that file is the single source of truth (TE-6). The flow for an operation is the section named after its API, e.g. `CreateRegistry` → `## Operation: CreateRegistry`. Every operation's pre-flight starts with the global [`tccli Compatibility Pre-flight`](references/execution-flows.md#tccli-compatibility-pre-flight-all-cli-operations).
 
-#### Pre-flight Checks
+### Safety-gated operations (MUST run the pre-flight gate first)
 
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| tccli/SDK ready | `tccli ags help` or Python SDK import | Available | Auto-upgrade tccli (confirm) or SDK fallback |
-| Credentials | env vars set | Non-empty | HALT |
-| Name/ApprovalMode | User provides name; ApprovalMode valid if set | Valid | Ask user / fix |
+| Operation | Anchor | Gate |
+|---|---|---|
+| `DeleteRegistry` | [§ DeleteRegistry](references/execution-flows.md#operation-deleteregistry-safety-gate) | Confirm RegistryId + name; surface record/impact scope |
+| `DeleteRegistryRecord` | [§ DeleteRegistryRecord](references/execution-flows.md#operation-deleteregistryrecord-safety-gate) | Confirm RegistryId + RecordId and whole-record vs specific VersionId |
+| `ApproveRegistryRecord` | [§ ApproveRegistryRecord](references/execution-flows.md#operation-approveregistryrecord-safety-gate) | Preview/resolve the target version first; confirm with RegistryId + RecordId + VersionId + Comment |
 
-#### Execution — CLI (primary) / SDK (fallback)
+`SyncRegistryRecord` must surface a failed `SyncStatus` instead of claiming success, and the skill-package URL operations must mask presigned URLs — see [`references/rubric.md`](references/rubric.md) §4.
 
-See [execution-flows.md](references/execution-flows.md) § CreateRegistry.
+Full rules: [`references/rubric.md`](references/rubric.md) §4. Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-#### Post-execution Validation
-
-Capture `$.Response.RegistryId` and confirm with `DescribeRegistry`.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateRegistry or [error-reference.md](references/error-reference.md).
+Error handling per operation: [`references/error-reference.md`](references/error-reference.md) (HALT vs retry per error class).
 
 ---
-
-### Operation: DescribeRegistry
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistry.
-
-#### Present to User
-
-Show RegistryId, Name, ApprovalMode, Description, Status/metadata as returned.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistry.
-
----
-
-### Operation: DescribeRegistryList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryList.
-
-#### Present to User
-
-| Field | Path | Notes |
-|-------|------|-------|
-| RegistryId | `$.Response.RegistrySet[].RegistryId` | Registry identifier |
-| Name | `$.Response.RegistrySet[].Name` | Registry name |
-| TotalCount | `$.Response.TotalCount` | Pagination total |
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryList.
-
----
-
-### Operation: UpdateRegistry
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Registry exists | `DescribeRegistry` | Found | HALT; verify RegistryId |
-| Description | User provides new Description | Non-empty string | Ask user |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § UpdateRegistry.
-
-#### Post-execution Validation
-
-Re-query `DescribeRegistry` and confirm Description changed.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § UpdateRegistry.
-
----
-
-### Operation: DeleteRegistry (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-1. **MUST** obtain explicit confirmation with `{{user.registry_id}}` and registry name.
-2. **MUST** check records/impact (list records or warn irreversible deletion).
-3. **MUST NOT** proceed without clear user assent.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteRegistry.
-
-#### Post-execution Validation
-
-Confirm registry absent via `DescribeRegistry` / `DescribeRegistryList`.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteRegistry.
-
----
-
-### Operation: CreateRegistryRecord
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Registry exists | `DescribeRegistry` | Found | HALT |
-| Source params | Name, DescriptorType, and one valid source | Valid | Ask/fix |
-| Sensitive URL | UploadURL if returned | Mask in trace | Security gate |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreateRegistryRecord.
-
-#### Post-execution Validation
-
-Capture `RecordId`, `Version`, and mask `UploadURL` if present.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateRegistryRecord.
-
----
-
-### Operation: DescribeRegistryRecord
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryRecord.
-
-#### Present to User
-
-Show Record, Version, ResolvedBy/ResolvedLabel when returned.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryRecord.
-
----
-
-### Operation: DescribeRegistryRecordList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryRecordList.
-
-#### Present to User
-
-| Field | Path | Notes |
-|-------|------|-------|
-| RecordId | `$.Response.RecordSet[].RecordId` | Record identifier |
-| TotalCount | `$.Response.TotalCount` | Pagination total |
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryRecordList.
-
----
-
-### Operation: UpdateRegistryRecord
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Record exists | `DescribeRegistryRecord` | Found | HALT |
-| Change intent | User confirms fields/source/label mutations | Confirmed | Ask user |
-| Sensitive URL | UploadURL if returned | Mask in trace | Security gate |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § UpdateRegistryRecord.
-
-#### Post-execution Validation
-
-Re-query record/version; mask any presigned URL.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § UpdateRegistryRecord.
-
----
-
-### Operation: DeleteRegistryRecord (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-1. **MUST** obtain explicit confirmation with RegistryId, RecordId, and optional VersionId.
-2. **MUST** display whether deleting whole record or a specific version.
-3. **MUST NOT** proceed without clear user assent.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteRegistryRecord.
-
-#### Post-execution Validation
-
-Confirm record/version absent via Describe APIs.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteRegistryRecord.
-
----
-
-### Operation: DescribeRegistryRecordVersionList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryRecordVersionList.
-
-#### Present to User
-
-| Field | Path | Notes |
-|-------|------|-------|
-| VersionId | `$.Response.VersionSet[].VersionId` | Version identifier |
-| TotalCount | `$.Response.TotalCount` | Pagination total |
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryRecordVersionList.
-
----
-
-### Operation: PreviewRegistryRecord
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Record/version resolvable | RegistryId/RecordId and optional VersionId/Label | Valid | Ask/fix |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § PreviewRegistryRecord.
-
-#### Post-execution Validation
-
-Capture `PreviewResult` and `ResolvedVersionId`.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § PreviewRegistryRecord.
-
----
-
-### Operation: ApproveRegistryRecord (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-1. **MUST** preview or identify the target version (`VersionId`/resolved version) before approval.
-2. **MUST** obtain explicit confirmation with RegistryId, RecordId, VersionId, Comment.
-3. **MUST NOT** approve without user-confirmed comment and target version.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § ApproveRegistryRecord.
-
-#### Post-execution Validation
-
-Confirm approved version state via DescribeRegistryRecordVersionList/DescribeRegistryRecord.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § ApproveRegistryRecord.
-
----
-
-### Operation: RejectRegistryRecord
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Target version known | RegistryId/RecordId/VersionId | Valid | Ask/fix |
-| Comment | User provides Comment | Non-empty | Ask user |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § RejectRegistryRecord.
-
-#### Post-execution Validation
-
-Confirm version state changed; capture RequestId.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § RejectRegistryRecord.
-
----
-
-### Operation: CancelRegistryRecord
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Target version known | RegistryId/RecordId/VersionId | Valid | Ask/fix |
-| Comment | User provides Comment | Non-empty | Ask user |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CancelRegistryRecord.
-
-#### Post-execution Validation
-
-Confirm version state changed; capture RequestId.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CancelRegistryRecord.
-
----
-
-### Operation: SyncRegistryRecord
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Record exists | DescribeRegistryRecord | Found | HALT |
-| Source is syncable | Remote descriptor/source configured | Valid | HALT; explain |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § SyncRegistryRecord.
-
-#### Post-execution Validation
-
-Inspect `SyncStatus`; if `FAILED`, surface `ErrorCode`/`ErrorMessage` and RequestId.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § SyncRegistryRecord.
-
----
-
-### Operation: DescribeRegistryAuditLogList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryAuditLogList.
-
-#### Present to User
-
-| Field | Path | Notes |
-|-------|------|-------|
-| AuditLogSet | `$.Response.AuditLogSet[]` | Audit events |
-| TotalCount | `$.Response.TotalCount` | Pagination total |
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeRegistryAuditLogList.
-
----
-
-### Operation: GetSkillPackageUploadURL
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Record/version exists | DescribeRegistryRecord/VersionList | Found | HALT |
-| Sensitive URL handling | Mask UploadURL | Planned | Security gate |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § GetSkillPackageUploadURL.
-
-#### Post-execution Validation
-
-Capture `UploadURL`, `ExpireTime`, `ContentStatus`; mask URL in trace.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § GetSkillPackageUploadURL.
-
----
-
-### Operation: GetSkillPackageDownloadURL
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Record/version resolvable | RegistryId/RecordId and optional VersionId/Label | Valid | Ask/fix |
-| Sensitive URL handling | Mask DownloadURL | Planned | Security gate |
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § GetSkillPackageDownloadURL.
-
-#### Post-execution Validation
-
-Capture `DownloadURL`, `SHA256`, `ResolvedVersionId`, `ExpireTime`; mask URL in trace.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § GetSkillPackageDownloadURL.
 
 ## Reference Directory
 
