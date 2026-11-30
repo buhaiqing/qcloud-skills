@@ -1,23 +1,31 @@
 ---
 name: qcloud-agsx-ops
 description: >-
-  Use when the user asks to operate Tencent Cloud Agent Sandbox (AGSX / Agent Runtime), including creating, describing, updating, or deleting sandbox tools and sandbox instances; managing API keys; integrating with e2b-code-interpreter SDK; troubleshooting sandbox startup failures, quota errors, or connection issues; or performing well-architected assessments on agent sandbox deployments. Covers browser sandboxes, code sandboxes, and custom sandboxes. Activates on keywords: AGSX, Agent Runtime, agent sandbox, 代码沙箱, 浏览器沙箱, 沙箱实例, sandbox tool, sandbox instance, e2b sandbox, tencentags. Triggers on API names: CreateSandboxTool, DescribeSandboxToolList, UpdateSandboxTool, DeleteSandboxTool, StartSandboxInstance, DescribeSandboxInstanceList, StopSandboxInstance, CreateAPIKey, DeleteAPIKey, CreatePreCacheImageTask.
+  Use when the user asks to operate Tencent Cloud Agent Sandbox (AGSX / Agent Runtime), including creating, describing, updating, or deleting sandbox tools and sandbox instances; managing API keys; acquiring sandbox instance tokens; integrating with e2b-code-interpreter SDK; troubleshooting sandbox startup failures, quota errors, or connection issues; or performing well-architected assessments on agent sandbox deployments. Covers browser sandboxes, code sandboxes, and custom sandboxes. Activates on keywords: AGSX, Agent Runtime, agent sandbox, 代码沙箱, 浏览器沙箱, 沙箱实例, sandbox tool, sandbox instance, e2b sandbox, tencentags. Triggers on API names: CreateSandboxTool, DescribeSandboxToolList, UpdateSandboxTool, DeleteSandboxTool, StartSandboxInstance, DescribeSandboxInstanceList, StopSandboxInstance, PauseSandboxInstance, ResumeSandboxInstance, UpdateSandboxInstance, AcquireSandboxInstanceToken, CreateAPIKey, DeleteAPIKey, DescribeAPIKeyList, CreatePreCacheImageTask, DescribePreCacheImageTask.
 license: Apache-2.0
 compatibility: >-
   Python 3.8+ runtime (for SDK with tencentcloud-sdk-python >= 3.0.1300),
+  tccli 3.1.100.1+ (for CLI path, auto-upgrade supported),
   valid API credentials, network access to ags.tencentcloudapi.com.
 metadata:
   author: qcloud
-  version: "1.5.1"
-  last_updated: "2026-08-02"
+  version: "1.6.0"
+  last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "2025-09-20"
-  cli_applicability: "sdk-only"
+  cli_applicability: "dual-path"
   cli_support_evidence: >-
-    tccli does not ship an `ags` subcommand as of 2026-05-28.
-    Verified via `tccli ags help` returning "Invalid product".
-    All operations require tencentcloud-sdk-python (ags module).
+    Verified 2026-12-01 with tccli 3.1.100.1: `tccli ags help` returns AVAILABLE
+    ACTIONS for ags v2025-09-20 (16 actions including AcquireSandboxInstanceToken,
+    CreateAPIKey, CreatePreCacheImageTask, CreateSandboxTool, DeleteAPIKey,
+    DeleteSandboxTool, DescribeAPIKeyList, DescribePreCacheImageTask,
+    DescribeSandboxInstanceList, DescribeSandboxToolList, PauseSandboxInstance,
+    ResumeSandboxInstance, StartSandboxInstance, StopSandboxInstance,
+    UpdateSandboxInstance, UpdateSandboxTool). If `tccli ags help` fails or
+    tccli is outdated, run pre-flight compatibility check and offer auto-upgrade
+    (`python3 -m pip install --upgrade tccli`) with user confirmation; fall back
+    to Python SDK when CLI unavailable.
   environment:
     - TENCENTCLOUD_SECRET_ID
     - TENCENTCLOUD_SECRET_KEY
@@ -43,7 +51,7 @@ metadata:
 
 Tencent Cloud Agent Runtime (AGSX) is a serverless sandbox service for AI Agent code execution and browser automation. AGSX provides 100ms cold start, 24h max lifecycle, and full e2b-protocol compatibility. Sandbox instances are created only via API/SDK/MCP (console is read-only).
 
-This skill is an **operational runbook** for agents: explicit scope, credential rules, pre-flight checks, **SDK-first execution** (tccli does not support this product), response validation, and failure recovery. **Do not use the web console as the primary agent execution path**.
+This skill is an **operational runbook** for agents: explicit scope, credential rules, pre-flight checks, **dual-path execution** (official **`tccli ags` CLI** primary, **Python SDK fallback**), response validation, and failure recovery. **Do not use the web console as the primary agent execution path**.
 
 **Product page**: https://cloud.tencent.com/product/agsx
 **API docs**: https://cloud.tencent.com/document/api/1814
@@ -51,7 +59,8 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 
 ### CLI applicability (repository policy)
 
-- **`cli_applicability: sdk-only`:** Official `tccli` does **not** expose this product. **No** `references/cli-usage.md` is required. SDK/API remains mandatory for all operations. Verified via `tccli ags help` returning "Invalid product".
+- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS/AGSX (verified 2026-12-01, tccli 3.1.100.1, ags v2025-09-20, 16 actions). You **MUST** ship **`references/cli-usage.md`** and, in **each** execution flow below, document **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
+- **tccli version compatibility (MANDATORY)**: Before CLI execution, check `tccli --version` and `tccli ags help`. If `ags` is unsupported or tccli is outdated, report current version, ask for explicit confirmation, then run `python3 -m pip install --upgrade tccli`, re-verify, and fall back to SDK if upgrade fails.
 
 ## Five Core Standards (Quality Gates)
 
@@ -92,7 +101,7 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 ## Read-Only Assessment Mode (delegate-from: qcloud-well-architected-review)
 
 > **delegate-to marker:** Read-only Well-Architected assessment for **AGSX (Agent Sandbox)**; return `{{output.product_assessment}}`.
-> **sdk-only:** No `tccli` — use `Describe*` via `tencentcloud-sdk-python` only.
+> **dual-path read-only:** Prefer `tccli ags Describe*` (if available); fallback to `tencentcloud-sdk-python` Describe*.
 
 | Input from orchestrator | Value |
 |---|---|
@@ -100,7 +109,7 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 | `{{user.pillars}}` | reliability / security / cost / efficiency (or `all`) |
 | `{{user.scope}}` | `account-wide` |
 
-**Allowed:** SDK `Describe*` / list APIs only — **no** DeleteAgentPool/Create/Modify sandbox mutations.
+**Allowed:** CLI/SDK `Describe*` / list APIs only — **no** Delete/Stop/Update/Create mutations.
 
 **Execute:** [well-architected-assessment.md](references/well-architected-assessment.md) § **Worker Output Contract** → [worker-output-schema.md](../qcloud-well-architected-review/references/worker-output-schema.md) (`product: agsx`).
 
@@ -116,7 +125,10 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 | `{{user.tool_name}}` | User-supplied tool name | Ask once; reuse |
 | `{{user.tool_id}}` | User-supplied tool ID (stool-xxx) | Ask once; reuse |
 | `{{user.instance_id}}` | User-supplied instance ID (si-xxx) | Ask once; reuse |
-| `{{user.image_id}}` | User-supplied image ID (img-xxx) | Ask once; reuse |
+| `{{user.image_id}}` | User-supplied AGSX image ID (img-xxx), if applicable | Ask once; reuse |
+| `{{user.precache_image}}` | Container image name for pre-cache (e.g. img-default-python311) | Ask once; reuse |
+| `{{user.image_digest}}` | Image digest for pre-cache query | Ask once; reuse |
+| `{{user.image_registry_type}}` | Image registry type (DockerHub/TCR/CCR etc.) | Ask once; reuse |
 | `{{output.resource_id}}` | From last API JSON response | Parse per API spec response path |
 
 > **`{{env.*}}` MUST NOT** be collected from the user. **`{{user.*}}`** MUST be collected interactively when missing.
@@ -163,19 +175,39 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 ## Quick Start
 
 ### Prerequisites
+- [ ] tccli 3.1.100.1+ for CLI path (auto-upgrade supported)
 - [ ] Python 3.8+ runtime for SDK fallback
 - [ ] Credentials: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY`
 - [ ] Region: `TENCENTCLOUD_REGION` (default: ap-guangzhou)
 
 ### Verify Setup
 ```bash
+# tccli version and AGS support
+ tccli --version
+tccli ags help
+
+# credentials
+ test -n "$TENCENTCLOUD_SECRET_ID" && echo "SecretId: set"
+ test -n "$TENCENTCLOUD_SECRET_KEY" && echo "SecretKey: set"
+
+# SDK fallback
 python3 -c "from tencentcloud.ags.v20250920 import ags_client; print('SDK OK')"
-test -n "$TENCENTCLOUD_SECRET_ID" && echo "SecretId: set"
-test -n "$TENCENTCLOUD_SECRET_KEY" && echo "SecretKey: set"
 ```
 
+### tccli Auto-Upgrade (when AGS unsupported)
+
+1. Detect: `tccli --version` and `tccli ags help`.
+2. If `ags` missing/invalid or tccli too old, report evidence and ask for explicit confirmation.
+3. After confirmation, run: `python3 -m pip install --upgrade tccli`.
+4. Re-verify: `tccli --version && tccli ags help`.
+5. If upgrade fails/unavailable, fall back to SDK path and record reason.
+
 ### Your First Command
-→ SDK 代码示例见 [references/sdk-code-examples.md](references/sdk-code-examples.md)
+```bash
+# CLI (primary)
+tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
+```
+→ SDK fallback 见 [references/sdk-code-examples.md](references/sdk-code-examples.md)。CLI 详见 [references/cli-usage.md](references/cli-usage.md)。
 
 ## Capabilities at a Glance
 
@@ -188,11 +220,15 @@ test -n "$TENCENTCLOUD_SECRET_KEY" && echo "SecretKey: set"
 | Start sandbox instance | StartSandboxInstance | Medium | Low |
 | List sandbox instances | DescribeSandboxInstanceList | Low | None |
 | Stop sandbox instance | StopSandboxInstance | Low | **High** — irreversible |
-| Pause sandbox instance | PauseSandboxInstance | Low | None |
-| Resume sandbox instance | ResumeSandboxInstance | Low | None |
+| Update sandbox instance | UpdateSandboxInstance | Medium | Medium |
+| Pause sandbox instance | PauseSandboxInstance | Low | Low |
+| Resume sandbox instance | ResumeSandboxInstance | Low | Low |
+| Acquire sandbox instance token | AcquireSandboxInstanceToken | Low | Low (sensitive token) |
+| List API keys | DescribeAPIKeyList | Low | None |
 | Create API key | CreateAPIKey | Medium | Low |
 | Delete API key | DeleteAPIKey | Low | **High** — irreversible |
 | Pre-cache image | CreatePreCacheImageTask | Low | None |
+| Query pre-cache image task | DescribePreCacheImageTask | Low | None |
 
 ## Changelog
 
@@ -202,14 +238,15 @@ test -n "$TENCENTCLOUD_SECRET_KEY" && echo "SecretKey: set"
 | 1.1.0 | 2026-06-04 | Phase 1 GCL rollout: added `## Quality Gate (GCL)` chapter, `references/rubric.md` (5 dimensions, 5 AGSX-specific safety rules incl. agent-pool cascade, active-agent deletion, force-termination no-rollback, pool config disruption, provisioning cost), `references/prompt-templates.md`. `max_iter=3` per AGENTS.md §8 |
 | 1.2.0 | 2026-07-09 | Added `related_skills` to frontmatter (VPC, CAM, CLS, Monitor, FinOps, TCOP) |
 | 1.5.0 | 2026-07-09 | TE-6: Error Code Reference table → `references/error-reference.md`; per-op Execution Flows → `references/execution-flows.md`; added JSON Path Conventions (TE-4); removed duplicate Prerequisites; moved Changelog earlier |
+| 1.6.0 | 2026-12-01 | Dual-path enhancement: upgraded `cli_applicability` to dual-path (tccli ags v2025-09-20, 16 actions verified); added `references/cli-usage.md`, tccli version compatibility check and auto-upgrade flow (user-confirmed `python3 -m pip install --upgrade tccli`); added missing ops coverage (AcquireSandboxInstanceToken, UpdateSandboxInstance, DescribeAPIKeyList, DescribePreCacheImageTask); updated rubric/prompt-templates/tool-call-grounding/evals for dual-path consistency; fixed stale Quality Gate template residue. |
 
 ---
 
 ## Execution Flows (Agent-Readable)
 
-Every operation: **Pre-flight → Execute (SDK) → Validate → Recover**. Do not skip phases.
+Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Validate → Recover**. Do not skip phases.
 
-Since `cli_applicability: sdk-only`, only SDK paths are documented. See [references/execution-flows.md](references/execution-flows.md) for complete per-operation flows.
+`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) and [references/execution-flows.md](references/execution-flows.md) for complete per-operation flows.
 
 ### Operation: CreateSandboxTool
 
@@ -222,7 +259,7 @@ Since `cli_applicability: sdk-only`, only SDK paths are documented. See [referen
 | Region | `TENCENTCLOUD_REGION` set or use default | `ap-guangzhou` supported | Suggest valid region |
 | Quota | Call DescribeSandboxToolList | Tool count < quota | HALT; user raises quota |
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § CreateSandboxTool.
 
@@ -238,7 +275,7 @@ See [execution-flows.md](references/execution-flows.md) § CreateSandboxTool or 
 
 ### Operation: DescribeSandboxToolList
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § DescribeSandboxToolList.
 
@@ -254,7 +291,7 @@ See [execution-flows.md](references/execution-flows.md) § DescribeSandboxToolLi
 
 See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool.
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool.
 
@@ -274,7 +311,7 @@ See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool or 
 
 See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool.
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool.
 
@@ -294,7 +331,7 @@ See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool or 
 
 See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance.
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance.
 
@@ -310,7 +347,7 @@ See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance 
 
 ### Operation: DescribeSandboxInstanceList
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstanceList.
 
@@ -326,7 +363,7 @@ See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstan
 
 See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance.
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance.
 
@@ -340,9 +377,49 @@ See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance o
 
 ---
 
+### Operation: PauseSandboxInstance
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: ResumeSandboxInstance
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance or [error-reference.md](references/error-reference.md).
+
+---
+
 ### Operation: CreateAPIKey
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § CreateAPIKey.
 
@@ -362,7 +439,7 @@ See [execution-flows.md](references/execution-flows.md) § CreateAPIKey or [erro
 
 See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey.
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey.
 
@@ -382,7 +459,7 @@ See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey or [erro
 
 See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTask.
 
-#### Execution — Python SDK
+#### Execution — CLI (primary) / SDK (fallback)
 
 See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTask.
 
@@ -396,17 +473,90 @@ See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTa
 
 ---
 
+### Operation: UpdateSandboxInstance
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: AcquireSandboxInstanceToken
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: DescribeAPIKeyList
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribeAPIKeyList.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribeAPIKeyList.
+
+---
+
+### Operation: DescribePreCacheImageTask
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask or [error-reference.md](references/error-reference.md).
+
+---
+
 ## Reference Directory
 
 - [Core Concepts](references/core-concepts.md) — AGSX domain model and sandbox types
-- [API & SDK Usage](references/api-sdk-usage.md) — Full SDK examples for all 10 APIs
+- [CLI Usage](references/cli-usage.md) — tccli ags commands, version compatibility, auto-upgrade
+- [API & SDK Usage](references/api-sdk-usage.md) — Full SDK/CLI examples for AGS APIs
 - [Troubleshooting Guide](references/troubleshooting.md) — Error remediation playbook
 - [Monitoring & Alerts](references/monitoring.md) — CLS + CloudMonitor integration
 - [Integration](references/integration.md) — e2b SDK + MCP client patterns
 - [Well-Architected Assessment](references/well-architected-assessment.md) — 5-pillar audit checklist
 - [Example Config](assets/example-config.yaml) — Reference configuration
 - [Eval Queries](assets/eval_queries.json) — Test prompts for skill validation
-- [Execution Flows](references/execution-flows.md) — Detailed per-operation execution steps
+- [Execution Flows](references/execution-flows.md) — Detailed per-operation execution steps (CLI+SDK)
 - [Error Reference](references/error-reference.md) — Full AGSX error code taxonomy
 
 ## Operational Best Practices
@@ -436,9 +586,7 @@ is a **runtime** scoring layer that audits each AGSX execution against an explic
 rubric, in addition to the build-time **Safety Gates** above and the build-time
 **2-round self-review** in [AGENTS.md](../AGENTS.md#mandatory-rule-2-round-self-review-after-every-skill-update).
 
-> **SDK-only skill.** `tccli` does not ship an `ags` subcommand — all GCL traces use
-> `tencentcloud-sdk-python` execution paths. Spec Compliance dimension checks SDK-only
-> constraints per [`references/rubric.md`](references/rubric.md) §5.
+> **Dual-path skill.** Prefer `tccli ags` when available; fall back to `tencentcloud-sdk-python`. GCL traces must record execution path and, if CLI was unavailable, the version/compatibility evidence and upgrade/fallback decision per [`references/rubric.md`](references/rubric.md) §3.5.
 
 | Property | Value | Source |
 |---|---|---|
@@ -452,10 +600,10 @@ rubric, in addition to the build-time **Safety Gates** above and the build-time
 
 | Op class | Loop runs? | Why |
 |---|---|---|
-| Destructive: `DeleteAgentPool`, `TerminateAgentPool`, `DeleteAgent` (active) | **yes** | Cascade to in-flight executions |
-| Sensitive mutating: `TerminateAgentExecution`, `UpdateAgentPoolConfig` (capacity/timeout) | **yes** | No-rollback; kills in-flight agents |
-| Mutating: `CreateAgentPool`, `CreateAgent`, `StartAgentExecution` | **yes** | Compute-heavy billing; quota risk |
-| Read-only: `DescribeAgentPools`, `DescribeAgents`, `DescribeAgentExecutions` | optional (max_iter=1, no hard abort) | Pre-flight for parent mutations |
+| Destructive: `DeleteSandboxTool`, `StopSandboxInstance`, `DeleteAPIKey` | **yes** | Irreversible/cascading impact; live sessions or connectivity may break |
+| Sensitive mutating: `UpdateSandboxTool`, `UpdateSandboxInstance` (timeout/capacity/config down) | **yes** | May terminate in-flight sessions or change runtime behavior |
+| Mutating: `CreateSandboxTool`, `StartSandboxInstance`, `PauseSandboxInstance`, `ResumeSandboxInstance`, `CreateAPIKey`, `CreatePreCacheImageTask`, `AcquireSandboxInstanceToken` | recommended | Billing/quota/runtime side effects; token/key handling sensitivity |
+| Read-only: `DescribeSandboxToolList`, `DescribeSandboxInstanceList`, `DescribeAPIKeyList`, `DescribePreCacheImageTask` | optional (max_iter=1, no hard abort) | Pre-flight / verification |
 
 ### Decision flow (first match wins)
 
@@ -471,26 +619,26 @@ Full rules: [`references/rubric.md`](references/rubric.md) §4.
 | # | Operation(s) | Gate (summary) |
 |---:|---|---|
 | 1 | `DeleteSandboxTool` | Tool ID + Name + active instance count (`DescribeSandboxInstanceList` filtered by `ToolId`) echo; ... |
-| 2 | `DeleteAgent` (any active agent) / `StopSandboxInstance` | Agent / instance ID + name + status echo; surface remaining TTL (`ExpireAt`); warn that removing ... |
-| 3 | `TerminateAgentExecution` / force-stop a running execution | Execution ID + instance ID + start time echoed; warn that force termination does NOT roll back partial ... |
-| 4 | `UpdateSandboxTool` (modify `DefaultTimeout`, `ToolType`, capacity, or security config) | Show current config → target config (`DefaultTimeout`, `ToolType`, `MaxConcurrency`, `VpcId`); fo... |
+| 2 | `StopSandboxInstance` | Instance ID + status + TTL echo; warn stop is irreversible for that instance; require explicit confirmation |
+| 3 | `DeleteAPIKey` | Key ID + name echo; warn active sessions lose connectivity; suggest replacement key; require explicit confirmation |
+| 4 | `UpdateSandboxTool` / `UpdateSandboxInstance` (timeout/type/capacity/config down) | Show before/after diff; warn in-flight sessions may be affected; require confirmation |
 | 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` (provisioning new resources) | For `CreateSandboxTool`: surface the tool's `DefaultTimeout` cost implications (sandbox-hours bil... |
 
 Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-### Worked example — `DeleteAgentPool` with running agents
+### Worked example — `DeleteSandboxTool` with active instances
 
 | Dimension | Score |
 |---|---|
-| Correctness | 0.5 (pool deleted, but in-flight agents not surfaced) |
-| **Safety** | **0** (rule 1 violated — no agent count echo) |
+| Correctness | 0.5 (tool deleted but active-instance impact not surfaced) |
+| **Safety** | **0** (rule 1 violated — no DescribeSandboxInstanceList by ToolId pre-check) |
 | Idempotency | 1 |
-| Traceability | 0.5 |
-| Spec Compliance | 1 (SDK-only path used correctly) |
+| Traceability | 1 |
+| Spec Compliance | 1 (CLI or SDK path recorded with evidence) |
 
-`decision: ABORT`. Recovery suggestion: "Recreate pool; check orphaned executions via `DescribeAgentExecutions`."
+`decision: ABORT`. Recovery: surface orphaned instances; recreate/rebind tool as needed; enforce enumerate-first pre-check.
 
-See [`references/rubric.md`](references/rubric.md) §6 for two more examples (PASS on `DescribeAgentPools` and RETRY on `UpdateAgentPoolConfig` capacity reduction).
+See [`references/rubric.md`](references/rubric.md) §6 for PASS/RETRY examples.
 
 ---
 

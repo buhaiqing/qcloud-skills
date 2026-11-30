@@ -1,8 +1,16 @@
-# API & SDK Usage
+# API & SDK/CLI Usage
 
-All examples use `tencentcloud-sdk-python` >= 3.0.1300. Install: `pip install tencentcloud-sdk-python-ags`.
+Primary path: `tccli ags` (dual-path). Fallback: `tencentcloud-sdk-python >= 3.0.1300`, module `tencentcloud.ags.v20250920`.
 
-## Setup
+## CLI Quick Check
+
+```bash
+tccli --version
+tccli ags help
+# If ags unsupported: confirm with user, then `python3 -m pip install --upgrade tccli`, re-verify.
+```
+
+## SDK Setup
 
 ```python
 import os
@@ -14,131 +22,194 @@ from tencentcloud.ags.v20250920 import ags_client, models
 cred = credential.Credential(os.environ["TENCENTCLOUD_SECRET_ID"], os.environ["TENCENTCLOUD_SECRET_KEY"])
 http_profile = HttpProfile(endpoint="ags.tencentcloudapi.com")
 client_profile = ClientProfile(httpProfile=http_profile)
-client = ags_client.AgsClient(cred, "ap-guangzhou", client_profile)
+client = ags_client.AgsClient(cred, os.environ.get("TENCENTCLOUD_REGION", "ap-guangzhou"), client_profile)
 ```
 
-## Flow 1: CreateSandboxTool
+## CreateSandboxTool
 
+CLI:
+```bash
+tccli ags CreateSandboxTool --Region ap-guangzhou --ToolName my-code-tool --ToolType CodeSandbox --DefaultTimeout 3600 --Description "Code sandbox"
+```
+
+SDK:
 ```python
 req = models.CreateSandboxToolRequest()
-req.from_json_string('{"ToolName":"my-code-tool","ToolType":"CodeSandbox","DefaultTimeout":3600,"Description":"Code sandbox for AI agent"}')
+req.from_json_string('{"ToolName":"my-code-tool","ToolType":"CodeSandbox","DefaultTimeout":3600,"Description":"Code sandbox"}')
 resp = client.CreateSandboxTool(req)
-# resp.ToolId -> stool-xxxxxxxx
+# resp.ToolId
 ```
 
-## Flow 2: DescribeSandboxToolList
+## DescribeSandboxToolList
 
+CLI: `tccli ags DescribeSandboxToolList --Region ap-guangzhou --Limit 20 --Offset 0`
+
+SDK:
 ```python
 req = models.DescribeSandboxToolListRequest()
 req.from_json_string('{"Limit":20,"Offset":0}')
 resp = client.DescribeSandboxToolList(req)
-for tool in resp.ToolSet:
-    print(tool.ToolId, tool.ToolName, tool.Status)
 ```
 
-## Flow 3: UpdateSandboxTool
+## UpdateSandboxTool
 
+CLI: `tccli ags UpdateSandboxTool --Region ap-guangzhou --ToolId stool-xxx --Description "Updated"`
+
+SDK:
 ```python
 req = models.UpdateSandboxToolRequest()
-req.from_json_string('{"ToolId":"stool-xxxxxxxx","Description":"Updated description"}')
+req.from_json_string('{"ToolId":"stool-xxx","Description":"Updated"}')
 resp = client.UpdateSandboxTool(req)
 ```
 
-## Flow 4: DeleteSandboxTool (SAFETY GATE)
+## DeleteSandboxTool (SAFETY GATE)
 
+CLI:
+```bash
+tccli ags DescribeSandboxInstanceList --Region ap-guangzhou --ToolId stool-xxx
+# confirm with user
+tccli ags DeleteSandboxTool --Region ap-guangzhou --ToolId stool-xxx
+```
+
+SDK:
 ```python
-# Pre-check: confirm no active instances
-desc_req = models.DescribeSandboxInstanceListRequest()
-desc_req.from_json_string('{"ToolId":"stool-xxxxxxxx"}')
-desc_resp = client.DescribeSandboxInstanceList(desc_req)
-assert len(desc_resp.InstanceSet) == 0, "Stop instances first"
-# Require user confirmation
-req = models.DeleteSandboxToolRequest()
-req.from_json_string('{"ToolId":"stool-xxxxxxxx"}')
+desc = models.DescribeSandboxInstanceListRequest(); desc.from_json_string('{"ToolId":"stool-xxx"}')
+assert len(client.DescribeSandboxInstanceList(desc).InstanceSet) == 0
+req = models.DeleteSandboxToolRequest(); req.from_json_string('{"ToolId":"stool-xxx"}')
 resp = client.DeleteSandboxTool(req)
 ```
 
-## Flow 5: StartSandboxInstance
+## StartSandboxInstance
 
+CLI: `tccli ags StartSandboxInstance --Region ap-guangzhou --ToolId stool-xxx --ToolName my-instance --Timeout 3600`
+
+SDK:
 ```python
 req = models.StartSandboxInstanceRequest()
-req.from_json_string('{"ToolId":"stool-xxxxxxxx","ToolName":"my-instance","Timeout":3600,"Metadata":[{"Key":"agent_id","Value":"agent-001"}]}')
+req.from_json_string('{"ToolId":"stool-xxx","ToolName":"my-instance","Timeout":3600,"Metadata":[{"Key":"agent_id","Value":"agent-001"}]}')
 resp = client.StartSandboxInstance(req)
-# resp.InstanceId -> si-xxxxxxxx
 ```
 
-## Flow 6: DescribeSandboxInstanceList
+## DescribeSandboxInstanceList
 
+CLI: `tccli ags DescribeSandboxInstanceList --Region ap-guangzhou --Limit 20 --Offset 0`
+
+SDK:
 ```python
-req = models.DescribeSandboxInstanceListRequest()
-req.from_json_string('{"InstanceIds":["si-xxxxxxxx"],"Limit":20}')
+req = models.DescribeSandboxInstanceListRequest(); req.from_json_string('{"Limit":20}')
 resp = client.DescribeSandboxInstanceList(req)
-for inst in resp.InstanceSet:
-    print(inst.InstanceId, inst.Status, inst.CreatedAt, inst.ExpireAt)
 ```
 
-## Flow 7: StopSandboxInstance (SAFETY GATE)
+## StopSandboxInstance (SAFETY GATE)
 
+CLI: `tccli ags StopSandboxInstance --Region ap-guangzhou --InstanceId si-xxx`
+
+SDK:
 ```python
-# Require user confirmation for stopping instance
-req = models.StopSandboxInstanceRequest()
-req.from_json_string('{"InstanceId":"si-xxxxxxxx"}')
+req = models.StopSandboxInstanceRequest(); req.from_json_string('{"InstanceId":"si-xxx"}')
 resp = client.StopSandboxInstance(req)
 ```
 
-## Flow 8: PauseSandboxInstance
+## UpdateSandboxInstance
 
+CLI: `tccli ags UpdateSandboxInstance --Region ap-guangzhou --InstanceId si-xxx --Timeout 3600`
+
+SDK:
 ```python
-req = models.PauseSandboxInstanceRequest()
-req.from_json_string('{"InstanceId":"si-xxxxxxxx"}')
+req = models.UpdateSandboxInstanceRequest(); req.from_json_string('{"InstanceId":"si-xxx","Timeout":3600}')
+resp = client.UpdateSandboxInstance(req)
+```
+
+## PauseSandboxInstance
+
+CLI: `tccli ags PauseSandboxInstance --Region ap-guangzhou --InstanceId si-xxx`
+
+SDK:
+```python
+req = models.PauseSandboxInstanceRequest(); req.from_json_string('{"InstanceId":"si-xxx"}')
 resp = client.PauseSandboxInstance(req)
-# Status becomes PAUSED
 ```
 
-## Flow 9: ResumeSandboxInstance
+## ResumeSandboxInstance
 
+CLI: `tccli ags ResumeSandboxInstance --Region ap-guangzhou --InstanceId si-xxx`
+
+SDK:
 ```python
-req = models.ResumeSandboxInstanceRequest()
-req.from_json_string('{"InstanceId":"si-xxxxxxxx"}')
+req = models.ResumeSandboxInstanceRequest(); req.from_json_string('{"InstanceId":"si-xxx"}')
 resp = client.ResumeSandboxInstance(req)
-# Status becomes RUNNING
 ```
 
-## Flow 10: CreateAPIKey
+## AcquireSandboxInstanceToken
 
+CLI: `tccli ags AcquireSandboxInstanceToken --Region ap-guangzhou --InstanceId si-xxx`
+
+SDK:
 ```python
-req = models.CreateAPIKeyRequest()
-req.from_json_string('{"Name":"prod-key-01"}')
+req = models.AcquireSandboxInstanceTokenRequest(); req.from_json_string('{"InstanceId":"si-xxx"}')
+resp = client.AcquireSandboxInstanceToken(req)
+# Mask token in logs/output.
+```
+
+## CreateAPIKey
+
+CLI: `tccli ags CreateAPIKey --Region ap-guangzhou --Name prod-key-01`
+
+SDK:
+```python
+req = models.CreateAPIKeyRequest(); req.from_json_string('{"Name":"prod-key-01"}')
 resp = client.CreateAPIKey(req)
-# resp.ApiKey -> store securely, shown only once
-# MASK in logs: ak-****resp.ApiKey[-4:]
+# resp.ApiKey shown only once; mask as ak-****<last4>
 ```
 
-## Flow 11: DeleteAPIKey (SAFETY GATE)
+## DescribeAPIKeyList
 
+CLI: `tccli ags DescribeAPIKeyList --Region ap-guangzhou`
+
+SDK:
 ```python
-# Warn: all sandbox instances using this key will lose connectivity
-req = models.DeleteAPIKeyRequest()
-req.from_json_string('{"KeyId":"ak-xxxxxxxx"}')
+req = models.DescribeAPIKeyListRequest(); req.from_json_string('{}')
+resp = client.DescribeAPIKeyList(req)
+```
+
+## DeleteAPIKey (SAFETY GATE)
+
+CLI: `tccli ags DeleteAPIKey --Region ap-guangzhou --KeyId ak-xxx`
+
+SDK:
+```python
+req = models.DeleteAPIKeyRequest(); req.from_json_string('{"KeyId":"ak-xxx"}')
 resp = client.DeleteAPIKey(req)
 ```
 
-## Flow 12: CreatePreCacheImageTask
+## CreatePreCacheImageTask
 
+CLI: `tccli ags CreatePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageRegistryType DockerHub`
+
+SDK:
 ```python
 req = models.CreatePreCacheImageTaskRequest()
 req.from_json_string('{"Image":"img-default-python311","ImageRegistryType":"DockerHub"}')
 resp = client.CreatePreCacheImageTask(req)
-# Reduces cold-start from ~500ms to ~100ms
+```
+
+## DescribePreCacheImageTask
+
+CLI: `tccli ags DescribePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageDigest "<digest>" --ImageRegistryType DockerHub`
+
+SDK:
+```python
+req = models.DescribePreCacheImageTaskRequest()
+req.from_json_string('{"Image":"img-default-python311","ImageDigest":"<digest>","ImageRegistryType":"DockerHub"}')
+resp = client.DescribePreCacheImageTask(req)
 ```
 
 ## Client-side: e2b-code-interpreter
 
 ```python
 import os
-os.environ["E2B_DOMAIN"] = "ap-guangzhou.tencentags.com"
-os.environ["E2B_API_KEY"] = "ak-xxxxxxxx"  # from CreateAPIKey
-
+os.environ["E2B_DOMAIN"] = os.environ.get("E2B_DOMAIN", "ap-guangzhou.tencentags.com")
+# E2B_API_KEY from CreateAPIKey / secure store
 from e2b_code_interpreter import Sandbox
 with Sandbox() as sbx:
     exec_result = sbx.run_code("print(1+1)")

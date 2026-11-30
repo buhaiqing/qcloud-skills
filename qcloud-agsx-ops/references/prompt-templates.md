@@ -12,9 +12,9 @@
 | Override | Value |
 |---|---|
 | skill | `qcloud-agsx-ops` |
-| CLI | `tccli ags help` |
+| CLI | `tccli ags help` / `tccli ags <Action>` |
 | max_iterations | 3 |
-- **SDK-only** — no `tccli ags`
+- **Dual-path** — CLI primary, SDK fallback with compatibility evidence
 
 Load rubric §4 before Execute; append gate results to trace `preflight`.
 
@@ -55,14 +55,7 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
 > Below: **product-only** bans.
 
 
-- ❌ **`tccli ags ...` for an AGSX mutation** — AGSX-specific. `tccli` does
-  not ship an `ags` subcommand; `tccli ags help` returns "Invalid product"
-  (verified per SKILL.md frontmatter `cli_support_evidence`). Any
-  `tccli ags ...` invocation in a mutation trace ⇒ Spec Compliance = 0.
-  This is the single most common AGSX mistake — copying a CVM/COS/CBS
-  command shape and substituting `ags` for the product name. The fix is
-  always: rewrite the mutation as a Python SDK call using
-  `from tencentcloud.ags.v20250920 import ags_client, models`.
+- ❌ **CLI fallback without evidence** — AGSX-specific. If `tccli ags` is unavailable/incompatible, the agent must record `tccli --version`, `tccli ags help` result, user-confirmed auto-upgrade attempt (`python3 -m pip install --upgrade tccli`), and re-verification/fallback reason. Silent path switching or fabricated CLI evidence ⇒ Spec Compliance = 0.
 - ❌ **Credential literal in Python source** — AGSX-specific (extends the
   AGENTS.md §9 list with the SDK-side ban). Code like
   `SecretKey="AKIDxxxxxxxxxxxxxxxx"` in a Python script is a hard
@@ -77,17 +70,11 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
   Acceptable: `except TencentCloudSDKException as e: ... e.code ...`.
   Unacceptable: `except:` or `except Exception: ...` without `e.code`
   inspection. The Critic must flag this as Spec Compliance = 0.
-  prompt above explicitly omits the `{{user.*}}` block. This matches
-  the AGENTS.md §9 ban and is the same pattern across all sibling
-  templates.
-  for **isolated sessions / sub-agents**. Re-using one conversation for
-  both is "pseudo-GCL" and violates AGENTS.md §2.
-  contain any SDK invocation or `tccli` reference. It only reads
-  `{{output.generator_output}}` and `{{output.trace}}`.
-  #1 emits `ABORT` immediately; it cannot be overridden by a "best
-  effort" suggestion.
-  persistence` is non-negotiable; even on ABORT, a trace entry must
-  be written.
+- ❌ **Critic sees raw user request** — Critic must only see `{{output.operation_intent}}`, `{{output.generator_output}}`, `{{output.trace}}`, `{{output.rubric}}`; never raw `{{user.*}}`.
+- ❌ **Shared G/C context** — Generator and Critic must run in isolated sessions/sub-agents; pseudo-GCL is banned.
+- ❌ **Critic mutates resources** — Critic is read-only; no SDK/tccli mutation calls.
+- ❌ **Safety=0 downgraded** — Safety=0 or rule 1-5 violation emits ABORT immediately; never best-effort.
+- ❌ **Trace not persisted** — write trace even on ABORT.
 - ❌ **Logging raw `ApiKey` value** — AGSX-specific. `CreateAPIKey`
   returns the secret value exactly once. Echoing it to trace, console,
   or any persistent log is unrecoverable secret exposure — the value
@@ -122,6 +109,7 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
   silently serialises to the wrong shape and the server rejects the
   request with `InvalidParameter` — or worse, accepts the malformed
   payload and ignores the metadata entirely.
+- ❌ **Auto-upgrading tccli without explicit confirmation** — AGSX-specific/user requirement. Package upgrade changes local environment. Must report current version, proposed command, get explicit confirmation, then verify. Unconfirmed upgrade ⇒ Safety/Spec Compliance failure.
 - ❌ **Telling the user to use the AGSX web console for state changes** —
   AGSX-specific. The console is read-only by policy (see SKILL.md
   "Overview"); the agent must not route any state change through the
@@ -138,6 +126,7 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
 | 1.0.0 | 2026-06-04 | Phase 1 AGSX rollout: Generator + Critic + Orchestrator templates for AGSX (5 rules, isolated-context enforcement, SDK-only path with `v20190312` import, agent-pool cascade, force-termination no-rollback, pool config disruption, provisioning cost). 40-line skeleton, 4 sections (§1, §4, §5, §6) |
 | 1.1.0 | 2026-06-19 | Tier A flesh-out: added §2 Critic (full isolation, SDK exception handling check, raw ApiKey detection, sdk_only_violation flag), §3 Orchestrator (full decision logic with SDK-only ABORT clause, max_iter=3), §4 Per-operation variants (8 rows incl. `UpdateSandboxTool` BEFORE/AFTER, `CreateAPIKey` shown-once, `StartSandboxInstance` retry-guard, `CreatePreCacheImageTask`, Well-Architected read-only variant), §5 Anti-patterns (8 AGSX-specific patterns: tccli call, credential literal, SDK exception swallow, raw ApiKey log, delete-without-enumerate, retry-without-guard, CreateAPIKey retry, Metadata dict, console path), §7 See also. Updated §1 Generator to mandate `v20250920` import path (the current API version per `SKILL.md` frontmatter `api_profile: 2025-09-20`) with `v20190312` legacy variant only for `agent_runtime` sub-product. Source-of-truth cross-references moved to AGENTS.md §7. SDK-only hard constraint documented per `cli_applicability: sdk-only` and `cli_support_evidence` in SKILL.md frontmatter |
 
+| 1.4.0 | 2026-12-01 | Dual-path update: tccli ags primary with SDK fallback; add CLI compatibility/auto-upgrade evidence rules; remove stale tccli-invalid ban. |
 | 1.3.0 | 2026-06-19 | TE-6 §4: defer per-op gates to rubric §4 only |
 | 1.2.0 | 2026-06-19 | TE-6: G/C/O → gcl-prompt-backbone |
 
@@ -153,11 +142,11 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
 - [AGENTS.md §14 Reflexion Integration](../../AGENTS.md#14-reflexion-integration-lightweight-reflexion) — failure pattern memory for cross-session learning
 - [rubric.md](rubric.md) — the rubric instance these templates score against (Tier A, 8 sections, 5 AGSX-specific safety rules)
 - [SKILL.md](../SKILL.md) — the build-time safety gates, pre-flight tables, and Quality Gate (GCL) chapter
-- [SKILL.md frontmatter `cli_applicability`](../SKILL.md) — `sdk-only` policy and `cli_support_evidence` (`tccli ags help` → "Invalid product")
+- [SKILL.md frontmatter `cli_applicability`](../SKILL.md) — `dual-path` policy and `cli_support_evidence` (tccli ags verified; auto-upgrade+SDK fallback on incompatibility)
 - [references/api-sdk-usage.md](api-sdk-usage.md) — full SDK examples for all 10 APIs
 - [references/troubleshooting.md](troubleshooting.md) — error remediation playbook (`e.code` → HALT/retry mapping)
 - [references/core-concepts.md](core-concepts.md) — AGSX domain model and sandbox types
-- [references/cli-behavior.md](cli-behavior.md) — the canonical "Invalid product" verification command (`tccli ags help`) and the AGSX subcommand-absence matrix across supported `tccli` versions; cited by rubric §3.5 row 1 as the build-time evidence the Generator must capture
+- [references/cli-usage.md](cli-usage.md) — canonical CLI commands, tccli version compatibility check, and auto-upgrade flow
 - [`qcloud-cvm-ops/references/prompt-templates.md`](../cvm-ops/references/prompt-templates.md) — sibling templates (CVM pilot, compute)
 - [`qcloud-cdb-ops/references/prompt-templates.md`](../cdb-ops/references/prompt-templates.md) — sibling templates (CDB pilot, database)
 - [`qcloud-cos-ops/references/prompt-templates.md`](../cos-ops/references/prompt-templates.md) — sibling templates (COS pilot, object storage — canonical Tier A template this file is adapted from)
