@@ -47,6 +47,22 @@ Error example: WebSocket connection to wss://si-xxx.tencentags.com failed
 - Check CLS logset ags-sandbox-logs exists in same region.
 - IAM: sandbox role needs cls:UploadLog permission.
 
+
+
+### tccli ags unavailable / version incompatible
+
+| Possible Cause | Diagnostic | Fix |
+|---|---|---|
+| tccli not installed | `tccli --version` fails | Install: `python3 -m pip install tccli` (confirm with user) |
+| tccli too old / ags missing | `tccli ags help` returns invalid/unknown | Ask confirmation, run `python3 -m pip install --upgrade tccli`, re-verify `tccli --version && tccli ags help` |
+| Upgrade failed (no pip/network/permissions) | pip error | Report error; fall back to Python SDK path and record reason |
+| Wrong credentials/region | `tccli ags DescribeSandboxToolList ...` auth error | Check env vars and region; do not print secrets |
+
+### tccli auto-upgrade policy
+
+- **Always confirm before upgrade**: show current version, target command, and risk (local env change).
+- **Verify after upgrade**: `tccli --version` and `tccli ags help`.
+- **Fallback**: if upgrade cannot be completed, use SDK path (`tencentcloud-sdk-python`, `tencentcloud.ags.v20250920`).
 ## Escalation
 
 - Ticket: https://console.cloud.tencent.com/workorder/category

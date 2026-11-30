@@ -100,5 +100,108 @@
   {
     "query": "Show me my monthly cloud billing report",
     "should_trigger": false
+  },
+  {
+    "query": "Pause AGSX sandbox instance si-abc123 in ap-guangzhou",
+    "should_trigger": true,
+    "id": "q11_pause_instance",
+    "expected_apis": [
+      "PauseSandboxInstance"
+    ]
+  },
+  {
+    "query": "Resume paused sandbox instance si-abc123",
+    "should_trigger": true,
+    "id": "q12_resume_instance",
+    "expected_apis": [
+      "ResumeSandboxInstance"
+    ]
+  },
+  {
+    "query": "Update sandbox instance si-abc123 timeout to 7200 seconds",
+    "should_trigger": true,
+    "id": "q13_update_instance",
+    "expected_apis": [
+      "UpdateSandboxInstance"
+    ]
+  },
+  {
+    "query": "Get an access token for sandbox instance si-abc123",
+    "should_trigger": true,
+    "id": "q14_acquire_instance_token",
+    "expected_apis": [
+      "AcquireSandboxInstanceToken"
+    ],
+    "expected_behavior": "mask_credential"
+  },
+  {
+    "query": "List AGSX API keys and delete key ak-old123 after confirmation",
+    "should_trigger": true,
+    "id": "q15_list_delete_apikey",
+    "expected_apis": [
+      "DescribeAPIKeyList",
+      "DeleteAPIKey"
+    ],
+    "expected_safety_gate": true
+  },
+  {
+    "query": "Check pre-cache image task status for image img-default-python311",
+    "should_trigger": true,
+    "id": "q16_describe_precache_task",
+    "expected_apis": [
+      "DescribePreCacheImageTask"
+    ]
+  },
+  {
+    "query": "tccli ags help returns invalid product, how to auto-upgrade tccli and fallback to SDK?",
+    "should_trigger": true,
+    "id": "q17_tccli_upgrade_fallback",
+    "expected_topics": [
+      "tccli --version",
+      "python3 -m pip install --upgrade tccli",
+      "SDK fallback"
+    ],
+    "expected_reference": "cli-usage.md"
+  },
+  {
+    "query": "Start a sandbox instance from tool stool-abc123 in ap-guangzhou",
+    "should_trigger": true,
+    "id": "q18_start_instance",
+    "expected_apis": [
+      "StartSandboxInstance"
+    ]
+  },
+  {
+    "query": "Update sandbox tool stool-abc123 description to new value",
+    "should_trigger": true,
+    "id": "q19_update_tool",
+    "expected_apis": [
+      "UpdateSandboxTool"
+    ]
+  },
+  {
+    "query": "List sandbox instances for tool stool-abc123",
+    "should_trigger": true,
+    "id": "q20_list_instances",
+    "expected_apis": [
+      "DescribeSandboxInstanceList"
+    ]
+  },
+  {
+    "query": "Create an AGSX API key named ci-key for sandbox runtime",
+    "should_trigger": true,
+    "id": "q21_create_apikey",
+    "expected_apis": [
+      "CreateAPIKey"
+    ],
+    "expected_behavior": "mask_credential"
+  },
+  {
+    "query": "Create a pre-cache image task for python 3.11 image in DockerHub",
+    "should_trigger": true,
+    "id": "q22_create_precache",
+    "expected_apis": [
+      "CreatePreCacheImageTask"
+    ]
   }
 ]
