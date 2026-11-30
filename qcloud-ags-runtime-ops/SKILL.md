@@ -253,7 +253,6 @@ tccli ags DescribeQuotaOverview --Region ${TENCENTCLOUD_REGION:-ap-guangzhou}
 | Version | Date | Changes |
 |---|---|---|
 | 1.0.0 | 2026-12-01 | Initial qcloud-ags-runtime-ops skill: 20 Deployment/SessionSpace/Session/Event/Quota actions, dual-path CLI/SDK, GCL rubric/templates, WA assessment contract. |
-| 1.1.0 | 2026-12-01 | TE-6: removed the 20 inline `### Operation:` stubs from SKILL.md; per-operation flows now live only in `references/execution-flows.md` (referenced by API-name anchor), with a destructive-op safety-gate table pointing at rubric §4. SKILL.md 31,141 -> 22,153 bytes (-29%). |
 ---
 
 ## Execution Flows (Agent-Readable)

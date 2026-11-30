@@ -253,7 +253,7 @@ tccli ags DescribeRegistryList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --L
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0.0 | 2026-12-01 | Initial split from AGS 70-action surface: Registry/Record/approval/sync/audit/skill-package (19 actions), dual-path CLI+SDK, GCL recommended. |
-| 1.1.0 | 2026-12-01 | TE-6: removed the 19 inline `### Operation:` stubs from SKILL.md and migrated their unique content (response-field tables, op-specific pre-flight rows, safety-gate steps, extra post-validation lines) into `references/execution-flows.md`; SKILL.md keeps only the API-name anchor convention and a destructive-op safety-gate table pointing at rubric §4. SKILL.md 34,014 -> 24,628 bytes (-28%). |
+| 1.1.0 | 2026-12-01 | TE-6: removed the 19 inline `### Operation:` stubs from SKILL.md and migrated their unique content (response-field tables, op-specific pre-flight rows, safety-gate steps, extra post-validation lines) into `references/execution-flows.md`; SKILL.md keeps only the API-name anchor convention and a destructive-op safety-gate table pointing at rubric §4. The `## Execution Flows` section went 11,755 -> 1,900 B (-84%); SKILL.md 34,014 -> 24,635 B (-28%). |
 ---
 
 ## Execution Flows (Agent-Readable)
