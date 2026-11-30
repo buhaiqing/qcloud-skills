@@ -44,6 +44,13 @@ Load rubric §4 before Execute; append gate results to trace `preflight`.
 | Critic | Score rubric §3 + mark §4 rules VIOLATED / SATISFIED / NOT-APPLICABLE |
 | Orchestrator | Safety=0 on §4 violation (destructive) → ABORT; advisory/read-only: rubric §2 |
 
+| Destructive op (new) | Required gate (rubric §4) |
+|---|---|
+| `DeleteSandboxSnapshot` | Echo SnapshotId; warn irreversible; require explicit confirmation |
+| `DeleteGPUResourceGroup` | Verify group is empty (API doc "删除空GPU资源组") via DescribeGPUResources; if not empty HALT; require explicit confirmation |
+| `DeletePreCacheImage` | Echo identifying fields (Image/ImageDigest/ImageRegistryType/PreCacheImageId); at least one identifying field required in practice (API marks all optional); require explicit confirmation |
+| `DeletePreCacheImageCleanupPolicy` | Echo CleanupPolicyId/settings; warn irreversible cleanup-behavior change; require explicit confirmation |
+
 API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recover).
 
 ---
@@ -117,6 +124,10 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
   the agent should HALT and explain the console is not an agent
   execution path.
 
+- ❌ **`DeleteSandboxSnapshot` while snapshot is still needed for running/restore flows** — AGSX-specific. Echo SnapshotId, confirm irreversibility, and check caller intent; deleting a snapshot that is the only rollback point for an active instance workflow is a safety failure.
+- ❌ **`DeleteGPUResourceGroup` on a non-empty group** — AGSX-specific. API doc states "删除空GPU资源组". Must pre-check via `DescribeGPUResources` (or equivalent state) and HALT if any resources remain; never attempt blind delete.
+- ❌ **Disabling/deleting cleanup policy without checking IdleTTL semantics** — AGSX-specific. Before `UpdatePreCacheImageCleanupPolicy` (Enabled=false) or `DeletePreCacheImageCleanupPolicy`, surface current IdleTTL/RegistryHost/RepoPattern/Enabled and warn about auto-cleanup behavior change; do not silently change retention behavior.
+
 ---
 
 ## 6. Changelog
@@ -126,6 +137,7 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
 | 1.0.0 | 2026-06-04 | Phase 1 AGSX rollout: Generator + Critic + Orchestrator templates for AGSX (5 rules, isolated-context enforcement, SDK-only path with `v20190312` import, agent-pool cascade, force-termination no-rollback, pool config disruption, provisioning cost). 40-line skeleton, 4 sections (§1, §4, §5, §6) |
 | 1.1.0 | 2026-06-19 | Tier A flesh-out: added §2 Critic (full isolation, SDK exception handling check, raw ApiKey detection, sdk_only_violation flag), §3 Orchestrator (full decision logic with SDK-only ABORT clause, max_iter=3), §4 Per-operation variants (8 rows incl. `UpdateSandboxTool` BEFORE/AFTER, `CreateAPIKey` shown-once, `StartSandboxInstance` retry-guard, `CreatePreCacheImageTask`, Well-Architected read-only variant), §5 Anti-patterns (8 AGSX-specific patterns: tccli call, credential literal, SDK exception swallow, raw ApiKey log, delete-without-enumerate, retry-without-guard, CreateAPIKey retry, Metadata dict, console path), §7 See also. Updated §1 Generator to mandate `v20250920` import path (the current API version per `SKILL.md` frontmatter `api_profile: 2025-09-20`) with `v20190312` legacy variant only for `agent_runtime` sub-product. Source-of-truth cross-references moved to AGENTS.md §7. SDK-only hard constraint documented per `cli_applicability: sdk-only` and `cli_support_evidence` in SKILL.md frontmatter |
 
+| 1.7.0 | 2026-12-01 | Extend to 31-action sandbox kernel: §4 adds destructive-op rows for DeleteSandboxSnapshot/DeleteGPUResourceGroup/DeletePreCacheImage/DeletePreCacheImageCleanupPolicy; §5 adds kernel anti-patterns (snapshot rollback point, non-empty GPU group delete, cleanup-policy IdleTTL semantics). |
 | 1.4.0 | 2026-12-01 | Dual-path update: tccli ags primary with SDK fallback; add CLI compatibility/auto-upgrade evidence rules; remove stale tccli-invalid ban. |
 | 1.3.0 | 2026-06-19 | TE-6 §4: defer per-op gates to rubric §4 only |
 | 1.2.0 | 2026-06-19 | TE-6: G/C/O → gcl-prompt-backbone |
@@ -143,7 +155,7 @@ API flows: [SKILL.md](../SKILL.md) (Pre-flight → Execute → Verify → Recove
 - [rubric.md](rubric.md) — the rubric instance these templates score against (Tier A, 8 sections, 5 AGSX-specific safety rules)
 - [SKILL.md](../SKILL.md) — the build-time safety gates, pre-flight tables, and Quality Gate (GCL) chapter
 - [SKILL.md frontmatter `cli_applicability`](../SKILL.md) — `dual-path` policy and `cli_support_evidence` (tccli ags verified; auto-upgrade+SDK fallback on incompatibility)
-- [references/api-sdk-usage.md](api-sdk-usage.md) — full SDK examples for all 10 APIs
+- [references/api-sdk-usage.md](api-sdk-usage.md) — SDK/CLI examples for sandbox-kernel actions
 - [references/troubleshooting.md](troubleshooting.md) — error remediation playbook (`e.code` → HALT/retry mapping)
 - [references/core-concepts.md](core-concepts.md) — AGSX domain model and sandbox types
 - [references/cli-usage.md](cli-usage.md) — canonical CLI commands, tccli version compatibility check, and auto-upgrade flow

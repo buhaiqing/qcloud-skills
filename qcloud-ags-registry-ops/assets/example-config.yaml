@@ -1,0 +1,48 @@
+# AGS Registry Reference Configuration
+# Use with: tencentcloud-sdk-python-ags >= 3.0.1300
+
+credentials:
+  # Source from environment, never hardcode
+  secret_id_env: TENCENTCLOUD_SECRET_ID
+  secret_key_env: TENCENTCLOUD_SECRET_KEY
+
+region: ap-guangzhou
+endpoint: ags.tencentcloudapi.com
+api_version: "2025-09-20"
+
+defaults:
+  registry_approval_mode: MANUAL
+  record_descriptor_type: SKILL
+  pagination_limit: 20
+
+registry:
+  name: team-agent-registry
+  description: Team registry for agent/MCP/skill artifacts
+  approval_mode: MANUAL
+
+record_examples:
+  - name: demo-skill-record
+    descriptor_type: SKILL
+    version_name: v1.0.0
+    source_type: MANUAL
+    skill_source:
+      type: MANUAL
+      skill_md: "# Demo skill\n..."
+
+safety:
+  require_confirmation_for:
+    - DeleteRegistry
+    - DeleteRegistryRecord
+    - ApproveRegistryRecord
+    - RejectRegistryRecord
+    - CancelRegistryRecord
+  mask_credentials_in_logs: true
+  mask_presigned_urls_in_logs: true
+
+monitoring:
+  audit:
+    enabled: true
+    action_filters:
+      - ApproveRegistryRecord
+      - RejectRegistryRecord
+      - DeleteRegistryRecord

@@ -331,12 +331,60 @@ def _parse_flags(cmd: str) -> list[tuple[str, str]]:
     return flags
 
 
+AGS_ACTION_SKILL: dict[str, str] = {
+    # runtime (20)
+    "AcquireDeploymentToken": "qcloud-ags-runtime-ops",
+    "AppendEvent": "qcloud-ags-runtime-ops",
+    "CreateDeployment": "qcloud-ags-runtime-ops",
+    "CreateSession": "qcloud-ags-runtime-ops",
+    "CreateSessionSpace": "qcloud-ags-runtime-ops",
+    "DeleteDeployment": "qcloud-ags-runtime-ops",
+    "DeleteSession": "qcloud-ags-runtime-ops",
+    "DeleteSessionSpace": "qcloud-ags-runtime-ops",
+    "DescribeDeployment": "qcloud-ags-runtime-ops",
+    "DescribeDeploymentList": "qcloud-ags-runtime-ops",
+    "DescribeEventCenterEvents": "qcloud-ags-runtime-ops",
+    "DescribeEvents": "qcloud-ags-runtime-ops",
+    "DescribeQuotaOverview": "qcloud-ags-runtime-ops",
+    "DescribeSession": "qcloud-ags-runtime-ops",
+    "DescribeSessionSpace": "qcloud-ags-runtime-ops",
+    "DescribeSessionSpaces": "qcloud-ags-runtime-ops",
+    "DescribeSessions": "qcloud-ags-runtime-ops",
+    "ModifyDeployment": "qcloud-ags-runtime-ops",
+    "ModifySession": "qcloud-ags-runtime-ops",
+    "ModifySessionSpace": "qcloud-ags-runtime-ops",
+    # registry (19)
+    "ApproveRegistryRecord": "qcloud-ags-registry-ops",
+    "CancelRegistryRecord": "qcloud-ags-registry-ops",
+    "CreateRegistry": "qcloud-ags-registry-ops",
+    "CreateRegistryRecord": "qcloud-ags-registry-ops",
+    "DeleteRegistry": "qcloud-ags-registry-ops",
+    "DeleteRegistryRecord": "qcloud-ags-registry-ops",
+    "DescribeRegistry": "qcloud-ags-registry-ops",
+    "DescribeRegistryAuditLogList": "qcloud-ags-registry-ops",
+    "DescribeRegistryList": "qcloud-ags-registry-ops",
+    "DescribeRegistryRecord": "qcloud-ags-registry-ops",
+    "DescribeRegistryRecordList": "qcloud-ags-registry-ops",
+    "DescribeRegistryRecordVersionList": "qcloud-ags-registry-ops",
+    "GetSkillPackageDownloadURL": "qcloud-ags-registry-ops",
+    "GetSkillPackageUploadURL": "qcloud-ags-registry-ops",
+    "PreviewRegistryRecord": "qcloud-ags-registry-ops",
+    "RejectRegistryRecord": "qcloud-ags-registry-ops",
+    "SyncRegistryRecord": "qcloud-ags-registry-ops",
+    "UpdateRegistry": "qcloud-ags-registry-ops",
+    "UpdateRegistryRecord": "qcloud-ags-registry-ops",
+}
+
+
 def _detect_product_action(cmd: str) -> tuple[str, str]:
     """Parse tccli command to (skill, action)."""
     m = re.search(r"tccli\s+(\w+)\s+(\w+)", cmd)
     if not m:
         return "", ""
     product, action = m.group(1), m.group(2)
+    if product.lower() == "ags":
+        skill = AGS_ACTION_SKILL.get(action, "qcloud-agsx-ops")
+        return skill, action
     # Map product -> skill name
     skill_map = {
         "cvm": "qcloud-cvm-ops",

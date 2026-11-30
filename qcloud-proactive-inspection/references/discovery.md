@@ -25,6 +25,8 @@
 | cdn | `qcloud-cdn-ops` |
 | ssl | `qcloud-ssl-ops` |
 | agsx | `qcloud-agsx-ops` |
+| agsruntime | `qcloud-ags-runtime-ops` |
+| agsregistry | `qcloud-ags-registry-ops` |
 
 ## Resource Enumeration (fallback tccli)
 

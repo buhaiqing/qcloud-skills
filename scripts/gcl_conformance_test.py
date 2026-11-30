@@ -11,15 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SkillListTests(unittest.TestCase):
-    def test_33_skills_from_agents_md(self) -> None:
-        """The conformance checker must enumerate the same 33 skills declared in AGENTS.md."""
+    def test_35_skills_from_agents_md(self) -> None:
+        """The conformance checker must enumerate the same 35 skills declared in AGENTS.md."""
         expected = {
-            # Product-scoped (29)
+            # Product-scoped (31)
             "qcloud-cvm-ops", "qcloud-cdb-ops", "qcloud-clb-ops", "qcloud-cos-ops",
             "qcloud-es-ops", "qcloud-redis-ops", "qcloud-tke-ops", "qcloud-vpc-ops",
             "qcloud-cam-ops", "qcloud-cdn-ops", "qcloud-cbs-ops", "qcloud-cls-ops",
             "qcloud-ckafka-ops", "qcloud-scf-ops", "qcloud-mongodb-ops",
             "qcloud-postgres-ops", "qcloud-ssl-ops", "qcloud-agsx-ops",
+            "qcloud-ags-runtime-ops", "qcloud-ags-registry-ops",
             "qcloud-finops-ops", "qcloud-monitor-ops", "qcloud-ccn-ops",
             "qcloud-vpn-ops", "qcloud-dc-ops", "qcloud-cicd-ops",
             "qcloud-service-mesh-ops", "qcloud-migration-ops", "qcloud-tcop-ops",
@@ -34,8 +35,8 @@ class SkillListTests(unittest.TestCase):
 
 
 class ConformanceTests(unittest.TestCase):
-    def test_all_33_pass(self) -> None:
-        """All 33 skills must pass GCL Tier-A conformance."""
+    def test_all_35_pass(self) -> None:
+        """All 35 skills must pass GCL Tier-A conformance."""
         result = gclc.check_all(ROOT)
         failing = [r for r in result if not r["ok"]]
         self.assertEqual(

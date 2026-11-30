@@ -134,8 +134,8 @@ Post-processing optional gate via `--three-layer-check` flag (default False). Al
 
 | Layer | Script | What it checks |
 |---|---|---|
-| **Layer 1** | `cli_param_validator.py` | CLI `--flag` existence vs tccli knowledge base (13 skills covered). Invalid flags → `low`/`high` severity. Extensible via `TCLOUD_OPERATIONS` env var (JSON). |
-| **Layer 2** | `schema_validator.py` | Response JSON structure: required fields, RequestId presence, data field consistency for list queries, error-without-RequestId (hallucination). 13 skills × actions covered. |
+| **Layer 1** | `cli_param_validator.py` | CLI `--flag` existence vs tccli knowledge base (24 skills covered). Invalid flags → `low`/`high` severity. Extensible via `TCLOUD_OPERATIONS` env var (JSON). |
+| **Layer 2** | `schema_validator.py` | Response JSON structure: required fields, RequestId presence, data field consistency for list queries, error-without-RequestId (hallucination). 24 skills × actions covered. |
 | **Layer 3** | `waf_compliance.py` | Safety (destructive without `--confirmed`), cost (monthly estimate vs thresholds), batch size (≥5 warn / ≥20 fail), idempotency (missing ClientToken on writes), slow convergence. Thresholds overridable via `WAF_*` env vars. |
 
 All three layers are **non-blocking** in v1.6.0 — they emit alerts but do not abort execution. Future versions may promote Layer 3 safety violations to `SAFETY_FAIL`.
@@ -199,7 +199,9 @@ Destructive workload → **required**, max_iter=2. Read-only / advisory → **op
 | `qcloud-mongodb-ops` | **required** | 2 | `DropDB` / `TerminateDBInstance` |
 | `qcloud-postgres-ops` | **required** | 2 | `DropDB` / `TerminateDBInstance` / DDL |
 | `qcloud-ssl-ops` | recommended | 3 | `DeleteCertificates` |
-| `qcloud-agsx-ops` | recommended | 3 | SDK-only skill; protect against `DeleteAgentPool` |
+| `qcloud-ags-runtime-ops` | recommended | 3 | Dual-path skill (CLI primary, SDK fallback); protect against destructive actions such as `DeleteDeployment`, `DeleteSession`, or `DeleteSessionSpace` |
+| `qcloud-ags-registry-ops` | recommended | 3 | Dual-path skill (CLI primary, SDK fallback); protect against destructive actions such as `DeleteRegistry`, `DeleteRegistryRecord`, `RejectRegistryRecord`, or `CancelRegistryRecord` |
+| `qcloud-agsx-ops` | recommended | 3 | Dual-path skill (CLI primary, SDK fallback); protect against destructive actions such as `DeleteSandboxTool`, `StopSandboxInstance`, or `DeleteAPIKey` |
 | `qcloud-finops-ops` | optional | 3 | reports only; must NOT auto-execute billing changes |
 | `qcloud-monitor-ops` | recommended | 3 | `DeleteAlarmPolicy` / `UnbindAlarmRuleResource` |
 | `qcloud-aiops-diagnosis` | optional | 5 | read-only; cross-skill correlation |

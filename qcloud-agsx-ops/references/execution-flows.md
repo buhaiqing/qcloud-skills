@@ -37,7 +37,8 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 
 ```bash
 tccli ags CreateSandboxTool --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
-  --ToolName "{{user.tool_name}}" --ToolType CodeSandbox --DefaultTimeout 3600 \
+  --ToolName "{{user.tool_name}}" --ToolType code-interpreter \
+  --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h" \
   --Description "Created by AGSX skill"
 ```
 
@@ -48,7 +49,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateSandboxTool.
 ### Post-execution Validation
 
 1. Capture `$.Response.ToolId`.
-2. Poll DescribeSandboxToolList until status = `AVAILABLE` (interval 5s, max 120s).
+2. Poll DescribeSandboxToolList until status = `ACTIVE` (interval 5s, max 120s).
 3. Report ToolId, ToolName, Status.
 
 ### Failure Recovery
@@ -57,7 +58,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateSandboxTool.
 |---------------|-------------|---------|--------------|
 | `InvalidParameter` | 0 | — | Fix args per API spec |
 | `ResourceAlreadyExists` | 0 | — | Ask reuse vs new name |
-| `QuotaExceeded` | 0 | — | HALT; request quota increase |
+| `LimitExceeded` | 0 | — | HALT; request quota increase |
 | `RequestLimitExceeded` | 3 | exponential | Retry with backoff |
 
 ---
@@ -78,10 +79,11 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxToolList.
 
 | Field | Path | Notes |
 |-------|------|-------|
-| ToolId | `$.Response.ToolSet[].ToolId` | stool-xxx |
-| ToolName | `$.Response.ToolSet[].ToolName` | Display name |
-| Status | `$.Response.ToolSet[].Status` | AVAILABLE/BUILDING/FAILED |
-| ToolType | `$.Response.ToolSet[].ToolType` | CodeSandbox/BrowserSandbox/CustomSandbox |
+| ToolId | `$.Response.SandboxToolSet[].ToolId` | stool-xxx |
+| ToolName | `$.Response.SandboxToolSet[].ToolName` | Display name |
+| Status | `$.Response.SandboxToolSet[].Status` | CREATING/ACTIVE/DELETING/FAILED |
+| ToolType | `$.Response.SandboxToolSet[].ToolType` | browser/code-interpreter/mobile/osworld/custom/swebench/aio/android-world/waa |
+| TotalCount | `$.Response.TotalCount` | Total matches (when returned) |
 
 ---
 
@@ -91,7 +93,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxToolList.
 
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
-| Tool exists | DescribeSandboxToolList by ToolId | Status AVAILABLE | HALT |
+| Tool exists | DescribeSandboxToolList by ToolId | Status ACTIVE | HALT |
 | Config diff | Compare before/after | User confirmed if timeout/capacity down | HALT until confirmed |
 
 ### Execution — CLI (primary)
@@ -115,7 +117,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § UpdateSandboxTool.
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | HALT; verify ToolId |
-| `OperationConflict` | 3 (30s) | Wait for stable state |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait for stable state |
 | `RequestLimitExceeded` | 3 | Exponential backoff |
 
 ---
@@ -147,7 +149,7 @@ Poll DescribeSandboxToolList until absent/ResourceNotFound (5s, 60s).
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | Already deleted |
-| `OperationConflict` | 3 (30s) | Stop instances first |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Stop instances first |
 
 ---
 
@@ -157,14 +159,14 @@ Poll DescribeSandboxToolList until absent/ResourceNotFound (5s, 60s).
 
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
-| Tool exists | DescribeSandboxToolList | AVAILABLE | HALT; create tool first |
+| Tool exists | DescribeSandboxToolList | ACTIVE | HALT; create tool first |
 | API key / runtime auth | E2B_API_KEY or token flow | Set if needed | CreateAPIKey/Acquire token |
 
 ### Execution — CLI (primary)
 
 ```bash
 tccli ags StartSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
-  --ToolId "{{user.tool_id}}" --ToolName "{{user.tool_name}}" --Timeout 3600
+  --ToolId "{{user.tool_id}}" --ToolName "{{user.tool_name}}" --Timeout "1h"
 ```
 
 ### Execution — SDK (fallback)
@@ -173,15 +175,15 @@ See [sdk-code-examples.md](sdk-code-examples.md) § StartSandboxInstance.
 
 ### Post-execution Validation
 
-1. Poll DescribeSandboxInstanceList until `RUNNING` (2s, 60s).
-2. Capture InstanceId/Endpoint if returned.
+1. Poll DescribeSandboxInstanceList until instance status is `RUNNING` (2s, 60s).
+2. Capture `Instance.InstanceId` from the StartSandboxInstance response (`$.Response.Instance.InstanceId`) if needed.
 
 ### Failure Recovery
 
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | HALT; verify ToolId |
-| `ResourceInsufficient` | 0 | HALT; quota/capacity |
+| `ResourceUnavailable` | 0 | HALT; quota/capacity |
 | `RequestLimitExceeded` | 3 | Exponential backoff |
 
 ---
@@ -203,9 +205,9 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxInstanceList.
 | Field | Path | Notes |
 |-------|------|-------|
 | InstanceId | `$.Response.InstanceSet[].InstanceId` | si-xxx |
-| Status | `$.Response.InstanceSet[].Status` | RUNNING/PENDING/STOPPED/PAUSED |
-| CreatedAt | `$.Response.InstanceSet[].CreatedAt` | ISO 8601 |
-| ExpireAt | `$.Response.InstanceSet[].ExpireAt` | 24h max |
+| Status | `$.Response.InstanceSet[].Status` | STARTING/RUNNING/STOPPING/STOPPED/STOP_FAILED/FAILED/RESIZING |
+| CreateTime | `$.Response.InstanceSet[].CreateTime` | ISO 8601 |
+| ExpiresAt | `$.Response.InstanceSet[].ExpiresAt` | Expiration time |
 
 ---
 
@@ -236,7 +238,7 @@ Poll DescribeSandboxInstanceList until STOPPED/absent (5s, 60s).
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | HALT; not found |
-| `OperationConflict` | 3 (30s) | Wait for transition |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait for transition |
 
 ---
 
@@ -253,7 +255,7 @@ Poll DescribeSandboxInstanceList until STOPPED/absent (5s, 60s).
 
 ```bash
 tccli ags UpdateSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
-  --InstanceId "{{user.instance_id}}" --Timeout 3600
+  --InstanceId "{{user.instance_id}}" --Timeout "1h"
 ```
 
 ### Execution — SDK (fallback)
@@ -270,7 +272,7 @@ Re-query DescribeSandboxInstanceList and confirm requested fields changed.
 |---------------|-------------|--------------|
 | `InvalidParameter` | 0 | Fix parameter |
 | `ResourceNotFound` | 0 | HALT; verify InstanceId |
-| `OperationConflict` | 3 (30s) | Retry after stable state |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Retry after stable state |
 
 ---
 
@@ -294,14 +296,14 @@ See [sdk-code-examples.md](sdk-code-examples.md) § PauseSandboxInstance.
 
 ### Post-execution Validation
 
-Poll DescribeSandboxInstanceList until status = `PAUSED` (5s, 60s).
+Poll `PauseSandboxInstance` responses until `$.Response.InstanceStatus` is `PAUSED` (interval 5s, max 60s); on `PAUSE_FAILED` treat as failure.
 
 ### Failure Recovery
 
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | HALT |
-| `OperationConflict` | 3 (30s) | Wait and retry |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait and retry |
 
 ---
 
@@ -311,7 +313,7 @@ Poll DescribeSandboxInstanceList until status = `PAUSED` (5s, 60s).
 
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
-| Instance exists | DescribeSandboxInstanceList | PAUSED | HALT; verify state |
+| Instance exists | DescribeSandboxInstanceList | Found | HALT; verify state (resume is valid only when instance is paused per PauseSandboxInstance flow) |
 
 ### Execution — CLI (primary)
 
@@ -332,7 +334,7 @@ Poll DescribeSandboxInstanceList until status = `RUNNING` (5s, 60s).
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | HALT |
-| `OperationConflict` | 3 (30s) | Wait and retry |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait and retry |
 
 ---
 
@@ -395,7 +397,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateAPIKey.
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `InvalidParameter` | 0 | Fix name parameter |
-| `QuotaExceeded` | 0 | HALT; delete unused keys |
+| `LimitExceeded.APIKeyQuota` | 0 | HALT; delete unused keys |
 
 ---
 
@@ -449,7 +451,7 @@ Verify key no longer appears in DescribeAPIKeyList.
 | Error pattern | Max retries | Agent Action |
 |---------------|-------------|--------------|
 | `ResourceNotFound` | 0 | Already deleted |
-| `OperationConflict` | 3 (30s) | Wait and retry |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait and retry |
 
 ---
 
@@ -466,7 +468,7 @@ Verify key no longer appears in DescribeAPIKeyList.
 
 ```bash
 tccli ags CreatePreCacheImageTask --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
-  --Image "{{user.precache_image}}" --ImageRegistryType DockerHub
+  --Image "{{user.precache_image}}" --ImageRegistryType personal
 ```
 
 ### Execution — SDK (fallback)
@@ -499,7 +501,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreatePreCacheImageTask.
 
 ```bash
 tccli ags DescribePreCacheImageTask --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
-  --Image "{{user.precache_image}}" --ImageDigest "{{user.image_digest}}" --ImageRegistryType DockerHub
+  --Image "{{user.precache_image}}" --ImageDigest "{{user.image_digest}}" --ImageRegistryType personal
 ```
 
 ### Execution — SDK (fallback)
@@ -521,3 +523,495 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribePreCacheImageTask.
 | `InvalidParameter` | 0 | Fix params |
 
 ---
+
+## Operation: DescribeSandboxInstances
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribeSandboxInstances --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --InstanceIds '["{{user.instance_id}}"]'
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxInstances.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| InstanceId | `$.Response.InstanceSet[].InstanceId` | si-xxx |
+| Status | `$.Response.InstanceSet[].Status` | STARTING/RUNNING/STOPPING/STOPPED/STOP_FAILED/FAILED/RESIZING |
+| ToolId | `$.Response.InstanceSet[].ToolId` | Owning tool |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix InstanceIds format (array of strings) |
+| `ResourceNotFound` | 0 | Verify InstanceIds |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: CreateSandboxSnapshot
+
+### Pre-flight Checks
+
+| Check | Method | Expected | On Failure |
+|-------|--------|----------|------------|
+| Instance exists | DescribeSandboxInstances/DescribeSandboxInstanceList | Instance found | HALT; verify InstanceId |
+| Snapshot name | User provides SnapshotName (optional) | Valid or omitted | Ask user |
+| Memory flag | Memory is Boolean if set | true/false | Fix parameter type |
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags CreateSandboxSnapshot --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --InstanceId "{{user.instance_id}}" --SnapshotName "{{user.snapshot_name}}" \
+  --Memory false
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § CreateSandboxSnapshot.
+
+### Post-execution Validation
+
+1. Capture `$.Response.Snapshot.SnapshotId` (or snapshot identifier from response).
+2. Verify via `DescribeSandboxSnapshotList --SnapshotIds '["<SnapshotId>"]'`.
+3. Report SnapshotId, status, Memory flag.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix params (InstanceId/SnapshotName/Memory/Tags/ClientToken) |
+| `ResourceNotFound` | 0 | HALT; instance not found |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait for instance stable state |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: DescribeSandboxSnapshotList
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribeSandboxSnapshotList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --Limit 20 --Offset 0
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxSnapshotList.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| SnapshotId | `$.Response.SnapshotSet[].SnapshotId` | Snapshot identifier |
+| SnapshotName | `$.Response.SnapshotSet[].SnapshotName` | Display name |
+| Status | `$.Response.SnapshotSet[].Status` | Snapshot status |
+| TotalCount | `$.Response.TotalCount` | Total matches |
+| NextToken | `$.Response.NextToken` | Token pagination (if returned) |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix filter/pagination params |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: DeleteSandboxSnapshot (SAFETY GATE)
+
+### Pre-flight (Safety Gate)
+
+1. **MUST** obtain explicit confirmation: irreversible delete of snapshot `{{user.snapshot_id}}`.
+2. **MUST** show snapshot identity (SnapshotId, name/status if available via DescribeSandboxSnapshotList).
+3. **MUST NOT** proceed without clear user assent.
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DeleteSandboxSnapshot --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --SnapshotId "{{user.snapshot_id}}"
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DeleteSandboxSnapshot.
+
+### Post-execution Validation
+
+Verify snapshot absent from DescribeSandboxSnapshotList (by SnapshotIds) or ResourceNotFound.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `ResourceNotFound` | 0 | Already deleted |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait and retry |
+| `UnauthorizedOperation` | 0 | HALT; check CAM |
+
+---
+
+## Operation: CreatePreCacheImageCleanupPolicy
+
+### Pre-flight Checks
+
+| Check | Method | Expected | On Failure |
+|-------|--------|----------|------------|
+| Name/IdleTTL | User provides Name and IdleTTL (required) | Non-empty | HALT; ask user |
+| RegistryHost/RepoPattern | Optional filters | Valid if provided | Fix params |
+| Enabled | Boolean if set | true/false | Fix type |
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags CreatePreCacheImageCleanupPolicy --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --Name "{{user.policy_name}}" --IdleTTL "{{user.idle_ttl}}" \
+  --RegistryHost "{{user.registry_host}}" --RepoPattern "{{user.repo_pattern}}" --Enabled true
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § CreatePreCacheImageCleanupPolicy.
+
+### Post-execution Validation
+
+1. Capture `$.Response.CleanupPolicy.CleanupPolicyId` (or policy identifier).
+2. Verify via DescribePreCacheImageCleanupPolicyList.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix Name/IdleTTL/RegistryHost/RepoPattern/Enabled |
+| `LimitExceeded.PreCacheImageCleanupPolicy` | 0 | HALT; request quota or clean up policies |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: UpdatePreCacheImageCleanupPolicy
+
+### Pre-flight Checks
+
+| Check | Method | Expected | On Failure |
+|-------|--------|----------|------------|
+| Policy exists | DescribePreCacheImageCleanupPolicyList | Found | HALT; verify CleanupPolicyId |
+| Change impact | Show before/after (IdleTTL/Enabled/filters) | User confirmed | HALT |
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags UpdatePreCacheImageCleanupPolicy --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --CleanupPolicyId "{{user.cleanup_policy_id}}" --IdleTTL "{{user.idle_ttl}}" --Enabled true
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § UpdatePreCacheImageCleanupPolicy.
+
+### Post-execution Validation
+
+Re-query DescribePreCacheImageCleanupPolicyList and confirm changed fields.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `ResourceNotFound` | 0 | HALT; verify CleanupPolicyId |
+| `InvalidParameter` | 0 | Fix params |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Retry after stable state |
+
+---
+
+## Operation: DeletePreCacheImageCleanupPolicy (SAFETY GATE)
+
+### Pre-flight (Safety Gate)
+
+1. **MUST** obtain explicit confirmation: irreversible delete of cleanup policy `{{user.cleanup_policy_id}}`.
+2. **MUST** show policy identity and current Enabled/IdleTTL/filter settings.
+3. Warn that deleting/disabling policy changes auto-cleanup behavior; confirm user intent.
+4. **MUST NOT** proceed without clear user assent.
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DeletePreCacheImageCleanupPolicy --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --CleanupPolicyId "{{user.cleanup_policy_id}}"
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DeletePreCacheImageCleanupPolicy.
+
+### Post-execution Validation
+
+Verify policy absent from DescribePreCacheImageCleanupPolicyList.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `ResourceNotFound` | 0 | Already deleted |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait and retry |
+
+---
+
+## Operation: DescribePreCacheImageCleanupPolicyList
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribePreCacheImageCleanupPolicyList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --Limit 20 --Offset 0
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribePreCacheImageCleanupPolicyList.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| CleanupPolicyId | `$.Response.CleanupPolicySet[].CleanupPolicyId` | Policy ID |
+| Name | `$.Response.CleanupPolicySet[].Name` | Policy name |
+| IdleTTL | `$.Response.CleanupPolicySet[].IdleTTL` | Idle TTL |
+| Enabled | `$.Response.CleanupPolicySet[].Enabled` | Enabled flag |
+| TotalCount | `$.Response.TotalCount` | Total matches |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix CleanupPolicyIds/Filters/Offset/Limit |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: DescribePreCacheImageList
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribePreCacheImageList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --MaxResults 20
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribePreCacheImageList.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| PreCacheImageList | `$.Response.PreCacheImageList[]` | Pre-cache image records |
+| TotalCount | `$.Response.TotalCount` | Total count when returned |
+| NextToken | `$.Response.NextToken` | Token pagination (not offset) |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix Filters/MaxResults/NextToken/NeedTotalCount |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: DeletePreCacheImage (SAFETY GATE)
+
+### Pre-flight (Safety Gate)
+
+1. **MUST** obtain explicit confirmation: irreversible delete of pre-cache image `{{user.pre_cache_image_id}}` / `{{user.precache_image}}`.
+2. **MUST** show identifying fields (Image, ImageDigest, ImageRegistryType, PreCacheImageId as available).
+3. The API marks all identifying fields optional individually, but at least one identifying field is required in practice; verify one is provided before calling.
+4. **MUST NOT** proceed without clear user assent.
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DeletePreCacheImage --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --PreCacheImageId "{{user.pre_cache_image_id}}"
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DeletePreCacheImage.
+
+### Post-execution Validation
+
+Verify image absent from DescribePreCacheImageList (or query by identifier returns no match).
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Provide at least one identifying field (Image/ImageDigest/ImageRegistryType/PreCacheImageId) |
+| `ResourceNotFound` | 0 | Already deleted |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Wait and retry |
+
+---
+
+## Operation: DescribeGPUResourceGroups
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribeGPUResourceGroups --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --Limit 20 --Offset 0
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribeGPUResourceGroups.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| ResourceGroupId | `$.Response.ResourceGroups[].ResourceGroupId` | Group ID |
+| Name | `$.Response.ResourceGroups[].Name` | Group name |
+| TotalCount | `$.Response.TotalCount` | Total matches |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix Filters/Offset/Limit |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: DescribeGPUResources
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribeGPUResources --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --ResourceGroupId "{{user.gpu_resource_group_id}}" --Limit 20 --Offset 0
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribeGPUResources.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| ResourceId | `$.Response.Resources[].ResourceId` | GPU resource ID |
+| State | `$.Response.Resources[].State` | Resource state |
+| AllocationState | `$.Response.Resources[].AllocationState` | Allocation state |
+| TotalCount | `$.Response.TotalCount` | Total matches |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix ResourceGroupId/ResourceIds/State/AllocationState/Offset/Limit |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: DescribeGPUResourceSpecs
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DescribeGPUResourceSpecs --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --Limit 20 --Offset 0
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DescribeGPUResourceSpecs.
+
+### Present to User
+
+| Field | Path | Notes |
+|-------|------|-------|
+| Spec | `$.Response.GPUResourceSpecSet[]` | Purchasable specs and quota |
+| TotalCount | `$.Response.TotalCount` | Total matches |
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `InvalidParameter` | 0 | Fix GPUType/CPU/Memory/GPUNum/Offset/Limit |
+| `RequestLimitExceeded` | 3 | Exponential backoff |
+
+---
+
+## Operation: ModifyGPUResourceGroup
+
+### Pre-flight Checks
+
+| Check | Method | Expected | On Failure |
+|-------|--------|----------|------------|
+| Group exists | DescribeGPUResourceGroups | Found | HALT; verify ResourceGroupId |
+| Name | User provides new Name (required) | Non-empty | HALT; ask user |
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags ModifyGPUResourceGroup --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --ResourceGroupId "{{user.gpu_resource_group_id}}" --Name "{{user.gpu_group_name}}"
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § ModifyGPUResourceGroup.
+
+### Post-execution Validation
+
+Re-query DescribeGPUResourceGroups and confirm Name updated.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `ResourceNotFound` | 0 | HALT; verify ResourceGroupId |
+| `InvalidParameter` | 0 | Fix ResourceGroupId/Name |
+| `FailedOperation.RequestInProgress` | 3 (30s) | Retry after stable state |
+
+---
+
+## Operation: DeleteGPUResourceGroup (SAFETY GATE)
+
+### Pre-flight (Safety Gate)
+
+1. **MUST** obtain explicit confirmation: irreversible delete of GPU resource group `{{user.gpu_resource_group_id}}`.
+2. **MUST** verify the group is **empty** before delete (API doc: "删除空GPU资源组"). Check via `DescribeGPUResources --ResourceGroupId <id>` (or equivalent group state) and confirm no allocated/remaining resources.
+3. If group is not empty, HALT and report the blocking resources; do not attempt delete.
+4. **MUST NOT** proceed without clear user assent.
+
+### Execution — CLI (primary)
+
+```bash
+tccli ags DeleteGPUResourceGroup --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+  --ResourceGroupId "{{user.gpu_resource_group_id}}"
+```
+
+### Execution — SDK (fallback)
+
+See [sdk-code-examples.md](sdk-code-examples.md) § DeleteGPUResourceGroup.
+
+### Post-execution Validation
+
+Verify group absent from DescribeGPUResourceGroups.
+
+### Failure Recovery
+
+| Error pattern | Max retries | Agent Action |
+|---------------|-------------|--------------|
+| `ResourceNotFound` | 0 | Already deleted |
+| `FailedOperation` / `ResourceInUse` / `FailedOperation.RequestInProgress` | 0 | HALT; group not empty or in use; re-check resources and clean up first |
+| `UnauthorizedOperation` | 0 | HALT; check CAM |
+

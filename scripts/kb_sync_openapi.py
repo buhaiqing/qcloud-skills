@@ -37,7 +37,7 @@ FLAGS_FILE = "tcloud_cli_flags.json"
 SCHEMA_FILE = "tcloud_response_schemas.json"
 COVERAGE_FILE = "tcloud_kb_coverage.json"
 
-# product (tccli services/<product>) -> owning skill
+# product (tccli services/<product>) -> owning skill (1:1)
 PRODUCT_SKILL: dict[str, str] = {
     "cvm": "qcloud-cvm-ops",
     "cdb": "qcloud-cdb-ops",
@@ -57,13 +57,62 @@ PRODUCT_SKILL: dict[str, str] = {
     "scf": "qcloud-scf-ops",
     "mongodb": "qcloud-mongodb-ops",
     "postgres": "qcloud-postgres-ops",
-    "ags": "qcloud-agsx-ops",
     "billing": "qcloud-finops-ops",
     "ccn": "qcloud-ccn-ops",
     "vpcn": "qcloud-vpn-ops",
     "dc": "qcloud-dc-ops",
     "tdmq": "qcloud-tdmq-ops",
     "apigateway": "qcloud-apigw-ops",
+}
+
+# Products whose actions are split across multiple skills.
+PRODUCT_SKILL_MULTI: dict[str, list[str]] = {
+    "ags": ["qcloud-agsx-ops", "qcloud-ags-runtime-ops", "qcloud-ags-registry-ops"],
+}
+
+# Authoritative AGS action -> owning skill (runtime 20, registry 19; kernel default).
+AGS_ACTION_SKILL: dict[str, str] = {
+    # runtime (20)
+    "AcquireDeploymentToken": "qcloud-ags-runtime-ops",
+    "AppendEvent": "qcloud-ags-runtime-ops",
+    "CreateDeployment": "qcloud-ags-runtime-ops",
+    "CreateSession": "qcloud-ags-runtime-ops",
+    "CreateSessionSpace": "qcloud-ags-runtime-ops",
+    "DeleteDeployment": "qcloud-ags-runtime-ops",
+    "DeleteSession": "qcloud-ags-runtime-ops",
+    "DeleteSessionSpace": "qcloud-ags-runtime-ops",
+    "DescribeDeployment": "qcloud-ags-runtime-ops",
+    "DescribeDeploymentList": "qcloud-ags-runtime-ops",
+    "DescribeEventCenterEvents": "qcloud-ags-runtime-ops",
+    "DescribeEvents": "qcloud-ags-runtime-ops",
+    "DescribeQuotaOverview": "qcloud-ags-runtime-ops",
+    "DescribeSession": "qcloud-ags-runtime-ops",
+    "DescribeSessionSpace": "qcloud-ags-runtime-ops",
+    "DescribeSessionSpaces": "qcloud-ags-runtime-ops",
+    "DescribeSessions": "qcloud-ags-runtime-ops",
+    "ModifyDeployment": "qcloud-ags-runtime-ops",
+    "ModifySession": "qcloud-ags-runtime-ops",
+    "ModifySessionSpace": "qcloud-ags-runtime-ops",
+    # registry (19)
+    "ApproveRegistryRecord": "qcloud-ags-registry-ops",
+    "CancelRegistryRecord": "qcloud-ags-registry-ops",
+    "CreateRegistry": "qcloud-ags-registry-ops",
+    "CreateRegistryRecord": "qcloud-ags-registry-ops",
+    "DeleteRegistry": "qcloud-ags-registry-ops",
+    "DeleteRegistryRecord": "qcloud-ags-registry-ops",
+    "DescribeRegistry": "qcloud-ags-registry-ops",
+    "DescribeRegistryAuditLogList": "qcloud-ags-registry-ops",
+    "DescribeRegistryList": "qcloud-ags-registry-ops",
+    "DescribeRegistryRecord": "qcloud-ags-registry-ops",
+    "DescribeRegistryRecordList": "qcloud-ags-registry-ops",
+    "DescribeRegistryRecordVersionList": "qcloud-ags-registry-ops",
+    "GetSkillPackageDownloadURL": "qcloud-ags-registry-ops",
+    "GetSkillPackageUploadURL": "qcloud-ags-registry-ops",
+    "PreviewRegistryRecord": "qcloud-ags-registry-ops",
+    "RejectRegistryRecord": "qcloud-ags-registry-ops",
+    "SyncRegistryRecord": "qcloud-ags-registry-ops",
+    "UpdateRegistry": "qcloud-ags-registry-ops",
+    "UpdateRegistryRecord": "qcloud-ags-registry-ops",
 }
 
 # Online-only actions are worth generating; offline/deprecated ones still valid
@@ -157,19 +206,22 @@ def sync(metadata_dir: Path | None, all_products: bool = False) -> dict[str, Any
     for product_dir in sorted(p for p in metadata_dir.iterdir() if p.is_dir()):
         product = product_dir.name.lower()
         skill = PRODUCT_SKILL.get(product)
+        multi_skills = PRODUCT_SKILL_MULTI.get(product)
+        mapped = bool(skill or multi_skills)
         version_dir = _latest_version_dir(product_dir)
         api_file = version_dir / "api.json" if version_dir else None
 
         if api_file is None or not api_file.exists():
-            if skill:
-                print(f"WARN: no api.json for product {product} ({skill}), skipping", file=sys.stderr)
-            if all_products and not skill:
+            if mapped:
+                label = skill or ",".join(multi_skills or [])
+                print(f"WARN: no api.json for product {product} ({label}), skipping", file=sys.stderr)
+            if all_products and not mapped:
                 no_tccli.append(product)
-            if not skill:
+            if not mapped:
                 skipped.append(product)
             continue
 
-        if not skill:
+        if not mapped:
             skipped.append(product)
             if all_products:
                 no_tccli.append(product)
@@ -187,13 +239,31 @@ def sync(metadata_dir: Path | None, all_products: bool = False) -> dict[str, Any
         flags_kb, schema_kb, counts = parse_api_json(api_json)
         if not flags_kb:
             continue
-        flags_out[skill] = flags_kb
-        schema_out[skill] = schema_kb
-        coverage[skill] = {
-            **counts,
-            "source": str(api_file),
-            "version": version_dir.name if version_dir else "",
-        }
+        if multi_skills:
+            action_skill = AGS_ACTION_SKILL if product == "ags" else {}
+            default_skill = multi_skills[0]
+            for s in multi_skills:
+                s_actions = [a for a in schema_kb if action_skill.get(a, default_skill) == s]
+                s_flags = {a: flags_kb[a] for a in s_actions if a in flags_kb}
+                s_schema = {a: schema_kb[a] for a in s_actions}
+                if not s_flags and not s_schema:
+                    continue
+                flags_out[s] = s_flags
+                schema_out[s] = s_schema
+                coverage[s] = {
+                    "actions_covered": len(s_flags),
+                    "actions_total": len(s_actions),
+                    "source": str(api_file),
+                    "version": version_dir.name if version_dir else "",
+                }
+        else:
+            flags_out[skill] = flags_kb
+            schema_out[skill] = schema_kb
+            coverage[skill] = {
+                **counts,
+                "source": str(api_file),
+                "version": version_dir.name if version_dir else "",
+            }
 
     # When --all, write no_tccli entries for products without a tccli api.json
     for product in no_tccli:

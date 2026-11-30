@@ -1,0 +1,20 @@
+{
+  "_seed": true,
+  "_seed_generator": "generate_golden_seeds.py",
+  "_seed_skill": "qcloud-ags-registry-ops",
+  "_seed_action_verb": "update",
+  "intent": "Update attributes of an existing AGS Registry in {{user.region}}",
+  "input": {
+    "action": "UpdateRegistry",
+    "region": "{{env.TENCENTCLOUD_REGION}}"
+  },
+  "expected": {
+    "fixture": null,
+    "assertions": [
+      {
+        "path": "$.Response",
+        "op": "exists"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "_seed": true,
+  "_seed_generator": "generate_golden_seeds.py",
+  "_seed_skill": "qcloud-ags-runtime-ops",
+  "_seed_action_verb": "update",
+  "intent": "Update deployment scaling or lifecycle configuration in {{user.region}}",
+  "input": {
+    "action": "ModifyDeployment",
+    "region": "{{env.TENCENTCLOUD_REGION}}"
+  },
+  "expected": {
+    "fixture": null,
+    "assertions": [
+      {
+        "path": "$.Response",
+        "op": "exists"
+      }
+    ]
+  }
+}

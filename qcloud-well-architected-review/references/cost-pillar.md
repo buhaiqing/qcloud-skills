@@ -15,7 +15,9 @@
 | CLB / CDB / Redis / TKE / COS / ES / MongoDB / PostgreSQL | respective `qcloud-*-ops` | Product cost checklist |
 | CKafka / SCF / CLS / CBS | `qcloud-ckafka-ops`, `qcloud-scf-ops`, `qcloud-cls-ops`, `qcloud-cbs-ops` | Retention, idle resources, orphan disks |
 | CDN | `qcloud-cdn-ops` | Traffic / cache hit / bandwidth waste |
-| AGSX | `qcloud-agsx-ops` | Sandbox-hours / idle pool (SDK read-only) |
+| AGSX | `qcloud-agsx-ops` | Sandbox-hours / idle sandbox instances (CLI primary, SDK fallback) |
+| AGS Runtime | `qcloud-ags-runtime-ops` | Idle deployments / session spaces (CLI primary, SDK fallback) |
+| AGS Registry | `qcloud-ags-registry-ops` | Superseded record versions / unused registries (CLI primary, SDK fallback) |
 
 Pass `{{user.mode}}=well-architected-readonly`, `{{user.pillars}}` includes `cost`.
 

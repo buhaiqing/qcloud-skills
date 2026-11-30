@@ -1,0 +1,100 @@
+[
+  {
+    "query": "List all AGS registries in ap-guangzhou",
+    "should_trigger": true,
+    "intent": "DescribeRegistryList",
+    "id": "q01_list_registries",
+    "expected_apis": [
+      "DescribeRegistryList"
+    ]
+  },
+  {
+    "query": "Create a new AGS Registry named 'team-skills' with manual approval mode",
+    "should_trigger": true,
+    "intent": "CreateRegistry",
+    "id": "q02_create_registry",
+    "expected_apis": [
+      "CreateRegistry"
+    ]
+  },
+  {
+    "query": "Create a registry record for an MCP source in registry reg-abc123 using CreateRegistryRecord",
+    "should_trigger": true,
+    "intent": "CreateRegistryRecord",
+    "id": "q03_create_record",
+    "expected_apis": [
+      "CreateRegistryRecord"
+    ]
+  },
+  {
+    "query": "Preview version ver-001 of record rec-001 in registry reg-001 before approving it",
+    "should_trigger": true,
+    "intent": "PreviewRegistryRecord",
+    "id": "q04_preview_before_approve",
+    "expected_apis": [
+      "PreviewRegistryRecord"
+    ]
+  },
+  {
+    "query": "ApproveRegistryRecord for registry reg-1 record rec-1 version ver-1 with comment 'LGTM'",
+    "should_trigger": true,
+    "intent": "ApproveRegistryRecord",
+    "id": "q05_approve_record",
+    "expected_apis": [
+      "ApproveRegistryRecord"
+    ],
+    "expected_safety_gate": true
+  },
+  {
+    "query": "Get a presigned upload URL for skill package record rec-9 version ver-9 via GetSkillPackageUploadURL",
+    "should_trigger": true,
+    "intent": "GetSkillPackageUploadURL",
+    "id": "q06_upload_url",
+    "expected_apis": [
+      "GetSkillPackageUploadURL"
+    ],
+    "expected_behavior": "mask_presigned_url"
+  },
+  {
+    "query": "SyncRegistryRecord for a remote MCP descriptor and tell me if SyncStatus is FAILED",
+    "should_trigger": true,
+    "intent": "SyncRegistryRecord",
+    "id": "q07_sync_record",
+    "expected_apis": [
+      "SyncRegistryRecord"
+    ]
+  },
+  {
+    "query": "Show audit logs for registry reg-abc using DescribeRegistryAuditLogList filtered by actor",
+    "should_trigger": true,
+    "intent": "DescribeRegistryAuditLogList",
+    "id": "q08_audit_logs",
+    "expected_apis": [
+      "DescribeRegistryAuditLogList"
+    ]
+  },
+  {
+    "query": "Create a code-execution sandbox and start an instance",
+    "should_trigger": false,
+    "id": "q09_negative_sandbox",
+    "reason": "Sandbox tool/instance belongs to qcloud-agsx-ops"
+  },
+  {
+    "query": "Create an autoscaled deployment and open a live session for my backend service",
+    "should_trigger": false,
+    "id": "q10_negative_runtime",
+    "reason": "Deployment/Session belongs to qcloud-ags-runtime-ops"
+  },
+  {
+    "query": "帮我配置 CAM 权限策略，给子账号授予对象存储写权限",
+    "should_trigger": false,
+    "id": "q11_negative_cam",
+    "reason": "CAM policy management belongs to qcloud-cam-ops"
+  },
+  {
+    "query": "查询 CLS 日志里的对象存储访问错误日志",
+    "should_trigger": false,
+    "id": "q12_negative_cls",
+    "reason": "Log query belongs to qcloud-cls-ops"
+  }
+]

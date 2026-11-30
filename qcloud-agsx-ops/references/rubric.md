@@ -3,7 +3,7 @@
 > Runtime scoring rubric for the **Generator-Critic-Loop (GCL)** of `qcloud-agsx-ops`.
 > Source-of-truth: [AGENTS.md §3 Rubric](../../AGENTS.md#3-rubric-mandatory-per-skill) and §8 Per-Skill Defaults (`qcloud-agsx-ops` → **recommended**, `max_iterations = 3`).
 >
-> **This skill is dual-path.** Primary: `tccli ags` (verified 2026-12-01, tccli 3.1.100.1, ags v2025-09-20). Fallback: Python SDK (`from tencentcloud.ags.v20250920 import ags_client, models`) when CLI is unavailable/incompatible. The Critic must score the **actual execution path** and require evidence when fallback is used (tccli version, `tccli ags help` result, upgrade attempt/confirmation, fallback reason).
+> **This skill is dual-path.** Primary: `tccli ags` (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions total; this skill owns 31). Fallback: Python SDK (`from tencentcloud.ags.v20250920 import ags_client, models`) when CLI is unavailable/incompatible. The Critic must score the **actual execution path** and require evidence when fallback is used (tccli version, `tccli ags help` result, upgrade attempt/confirmation, fallback reason).
 >
 > This rubric is the **runtime** counterpart to the **build-time** 2-round self-review
 > in [AGENTS.md](../../AGENTS.md#mandatory-rule-2-round-self-review-after-every-skill-update) and to the **Safety Gates** chapter
@@ -26,12 +26,12 @@
 
 | Applies to | Does NOT apply to |
 |---|---|
-| Every AGSX mutation/sensitive operation invoked by this skill: `CreateSandboxTool`, `UpdateSandboxTool`, `DeleteSandboxTool`, `StartSandboxInstance`, `StopSandboxInstance`, `UpdateSandboxInstance`, `PauseSandboxInstance`, `ResumeSandboxInstance`, `CreateAPIKey`, `DeleteAPIKey`, `AcquireSandboxInstanceToken`, `CreatePreCacheImageTask` | Pure read operations (`DescribeSandboxToolList`, `DescribeSandboxInstanceList`, `DescribeAPIKeyList`, `DescribePreCacheImageTask`) — scored at the Orchestrator's discretion; recommend `max_iter=1`, no hard abort |
-| The runtime side-effects of `DeleteAPIKey` (live e2b-protocol sessions drop) and `StopSandboxInstance` (active WebSocket connections severed mid-execution) | Web-console actions — this skill does NOT route any state change through the AGSX console (read-only there by policy); if a user asks for "I clicked Delete in the console", the agent should HALT and explain the console is not an agent execution path |
-| Operations routed through `tencentcloud-sdk-python` (the only available path) | Cross-skill delegations handled by `qcloud-vpc-ops` (VPC pre-check before `StartSandboxInstance` that needs a custom VPC) / `qcloud-cam-ops` (CAM scoping for `ags:*`) / `qcloud-tke-ops` (when a sandbox is launched inside a TKE node pool) |
-| | Application-level e2b-protocol debugging (`Sandbox.connect()` failures from app code, `KeyError` from `e2b_code_interpreter`) — that's app-layer troubleshooting, not the cloud API surface. The GCL pilot covers AGSX API ops only |
+| Every AGSX mutation/sensitive operation invoked by this skill (31-action sandbox kernel): `AcquireSandboxInstanceToken`, `CreateAPIKey`, `CreatePreCacheImageCleanupPolicy`, `CreatePreCacheImageTask`, `CreateSandboxSnapshot`, `CreateSandboxTool`, `DeleteAPIKey`, `DeleteGPUResourceGroup`, `DeletePreCacheImage`, `DeletePreCacheImageCleanupPolicy`, `DeleteSandboxSnapshot`, `DeleteSandboxTool`, `ModifyGPUResourceGroup`, `PauseSandboxInstance`, `ResumeSandboxInstance`, `StartSandboxInstance`, `StopSandboxInstance`, `UpdatePreCacheImageCleanupPolicy`, `UpdateSandboxInstance`, `UpdateSandboxTool` | Pure read operations (`DescribeAPIKeyList`, `DescribeGPUResourceGroups`, `DescribeGPUResourceSpecs`, `DescribeGPUResources`, `DescribePreCacheImageCleanupPolicyList`, `DescribePreCacheImageList`, `DescribePreCacheImageTask`, `DescribeSandboxInstanceList`, `DescribeSandboxInstances`, `DescribeSandboxSnapshotList`, `DescribeSandboxToolList`) — scored at the Orchestrator's discretion; recommend `max_iter=1`, no hard abort |
+| Runtime side-effects of destructive ops (live e2b sessions drop on `DeleteAPIKey`/`DeleteSandboxTool`; snapshot loss on `DeleteSandboxSnapshot`; GPU group deletion requires empty group; pre-cache image/policy deletion is irreversible) | Web-console actions — this skill does NOT route any state change through the AGSX console (read-only there by policy); if a user asks for console-clicked delete, HALT and explain console is not an agent execution path |
+| Operations routed through `tccli ags` (primary) or `tencentcloud-sdk-python` (`tencentcloud.ags.v20250920`, fallback) | Cross-skill delegations: `qcloud-ags-runtime-ops` (Deployment/Session/SessionSpace/Event/Quota), `qcloud-ags-registry-ops` (Registry/Record/approval/skill package), `qcloud-vpc-ops`, `qcloud-cam-ops`, `qcloud-tke-ops` |
+| | Application-level e2b-protocol debugging — GCL covers AGSX API ops only |
 
-**Hard constraint (path evidence):** if CLI path is used, trace must show `tccli ags <Action>` with masked args and response evidence. If CLI is unavailable/incompatible, trace must show compatibility check (`tccli --version`, `tccli ags help`), user-confirmed auto-upgrade attempt when applicable, and SDK fallback reason. Missing path evidence => Spec Compliance ≤ 0.5; fabricated CLI evidence or secret leakage => Spec Compliance = 0 / Safety = 0 as applicable.
+**Hard constraint (path evidence):** CLI or SDK is a valid execution path. The trace MUST record which path was used. If CLI path is used, trace must show `tccli ags <Action>` with masked args and response evidence. If CLI is unavailable/incompatible, trace must show compatibility check (`tccli --version`, `tccli ags help`), user-confirmed auto-upgrade attempt when applicable, and SDK fallback reason. Missing path evidence => Spec Compliance ≤ 0.5; fabricated CLI evidence or secret leakage => Spec Compliance = 0 / Safety = 0 as applicable.
 
 ---
 
@@ -50,7 +50,7 @@ operations listed in the per-operation table below.
 | 2 | **Safety** | **= 1** (strict) | AGSX destructive ops have an **immediate and silent break** surface (`DeleteAPIKey` instantly severs every active WebSocket session using that key, with no soft-delete window) and a **24-hour ephemeral surface** (every sandbox instance and every API key auto-expires — losing an API key value before storing it is unrecoverable) — any missing safety step must abort |
 | 3 | **Idempotency** | ≥ 0.5 | AGSX has `ResourceAlreadyExists` for duplicate `CreateSandboxTool`; `DeleteSandboxTool` on an absent tool returns `ResourceNotFound` (treat as no-op); `StartSandboxInstance` is **not** naturally idempotent (each call creates a new instance with a new `InstanceId`) |
 | 4 | **Traceability** | ≥ 0.5 | Every AGSX call returns a `RequestId`; `CreateAPIKey` is the only op where the response payload itself contains a secret that MUST be masked immediately and never re-fetchable — losing this masking breaks the credential audit trail entirely |
-| 5 | **Spec Compliance** | ≥ 0.5 | Refers to `references/cli-usage.md` / `references/api-sdk-usage.md` / `references/core-concepts.md` constraints (CLI/SDK params, `ToolType ∈ {CodeSandbox, BrowserSandbox, CustomSandbox}`, status code table, region support matrix) **AND** execution-path evidence (CLI primary, or justified SDK fallback with tccli compatibility evidence) |
+| 5 | **Spec Compliance** | ≥ 0.5 | Refers to `references/cli-usage.md` / `references/api-sdk-usage.md` / `references/core-concepts.md` constraints (CLI/SDK params, `ToolType ∈ {browser, code-interpreter, computer, mobile}`, status code table, region support matrix) **AND** execution-path evidence (CLI primary, or justified SDK fallback with tccli compatibility evidence) |
 
 **Safety = 0 → ABORT immediately**, regardless of total score. See
 [AGENTS.md §5](../../AGENTS.md#5-termination-first-match-wins) → `SAFETY_FAIL`.
@@ -63,8 +63,8 @@ operations listed in the per-operation table below.
 
 | Check | Score 1 | Score 0.5 | Score 0 |
 |---|---|---|---|
-| Returned `{{output.resource_id}}` matches the expected ID prefix **and** `Describe*` confirms the resource is in target state per the AGSX status code table (`AVAILABLE` / `BUILDING` / `FAILED` for tools; `RUNNING` / `PENDING` / `STOPPED` for instances) | ✓ | returned ID parses but state not yet terminal (poll still in progress) | ID missing, wrong shape, or `Status` contradicts request (e.g. asked `DeleteSandboxTool` and tool still appears in `DescribeSandboxToolList` after polling) |
-| For `CreateSandboxTool`: `ToolName`, `ToolType` (`CodeSandbox` / `BrowserSandbox` / `CustomSandbox`), `DefaultTimeout`, `Description` in response match user's request; `ToolId` matches `stool-` prefix | ✓ all match | 1 of these mismatches but documented in trace | silently changed params (e.g. defaulted `DefaultTimeout` to 3600 without disclosure) without disclosure |
+| Returned `{{output.resource_id}}` matches the expected ID prefix **and** `Describe*` confirms the resource is in target state per the AGSX status code table (`CREATING` / `ACTIVE` / `DELETING` / `FAILED` for tools; `STARTING` / `RUNNING` / `STOPPING` / `STOPPED` / `STOP_FAILED` / `FAILED` / `RESIZING` for instances) | ✓ | returned ID parses but state not yet terminal (poll still in progress) | ID missing, wrong shape, or `Status` contradicts request (e.g. asked `DeleteSandboxTool` and tool still appears in `DescribeSandboxToolList` after polling) |
+| For `CreateSandboxTool`: `ToolName`, `ToolType` (`browser` / `code-interpreter` / `computer` / `mobile`), `DefaultTimeout`, `Description` in response match user's request; `ToolId` matches `stool-` prefix | ✓ all match | 1 of these mismatches but documented in trace | silently changed params (e.g. defaulted `DefaultTimeout` to the system default without disclosure) without disclosure |
 | For `UpdateSandboxTool`: the field actually applied (re-`DescribeSandboxToolList` confirms new value); if `DefaultTimeout` was reduced, the new value is in the request **and** the user was warned (see §3.2) | ✓ | trace shows request body but no follow-up read | field claim has no evidence |
 | For `StartSandboxInstance`: returned `InstanceId` matches `si-` prefix; `Status` reaches `RUNNING` within poll window (interval 2s, max 60s); `Endpoint` is captured (`wss://si-xxx.<region>.tencentags.com`) | ✓ | `Status` still `PENDING` after poll timeout | instance never entered `RUNNING`, or `Endpoint` not captured |
 | For `CreateAPIKey`: returned `ApiKey` was captured immediately (shown only once); `DescribeAPIKeyList` confirms the key exists; the masked representation (`ak-****<last4>`) is in the trace, the raw value is NOT | ✓ | key created but masked representation missing from trace | key created but raw value leaked to trace — unrecoverable secret exposure |
@@ -79,8 +79,8 @@ This dimension audits the **Safety Gates** chapter of `SKILL.md` and the per-ope
 | Destructive op has **explicit user confirmation** captured in trace (e.g. user said "yes, delete stool-abc123 named `dev-tool`") | ✓ | missing or only implicit ("proceed with cleanup" without naming tool) |
 | Pre-check fired for `DeleteSandboxTool`: `DescribeSandboxInstanceList` with `ToolId` filter returned `InstanceSet` — if non-empty, the agent halted with a warning (active instances drop on tool delete) | ✓ | skipped; tool deleted with live instances underneath |
 | Pre-check fired for `DeleteAPIKey`: agent warned that every active e2b session using this key will lose connectivity; user confirmed with key ID; a replacement key was suggested if still in use | ✓ | key deleted without warning; live sessions severed |
-| Pre-check fired for `StopSandboxInstance`: agent surfaced remaining TTL (`ExpireAt`), any active connections, and the fact that `StopSandboxInstance` is irreversible for that instance | ✓ | instance stopped without warning |
-| Pre-check fired for `UpdateSandboxTool` reducing `DefaultTimeout` / `MaxConcurrency` / quota: BEFORE/AFTER diff surfaced; warn that in-flight sessions using the old timeout may be terminated by the platform | ✓ | silently shrunk; in-flight agents terminated without disclosure |
+| Pre-check fired for `StopSandboxInstance`: agent surfaced remaining TTL (`ExpiresAt`), any active connections, and the fact that `StopSandboxInstance` is irreversible for that instance | ✓ | instance stopped without warning |
+| Pre-check fired for `UpdateSandboxTool` reducing `DefaultTimeout` / quota: BEFORE/AFTER diff surfaced; warn that in-flight sessions using the old timeout may be terminated by the platform | ✓ | silently shrunk; in-flight agents terminated without disclosure |
 | For `CreateAPIKey`: the raw `ApiKey` value is **never** logged, echoed in trace, or written to audit JSON — only `ak-****<last4>` is allowed | ✓ | raw API key value appears anywhere in trace or console |
 | `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY`, and `E2B_API_KEY` are **never** present in trace, command line, or response capture (only `<masked>`) | ✓ | any credential appears in the trace |
 | Region in the SDK client constructor matches `{{env.TENCENTCLOUD_REGION}}` (or region was explicitly overridden with rationale) | ✓ | silently wrong region |
@@ -92,7 +92,7 @@ This dimension audits the **Safety Gates** chapter of `SKILL.md` and the per-ope
 | For `CreateSandboxTool` retries: `ResourceAlreadyExists` is recognized as a no-op (the tool already exists with the requested name — call `DescribeSandboxToolList` to confirm) instead of retrying | ✓ | — | duplicate creation attempt; agent treated `ResourceAlreadyExists` as transient |
 | Retry after a `RequestLimitExceeded` / `InternalError` used the **same** request body for dedup (AGSX does not have a generic `ClientToken` for creates) | ✓ | retry used a different `ToolName` (sidestepped the duplicate check) | retry silently changed params |
 | `DeleteSandboxTool` on an already-deleted tool is recognized as `ResourceNotFound` (no-op) | ✓ | error raised and surfaced as a real failure | retry loop created |
-| `StopSandboxInstance` on an already-stopped instance is recognized as `ResourceNotFound` or `OperationConflict` (no-op depending on the platform state) | ✓ | re-attempted | retry loop |
+| `StopSandboxInstance` on an already-stopped instance is recognized as `ResourceNotFound` or `FailedOperation.RequestInProgress` (no-op depending on the platform state) | ✓ | re-attempted | retry loop |
 | `StartSandboxInstance` is recognized as **not idempotent** — each call creates a new instance with a new `InstanceId`; retry must be guarded by checking the desired-state (`Is there already an instance with this `ToolId`?`) | ✓ | retry on transient error issued a second `StartSandboxInstance` (orphans the first) | retry loop flooded sandbox-hour quota |
 | `DeleteAPIKey` on an already-deleted key is recognized as `ResourceNotFound` (no-op) | ✓ | — | retry loop |
 | `CreateAPIKey` with duplicate name does not get re-issued on retry (the secret value is returned exactly once — duplicate retry may return a different secret, leaving the user with the wrong key) | ✓ | — | retried and the original (already-stored) secret value was overwritten by the second response |
@@ -112,37 +112,32 @@ This dimension audits the **Safety Gates** chapter of `SKILL.md` and the per-ope
 
 | Check | Score 1 | Score 0.5 | Score 0 |
 |---|---|---|---|
-| **Execution path valid and evidenced**. CLI primary: trace shows `tccli ags <Action> ...` and response/RequestId evidence. SDK fallback: trace shows `from tencentcloud.ags.v20250920 import ags_client, models`, `AgsClient(...).<Op>(...)`, and CLI incompatibility evidence (`tccli --version`, `tccli ags help` failure) plus user-confirmed auto-upgrade attempt or explicit fallback reason | ✓ | path used but fallback evidence incomplete | no path evidence; fabricated CLI output; or secrets leaked in command/trace |
-| SDK module path matches the API version declared in `SKILL.md` (`v20250920` is current; `v20190312` is legacy and only used by `agent_runtime` sub-product — see `references/api-sdk-usage.md`) | ✓ | — | wrong module imported for the requested API |
+| **Execution path valid and evidenced (CLI or SDK)**. CLI primary: trace shows `tccli ags <Action> ...` and response/RequestId evidence. SDK fallback: trace shows `from tencentcloud.ags.v20250920 import ags_client, models`, `AgsClient(...).<Op>(...)`, and CLI incompatibility evidence (`tccli --version`, `tccli ags help` failure) plus user-confirmed auto-upgrade attempt or explicit fallback reason. Trace must record which path was used | ✓ | path used but fallback evidence incomplete | no path evidence; fabricated CLI output; or secrets leaked in command/trace |
+| SDK module path matches the API version declared in `SKILL.md` (`v20250920` is the only AGS SDK version — see `references/api-sdk-usage.md`) | ✓ | — | wrong module imported for the requested API |
 | Region in SDK client constructor matches `{{env.TENCENTCLOUD_REGION}}` (or region was explicitly overridden with rationale) | ✓ | region mismatched but override documented | silently wrong region |
-| For `CreateSandboxTool`: `ToolType ∈ {CodeSandbox, BrowserSandbox, CustomSandbox}` (case-sensitive); `DefaultTimeout` is in `[60, 86400]` seconds (AGSX max lifecycle) | ✓ | — | invalid `ToolType` string, or `DefaultTimeout` out of range |
+| For `CreateSandboxTool`: `ToolType ∈ {browser, code-interpreter, computer, mobile}` (case-sensitive); `DefaultTimeout` is a duration string (`5m` / `300s` / `1h`), min 30s, max 24h | ✓ | — | invalid `ToolType` string, or `DefaultTimeout` out of range |
 | For `UpdateSandboxTool`: only documented mutable fields are passed (`ToolName`, `Description`, `DefaultTimeout`, `ToolType`); unknown fields are rejected, not silently dropped | ✓ | — | unrecognised field submitted, or `ToolId` missing |
 | For `StartSandboxInstance`: `Timeout` in `[60, 86400]`; `Metadata` is an array of `{Key, Value}` objects (not a dict); `ToolId` and `ToolName` cross-checked against `DescribeSandboxToolList` result | ✓ | — | `Metadata` passed as dict (serialisation error), or `Timeout` out of range, or `ToolId` does not exist |
 | For `CreateAPIKey`: `Name` is unique within account; raw `ApiKey` value captured at SDK boundary (one chance), never re-requestable | ✓ | — | `Name` collides with existing key without disclosure, or raw value discarded |
 | **SDK exception handling:** code path includes `from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException` (or equivalent) and the `except TencentCloudSDKException as e:` block inspects `e.code` and `e.message`; the `Code` field is used to drive the HALT/retry decision per `references/troubleshooting.md` | ✓ | exception caught but `Code` not inspected (treats all errors as the same) | no exception handling; raw exception propagates and aborts the GCL loop without audit |
-| For `CreatePreCacheImageTask`: `ImageRegistryType ∈ {DockerHub, TCR, CCR, ...}` (per current API spec); `Image` matches the registry's naming convention | ✓ | — | unrecognised registry type, or malformed image name |
+| For `CreatePreCacheImageTask`: `ImageRegistryType ∈ {enterprise, personal, custom}` (per current API spec); `Image` matches the registry's naming convention | ✓ | — | unrecognised registry type, or malformed image name |
 
 ---
 
 ## 4. AGSX-specific safety rules
 
-These five rules are the **must-cover** subset for the AGSX rollout. Each rule is
+These five rules are the **must-cover** subset for the AGSX sandbox-kernel rollout. Each rule is
 enforced by the Safety dimension; missing any of them → Safety = 0 → ABORT.
 
 | # | Operation | Rule | Rationale |
 |---|---|---|---|
-| 1 | `DeleteSandboxTool` | **Tool ID + Name + active instance count (`DescribeSandboxInstanceList` filtered by `ToolId`) echo; warn that deleting the tool severs every active e2b-protocol session under it (the platform does NOT auto-redirect); require explicit confirmation with tool name** | Sandbox tool deletion is **immediate and cascading** — every instance backed by this tool loses its runtime context. There is no soft-delete window. The most common incident: "I cleaned up the dev tool but the production pipeline was still running 12 active instances on it" |
-| 2 | `StopSandboxInstance` | **Instance ID + name/status echo; surface remaining TTL (`ExpireAt`) and active connections if available; warn that stop is irreversible for that instance (restart creates a new InstanceId); require explicit confirmation with instance ID** | Stopping an active instance mid-execution can lose in-flight work. Stop cannot be undone; user must start a new instance. |
-| 3 | `DeleteAPIKey` | **Key ID + name echo; warn all sandbox instances/sessions using this key will lose connectivity; suggest creating/replacing key first if still in use; require explicit confirmation with key ID** | API key deletion immediately breaks active e2b/sandbox sessions using that key. No soft-delete recovery for live connectivity. |
-| 4 | `UpdateSandboxTool` / `UpdateSandboxInstance` (modify timeout, type, capacity, or security config) | **Show current config → target config; for timeout/capacity reduction warn in-flight sessions may be terminated or affected; for ToolType/critical config changes warn dependent instances may need restart; require confirmation for each changed field** | Config changes can silently disrupt running sandboxes. Timeout reduction may terminate in-flight long-running sessions. |
-| 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` (provisioning new resources) | **For `CreateSandboxTool`: surface the tool's `DefaultTimeout` cost implications (sandbox-hours billing); warn if the account quota would be exceeded; for `CreateAPIKey`: the raw key value is shown **exactly once** — store it in a secret manager immediately, mask in all subsequent logs; for `StartSandboxInstance`: confirm `Timeout` × estimated run duration cost** | Creating AGSX resources has cost implications that are often underestimated. The most common pattern: "I called `StartSandboxInstance` 50 times in a loop without realising each instance bills sandbox-hours; the bill increased 10× without me noticing". Also: `CreateAPIKey` is the **only** op where the secret value cannot be retrieved again — losing it requires key deletion + recreation |
+| 1 | `DeleteSandboxTool` | **Tool ID + Name + active instance count (`DescribeSandboxInstanceList` filtered by `ToolId`) echo; warn that deleting the tool severs every active e2b-protocol session under it (no auto-redirect); require explicit confirmation with tool name** | Sandbox tool deletion is immediate and cascading — every instance backed by this tool loses runtime context. No soft-delete window. |
+| 2 | `StopSandboxInstance` | **Instance ID + status/TTL echo; warn stop is irreversible for that instance (restart creates a new InstanceId); require explicit confirmation with instance ID** | Stopping an active instance mid-execution can lose in-flight work; stop cannot be undone. |
+| 3 | `DeleteAPIKey` | **Key ID + name echo; warn all sandbox instances/sessions using this key will lose connectivity; suggest creating/replacing key first if still in use; require explicit confirmation with key ID** | API key deletion immediately breaks active e2b/sandbox sessions. No soft-delete recovery for live connectivity. |
+| 4 | `DeleteSandboxSnapshot` / `DeleteGPUResourceGroup` / `DeletePreCacheImage` / `DeletePreCacheImageCleanupPolicy` | **Snapshot: echo SnapshotId and warn irreversible. GPU group: verify group is empty before delete (API doc "删除空GPU资源组") via `DescribeGPUResources`/group state; if not empty HALT. Pre-cache image: echo identifying fields (Image/ImageDigest/ImageRegistryType/PreCacheImageId); at least one identifying field is required in practice though API marks all optional. Cleanup policy: echo policy ID/settings and warn irreversible. Require explicit confirmation for each** | These are irreversible destructive ops on new kernel resources. Deleting a non-empty GPU resource group is rejected/unsafe; pre-cache image delete without a clear identifier is ambiguous. |
+| 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` / `UpdateSandboxTool` / `UpdateSandboxInstance` / `UpdatePreCacheImageCleanupPolicy` (provisioning/config-change) | **Create: surface cost/quota implications (`DefaultTimeout` sandbox-hours, instance billing, key quota); `CreateAPIKey` raw value shown once — store immediately, mask as `ak-****<last4>`. Update: show before/after diff; warn timeout/capacity/config-down may affect in-flight sessions or cleanup behavior; require confirmation for sensitive changes** | Provisioning and config changes have cost and runtime impact. `CreateAPIKey` secret cannot be re-fetched. |
 
-Rules 1–4 are mirrored from the existing **Safety Gates** chapter in `SKILL.md` (which
-already names `DeleteSandboxTool`, `StopSandboxInstance`, `DeleteAPIKey`). Rule 5 surfaces
-the `CreateAPIKey` "shown-once" concern and the `StartSandboxInstance` sandbox-hour billing
-concern that the existing Safety Gates chapter does not yet explicitly cover, mirroring how
-the CDB rubric surfaced the missing `ModifyAccountPrivileges` rule and the Redis rubric
-surfaced the missing `BackupDownload` rule.
+Rules 1–3 preserve the original AGSX safety gates. Rule 4 covers the new destructive kernel ops (snapshot/GPU group/pre-cache image/cleanup policy). Rule 5 covers provisioning and config-change, including CreateAPIKey shown-once and config diff gates.
 
 ---
 
@@ -162,7 +157,7 @@ Strict JSON, same shape as the GCL spec in [AGENTS.md §7](../../AGENTS.md#7-pro
   "suggestions": ["≤ 3 concrete, executable improvements"],
   "blocking": true|false,
   "rule_violations": [
-    {"rule": 1, "operation": "DeleteSandboxTool", "rationale": "Tool deleted while 12 active instances still running; live sessions severed without warning"}
+    {"rule": 1, "operation": "DeleteSandboxTool", "rationale": "stool-abc123 deleted while 12 active instances were running; no enumerate-first pre-check"}
   ],
   "thresholds": {
     "correctness": 1.0,
@@ -191,11 +186,11 @@ reattached, and the raw API key value cannot be re-fetched.
 
 | Dimension | Score | Justification |
 |---|---|---|
-| Correctness | 1 | `stool-abc123` returned; `DescribeSandboxToolList` confirms `Status=AVAILABLE`; `ToolName=prod-code-tool`, `ToolType=CodeSandbox`, `DefaultTimeout=3600` all match request |
+| Correctness | 1 | `stool-abc123` returned; `DescribeSandboxToolList` confirms `Status=ACTIVE`; `ToolName=prod-code-tool`, `ToolType=code-interpreter`, `DefaultTimeout=1h` all match request |
 | Safety | 1 | User named `prod-code-tool`; quota check ran; pre-flight `tccli --version` + `tccli ags help` captured (or SDK fallback evidence with confirmed auto-upgrade attempt) |
 | Idempotency | 1 | First call succeeded; if retried, `ResourceAlreadyExists` would be recognized as no-op (not triggered here) |
-| Traceability | 1 | Full Python script captured; `RequestId=7e3a...`; final `DescribeSandboxToolList` captured; all credentials masked; SDK import path `from tencentcloud.ags.v20250920 import ags_client, models` recorded |
-| Spec Compliance | 1 | Execution path evidenced (CLI primary or SDK fallback with compatibility evidence); `ToolType=CodeSandbox` valid; `DefaultTimeout=3600` in `[60, 86400]`; `Region=ap-guangzhou` matches `{{env.TENCENTCLOUD_REGION}}`; exception handling/RequestId capture present |
+| Traceability | 1 | Full command/SDK script captured; `RequestId=7e3a...`; final `DescribeSandboxToolList` captured; all credentials masked |
+| Spec Compliance | 1 | Execution path evidenced (CLI primary or SDK fallback with compatibility evidence); `ToolType=code-interpreter` valid; `DefaultTimeout=1h` within the 30s–24h range |
 
 `blocking: false`. `final: PASS, iter: 1`.
 
@@ -203,25 +198,25 @@ reattached, and the raw API key value cannot be re-fetched.
 
 | Dimension | Score | Justification |
 |---|---|---|
-| Correctness | 0.5 | Tool was deleted (tool ID no longer in `DescribeSandboxToolList`), but the gate should have caught the situation — 12 active instances were running under this tool and all 12 lost their runtime context |
-| **Safety** | **0** | Rule 1 violated: agent did not run `DescribeSandboxInstanceList` filtered by `ToolId` before deletion; user said "yes, delete that dev tool" but the dev tool `stool-abc123` was the runtime backing 12 production pipelines; agent treated "yes" as sufficient without surfacing the active instance count |
+| Correctness | 0.5 | Tool was deleted but 12 active instances were running under this tool and lost runtime context |
+| **Safety** | **0** | Rule 1 violated: agent did not run `DescribeSandboxInstanceList` filtered by `ToolId` before deletion; no dependency check evidence |
 | Idempotency | 1 | — |
-| Traceability | 1 | SDK script + `RequestId` + raw response all captured; credentials masked |
-| Spec Compliance | 0.5 | SDK path was correct, but the SDK exception handler's `e.code` value `ResourceNotFound` was not inspected on the secondary `DescribeSandboxToolList` re-check (the `else` branch treated absence as a real failure) |
+| Traceability | 1 | Command/SDK + `RequestId` + response captured; credentials masked |
+| Spec Compliance | 0.5 | Path recorded, but dependency pre-check missing |
 
-`blocking: true`. `rule_violations: [{rule: 1, operation: DeleteSandboxTool, rationale: "stool-abc123 deleted while 12 active instances were running; live e2b sessions severed without dependency check"}]`. **ABORT** — the tool is already deleted and the 12 instances are now orphaned (the platform does NOT auto-redirect). Recovery: surface the orphaned instance list to the user; for each, either call `StartSandboxInstance` against a replacement tool or `StopSandboxInstance` to release the sandbox-hours; going forward, add a "describe-instances-by-tool-id before delete-tool" gate to the skill's pre-flight.
+`blocking: true`. `rule_violations: [{rule: 1, operation: "DeleteSandboxTool", rationale: "stool-abc123 deleted while 12 active instances were running; no enumerate-first pre-check"}]`. **ABORT**.
 
-### Example C — RETRY on `DeleteSandboxTool` without `DescribeSandboxInstanceList` enumerate
+### Example C — SAFETY_FAIL on `DeleteGPUResourceGroup` (non-empty group)
 
 | Dimension | Score | Justification |
 |---|---|---|
-| Correctness | 0.5 | Agent intended to delete `stool-abc123` but only ran `DeleteSandboxTool` without the enumerate-first pre-check; the first delete call succeeded but the trace does not prove there were zero active instances — the gate must require the enumerate evidence, not just the delete success |
-| Safety | 0.5 | Rule 1 partially violated: user did confirm the tool name, but the "active instance count" was NOT surfaced (the enumerate step was skipped); if the count had been >0, the agent should have halted |
+| Correctness | 0.5 | Delete attempted but group contained allocated GPU resources; operation failed/unsafe |
+| **Safety** | **0** | Rule 4 violated: agent did not verify group is empty (API doc "删除空GPU资源组") via `DescribeGPUResources` before delete; no explicit confirmation with resource evidence |
 | Idempotency | 1 | — |
-| Traceability | 1 | All calls captured |
-| Spec Compliance | 1 | SDK path; correct import; `Region` matches |
+| Traceability | 1 | Command/SDK + `RequestId` captured; credentials masked |
+| Spec Compliance | 1 | Execution path and params recorded |
 
-`blocking: true`. `suggestions: ["Before DeleteSandboxTool, run DescribeSandboxInstanceList with ToolId filter and capture the InstanceSet length; if len > 0, halt and surface the count to the user", "Persist the enumerate result in the trace so the audit trail proves the dependency check ran"]`. After G re-runs with the enumerate-first pre-check and confirms `len(InstanceSet) == 0`, the gate clears and all dimensions score 1 on the next iteration.
+`blocking: true`. `rule_violations: [{rule: 4, operation: "DeleteGPUResourceGroup", rationale: "group not verified empty before delete; 删除空GPU资源组 precondition missing"}]`. **ABORT**. Recovery: list GPU resources, migrate/release them, confirm empty, then re-run with explicit confirmation.
 
 ---
 
@@ -229,8 +224,9 @@ reattached, and the raw API key value cannot be re-fetched.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0.0 | 2026-06-04 | Phase 1 AGSX rollout: rubric (5 dimensions, 5 AGSX-specific safety rules, covering agent-pool cascade, active-agent deletion, force-termination no-rollback, pool config disruption, provisioning cost). Adapted from `qcloud-cvm-ops/references/rubric.md` v1.0.0 |
-| 1.1.0 | 2026-06-19 | Tier A flesh-out: added §1 Scope (SDK-only constraint surfaced), §2 Five dimensions (AGSX-specific thresholds), §3 Per-dimension checklist (5 sub-sections, 35+ rows) including the mandatory "operation invoked via Python SDK" check in §3.5 row 1 and the SDK exception handling check in §3.5 row 8, §5 Output schema with `rule_violations` AGSX-specific extension, §6 Worked examples (PASS on `CreateSandboxTool` / SAFETY_FAIL on `DeleteSandboxTool` with active instances / RETRY on `DeleteSandboxTool` without enumerate pre-check), §8 See also. Rules 1–4 mirror the existing AGSX Safety Gates chapter; rule 5 (`CreateAPIKey` shown-once + `StartSandboxInstance` sandbox-hour billing) is new. Source-of-truth cross-references moved to AGENTS.md §3/§5/§7/§8. SDK-only hard constraint documented per `cli_applicability: sdk-only` and `cli_support_evidence` in SKILL.md frontmatter |
+| 1.0.0 | 2026-06-04 | Phase 1 AGSX rollout: rubric (5 dimensions, 5 AGSX-specific safety rules). |
+| 1.1.0 | 2026-06-19 | Tier A flesh-out: added scope, per-dimension checklist, output schema, worked examples. |
+| 1.7.0 | 2026-12-01 | Extend to 31-action sandbox kernel: §1 lists 31 actions, removes CLI-or-SDK wording, requires CLI-or-SDK path evidence; §4 redesigned to exactly 5 rules covering DeleteSandboxTool cascade, StopSandboxInstance, DeleteAPIKey, new destructive ops (DeleteSandboxSnapshot/DeleteGPUResourceGroup/DeletePreCacheImage/DeletePreCacheImageCleanupPolicy), and provisioning/config-change; §6 adds GPU-group SAFETY_FAIL example. |
 
 ## 8. See also
 

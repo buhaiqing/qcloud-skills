@@ -9,7 +9,8 @@ description: >-
   assessment by delegating product discovery to qcloud-cvm-ops, qcloud-clb-ops,
   qcloud-cdb-ops, qcloud-redis-ops, qcloud-tke-ops, qcloud-vpc-ops, qcloud-cos-ops,
   qcloud-es-ops, qcloud-mongodb-ops, qcloud-postgres-ops, qcloud-ssl-ops, qcloud-cdn-ops,
-  qcloud-agsx-ops, qcloud-cam-ops, qcloud-monitor-ops, qcloud-finops-ops,
+  qcloud-agsx-ops, qcloud-ags-runtime-ops, qcloud-ags-registry-ops, qcloud-cam-ops,
+  qcloud-monitor-ops, qcloud-finops-ops,
   qcloud-ccn-ops, and qcloud-vpn-ops workers;
   aggregates four-pillar scores and cross-product findings. Also triggers on architecture
   review requests, compliance checks, or performance/cost analysis. Not for resource CRUD
@@ -21,8 +22,8 @@ compatibility:
   - tencentcloud-api-credentials
 metadata:
   author: qcloud
-  version: "1.3.6"
-  last_updated: "2026-08-02"
+  version: "1.3.7"
+  last_updated: "2026-12-01"
   type: cross-cutting-assessment
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   tags:
@@ -55,6 +56,8 @@ metadata:
     - qcloud-ssl-ops
     - qcloud-cdn-ops
     - qcloud-agsx-ops
+    - qcloud-ags-runtime-ops
+    - qcloud-ags-registry-ops
     - qcloud-cam-ops
     - qcloud-monitor-ops
     - qcloud-finops-ops
@@ -307,7 +310,9 @@ Pillar orchestration guides (worker mapping only — no inline CLI):
 | `postgres` | `qcloud-postgres-ops` |同上 |
 | `ssl` | `qcloud-ssl-ops` |同上 |
 | `cdn` | `qcloud-cdn-ops` |同上 |
-| `agsx` | `qcloud-agsx-ops` |同上 (sdk-only worker) |
+| `agsregistry` | `qcloud-ags-registry-ops` | same as above (dual-path worker) |
+| `agsruntime` | `qcloud-ags-runtime-ops` | same as above (dual-path worker) |
+| `agsx` | `qcloud-agsx-ops` | same as above (dual-path worker) |
 | `ckafka` | `qcloud-ckafka-ops` |同上 |
 | `scf` | `qcloud-scf-ops` |同上 |
 | `cls` | `qcloud-cls-ops` |同上 |

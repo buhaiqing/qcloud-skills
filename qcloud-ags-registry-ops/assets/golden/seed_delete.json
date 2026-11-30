@@ -1,0 +1,20 @@
+{
+  "_seed": true,
+  "_seed_generator": "generate_golden_seeds.py",
+  "_seed_skill": "qcloud-ags-registry-ops",
+  "_seed_action_verb": "delete",
+  "intent": "Delete an AGS Registry by id in {{user.region}} (destructive; requires confirmation token)",
+  "input": {
+    "action": "DeleteRegistry",
+    "region": "{{env.TENCENTCLOUD_REGION}}"
+  },
+  "expected": {
+    "fixture": null,
+    "assertions": [
+      {
+        "path": "$.Response",
+        "op": "exists"
+      }
+    ]
+  }
+}

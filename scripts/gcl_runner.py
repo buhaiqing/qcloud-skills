@@ -99,6 +99,8 @@ SKILL_MAX_ITER: dict[str, int] = {
     "qcloud-scf-ops": 3,
     "qcloud-ssl-ops": 3,
     "qcloud-agsx-ops": 3,
+    "qcloud-ags-runtime-ops": 3,
+    "qcloud-ags-registry-ops": 3,
     "qcloud-monitor-ops": 3,
     "qcloud-finops-ops": 3,
     "qcloud-proactive-inspection": 3,

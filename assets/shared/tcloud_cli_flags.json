@@ -1,4 +1,620 @@
 {
+  "qcloud-ags-registry-ops": {
+    "ApproveRegistryRecord": [
+      "comment",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "CancelRegistryRecord": [
+      "comment",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "CreateRegistry": [
+      "approval-mode",
+      "approvalmode",
+      "description",
+      "name",
+      "tags"
+    ],
+    "CreateRegistryRecord": [
+      "agent-source",
+      "agentsource",
+      "custom-descriptors",
+      "customdescriptors",
+      "description",
+      "descriptor-type",
+      "descriptortype",
+      "file-source",
+      "filesource",
+      "m-c-p-source",
+      "mcpsource",
+      "metadata",
+      "name",
+      "registry-id",
+      "registryid",
+      "skill-source",
+      "skillsource",
+      "supported-harness-versions",
+      "supportedharnessversions",
+      "version-name",
+      "versionname"
+    ],
+    "DeleteRegistry": [
+      "registry-id",
+      "registryid"
+    ],
+    "DeleteRegistryRecord": [
+      "reason",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "DescribeRegistry": [
+      "registry-id",
+      "registryid"
+    ],
+    "DescribeRegistryAuditLogList": [
+      "action-filter",
+      "actionfilter",
+      "actor",
+      "end-time",
+      "endtime",
+      "limit",
+      "offset",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "start-time",
+      "starttime",
+      "version-id",
+      "versionid"
+    ],
+    "DescribeRegistryList": [
+      "filters",
+      "limit",
+      "offset"
+    ],
+    "DescribeRegistryRecord": [
+      "label",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "DescribeRegistryRecordList": [
+      "filters",
+      "limit",
+      "offset",
+      "registry-id",
+      "registryid"
+    ],
+    "DescribeRegistryRecordVersionList": [
+      "filters",
+      "limit",
+      "offset",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid"
+    ],
+    "GetSkillPackageDownloadURL": [
+      "label",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "GetSkillPackageUploadURL": [
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "PreviewRegistryRecord": [
+      "label",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "RejectRegistryRecord": [
+      "comment",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "SyncRegistryRecord": [
+      "change-log",
+      "changelog",
+      "label",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "version-id",
+      "versionid"
+    ],
+    "UpdateRegistry": [
+      "description",
+      "registry-id",
+      "registryid"
+    ],
+    "UpdateRegistryRecord": [
+      "agent-source",
+      "agentsource",
+      "change-log",
+      "changelog",
+      "custom-descriptors",
+      "customdescriptors",
+      "description",
+      "file-source",
+      "filesource",
+      "label-mutations",
+      "labelmutations",
+      "m-c-p-source",
+      "mcpsource",
+      "metadata",
+      "record-id",
+      "recordid",
+      "registry-id",
+      "registryid",
+      "skill-source",
+      "skillsource",
+      "supported-harness-versions",
+      "supportedharnessversions",
+      "version-name",
+      "versionname"
+    ]
+  },
+  "qcloud-ags-runtime-ops": {
+    "AcquireDeploymentToken": [
+      "deployment-id",
+      "deploymentid"
+    ],
+    "AppendEvent": [
+      "agent-id",
+      "agentid",
+      "event",
+      "session-id",
+      "sessionid",
+      "space-id",
+      "spaceid",
+      "user-id",
+      "userid"
+    ],
+    "CreateDeployment": [
+      "affinity-configuration",
+      "affinityconfiguration",
+      "deployment-name",
+      "deploymentname",
+      "lifecycle-configuration",
+      "lifecycleconfiguration",
+      "scaling-configuration",
+      "scalingconfiguration",
+      "tags",
+      "tool-id",
+      "toolid"
+    ],
+    "CreateSession": [
+      "agent-id",
+      "agentid",
+      "metadata",
+      "session-id",
+      "sessionid",
+      "space-id",
+      "spaceid",
+      "state",
+      "title",
+      "user-id",
+      "userid"
+    ],
+    "CreateSessionSpace": [
+      "description",
+      "name",
+      "tags"
+    ],
+    "DeleteDeployment": [
+      "deployment-id",
+      "deploymentid"
+    ],
+    "DeleteSession": [
+      "agent-id",
+      "agentid",
+      "session-id",
+      "sessionid",
+      "space-id",
+      "spaceid",
+      "user-id",
+      "userid"
+    ],
+    "DeleteSessionSpace": [
+      "space-id",
+      "spaceid"
+    ],
+    "DescribeDeployment": [
+      "deployment-id",
+      "deploymentid"
+    ],
+    "DescribeDeploymentList": [
+      "filters",
+      "limit",
+      "offset"
+    ],
+    "DescribeEventCenterEvents": [
+      "end-time",
+      "endtime",
+      "filters",
+      "limit",
+      "mode",
+      "offset",
+      "order",
+      "start-time",
+      "starttime"
+    ],
+    "DescribeEvents": [
+      "after-timestamp",
+      "aftertimestamp",
+      "agent-id",
+      "agentid",
+      "author",
+      "limit",
+      "offset",
+      "session-id",
+      "sessionid",
+      "space-id",
+      "spaceid",
+      "user-id",
+      "userid"
+    ],
+    "DescribeQuotaOverview": [
+      "filters",
+      "limit",
+      "offset"
+    ],
+    "DescribeSession": [
+      "after-timestamp",
+      "aftertimestamp",
+      "agent-id",
+      "agentid",
+      "num-recent-events",
+      "numrecentevents",
+      "session-id",
+      "sessionid",
+      "space-id",
+      "spaceid",
+      "user-id",
+      "userid"
+    ],
+    "DescribeSessionSpace": [
+      "space-id",
+      "spaceid"
+    ],
+    "DescribeSessionSpaces": [
+      "filters",
+      "limit",
+      "offset"
+    ],
+    "DescribeSessions": [
+      "agent-ids",
+      "agentids",
+      "filters",
+      "limit",
+      "offset",
+      "session-ids",
+      "sessionids",
+      "space-id",
+      "spaceid",
+      "user-ids",
+      "userids"
+    ],
+    "ModifyDeployment": [
+      "deployment-id",
+      "deploymentid",
+      "lifecycle-configuration",
+      "lifecycleconfiguration",
+      "scaling-configuration",
+      "scalingconfiguration",
+      "tags"
+    ],
+    "ModifySession": [
+      "metadata",
+      "session-id",
+      "sessionid",
+      "space-id",
+      "spaceid",
+      "title",
+      "user-id",
+      "userid"
+    ],
+    "ModifySessionSpace": [
+      "description",
+      "name",
+      "space-id",
+      "spaceid"
+    ]
+  },
+  "qcloud-agsx-ops": {
+    "AcquireSandboxInstanceToken": [
+      "instance-id",
+      "instanceid"
+    ],
+    "CreateAPIKey": [
+      "name"
+    ],
+    "CreatePreCacheImageCleanupPolicy": [
+      "enabled",
+      "idle-t-t-l",
+      "idlettl",
+      "name",
+      "registry-host",
+      "registryhost",
+      "repo-pattern",
+      "repopattern"
+    ],
+    "CreatePreCacheImageTask": [
+      "idle-t-t-l",
+      "idlettl",
+      "image",
+      "image-registry-type",
+      "imageregistrytype",
+      "pre-cache-type",
+      "precachetype"
+    ],
+    "CreateSandboxSnapshot": [
+      "client-token",
+      "clienttoken",
+      "instance-id",
+      "instanceid",
+      "memory",
+      "snapshot-name",
+      "snapshotname",
+      "tags"
+    ],
+    "CreateSandboxTool": [
+      "client-token",
+      "clienttoken",
+      "computer-configuration",
+      "computerconfiguration",
+      "custom-configuration",
+      "customconfiguration",
+      "default-timeout",
+      "defaulttimeout",
+      "description",
+      "log-configuration",
+      "logconfiguration",
+      "network-configuration",
+      "networkconfiguration",
+      "persistent",
+      "role-arn",
+      "rolearn",
+      "storage-mounts",
+      "storagemounts",
+      "tags",
+      "tool-name",
+      "tool-type",
+      "toolname",
+      "tooltype"
+    ],
+    "DeleteAPIKey": [
+      "key-id",
+      "keyid"
+    ],
+    "DeleteGPUResourceGroup": [
+      "resource-group-id",
+      "resourcegroupid"
+    ],
+    "DeletePreCacheImage": [
+      "image",
+      "image-digest",
+      "image-registry-type",
+      "imagedigest",
+      "imageregistrytype",
+      "pre-cache-image-id",
+      "precacheimageid"
+    ],
+    "DeletePreCacheImageCleanupPolicy": [
+      "cleanup-policy-id",
+      "cleanuppolicyid"
+    ],
+    "DeleteSandboxSnapshot": [
+      "snapshot-id",
+      "snapshotid"
+    ],
+    "DeleteSandboxTool": [
+      "tool-id",
+      "toolid"
+    ],
+    "DescribeGPUResourceGroups": [
+      "filters",
+      "limit",
+      "offset"
+    ],
+    "DescribeGPUResourceSpecs": [
+      "c-p-u",
+      "cpu",
+      "g-p-u-num",
+      "g-p-u-type",
+      "gpunum",
+      "gputype",
+      "limit",
+      "memory",
+      "offset"
+    ],
+    "DescribeGPUResources": [
+      "allocation-state",
+      "allocationstate",
+      "limit",
+      "offset",
+      "resource-group-id",
+      "resource-ids",
+      "resourcegroupid",
+      "resourceids",
+      "state"
+    ],
+    "DescribePreCacheImageCleanupPolicyList": [
+      "cleanup-policy-ids",
+      "cleanuppolicyids",
+      "filters",
+      "limit",
+      "offset"
+    ],
+    "DescribePreCacheImageList": [
+      "filters",
+      "max-results",
+      "maxresults",
+      "need-total-count",
+      "needtotalcount",
+      "next-token",
+      "nexttoken"
+    ],
+    "DescribePreCacheImageTask": [
+      "image",
+      "image-digest",
+      "image-registry-type",
+      "imagedigest",
+      "imageregistrytype",
+      "pre-cache-image-id",
+      "pre-cache-type",
+      "precacheimageid",
+      "precachetype"
+    ],
+    "DescribeSandboxInstanceList": [
+      "filters",
+      "instance-ids",
+      "instanceids",
+      "limit",
+      "max-results",
+      "maxresults",
+      "need-total-count",
+      "needtotalcount",
+      "next-token",
+      "nexttoken",
+      "offset",
+      "tool-id",
+      "toolid"
+    ],
+    "DescribeSandboxInstances": [
+      "instance-ids",
+      "instanceids"
+    ],
+    "DescribeSandboxSnapshotList": [
+      "filters",
+      "limit",
+      "max-results",
+      "maxresults",
+      "next-token",
+      "nexttoken",
+      "offset",
+      "snapshot-ids",
+      "snapshotids"
+    ],
+    "DescribeSandboxToolList": [
+      "filters",
+      "limit",
+      "offset",
+      "tool-ids",
+      "toolids"
+    ],
+    "ModifyGPUResourceGroup": [
+      "name",
+      "resource-group-id",
+      "resourcegroupid"
+    ],
+    "PauseSandboxInstance": [
+      "instance-id",
+      "instanceid",
+      "memory"
+    ],
+    "ResumeSandboxInstance": [
+      "instance-id",
+      "instanceid",
+      "timeout"
+    ],
+    "StartSandboxInstance": [
+      "auth-mode",
+      "authmode",
+      "client-token",
+      "clienttoken",
+      "custom-configuration",
+      "customconfiguration",
+      "metadata",
+      "mount-options",
+      "mountoptions",
+      "snapshot-id",
+      "snapshotid",
+      "source-instance-id",
+      "sourceinstanceid",
+      "start-mode",
+      "startmode",
+      "storage-mounts",
+      "storagemounts",
+      "timeout",
+      "tool-id",
+      "tool-name",
+      "toolid",
+      "toolname"
+    ],
+    "StopSandboxInstance": [
+      "instance-id",
+      "instanceid"
+    ],
+    "UpdatePreCacheImageCleanupPolicy": [
+      "cleanup-policy-id",
+      "cleanuppolicyid",
+      "enabled",
+      "idle-t-t-l",
+      "idlettl",
+      "name",
+      "registry-host",
+      "registryhost",
+      "repo-pattern",
+      "repopattern"
+    ],
+    "UpdateSandboxInstance": [
+      "instance-id",
+      "instanceid",
+      "metadata",
+      "timeout"
+    ],
+    "UpdateSandboxTool": [
+      "computer-configuration",
+      "computerconfiguration",
+      "custom-configuration",
+      "customconfiguration",
+      "description",
+      "network-configuration",
+      "networkconfiguration",
+      "storage-mounts",
+      "storagemounts",
+      "tags",
+      "tool-id",
+      "toolid"
+    ]
+  },
   "qcloud-apigw-ops": {
     "AttachPlugin": [
       "api-ids",

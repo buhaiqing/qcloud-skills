@@ -25,17 +25,54 @@ client_profile = ClientProfile(httpProfile=http_profile)
 client = ags_client.AgsClient(cred, os.environ.get("TENCENTCLOUD_REGION", "ap-guangzhou"), client_profile)
 ```
 
+
+## Operation Map (31 actions, sandbox kernel)
+
+| Action | CLI (`tccli ags`) | SDK Request | Key params | Key response fields |
+|--------|-------------------|-------------|------------|---------------------|
+| AcquireSandboxInstanceToken | `AcquireSandboxInstanceToken` | `AcquireSandboxInstanceTokenRequest` | InstanceId(req) | Token, ExpiresAt, TrafficToken, RequestId |
+| CreateAPIKey | `CreateAPIKey` | `CreateAPIKeyRequest` | Name | Name, APIKey, KeyId, RequestId |
+| CreatePreCacheImageCleanupPolicy | `CreatePreCacheImageCleanupPolicy` | `CreatePreCacheImageCleanupPolicyRequest` | Name(req), IdleTTL(req), RegistryHost, RepoPattern, Enabled | CleanupPolicy, RequestId |
+| CreatePreCacheImageTask | `CreatePreCacheImageTask` | `CreatePreCacheImageTaskRequest` | Image, ImageRegistryType, ... | RequestId |
+| CreateSandboxSnapshot | `CreateSandboxSnapshot` | `CreateSandboxSnapshotRequest` | InstanceId, SnapshotName, Memory(Bool), Tags, ClientToken | Snapshot, RequestId |
+| CreateSandboxTool | `CreateSandboxTool` | `CreateSandboxToolRequest` | ToolName (req), ToolType (req), NetworkConfiguration (req), DefaultTimeout, Description, MountOptions, CustomConfiguration, Tags | ToolId, RequestId |
+| DeleteAPIKey | `DeleteAPIKey` | `DeleteAPIKeyRequest` | KeyId | RequestId |
+| DeleteGPUResourceGroup | `DeleteGPUResourceGroup` | `DeleteGPUResourceGroupRequest` | ResourceGroupId(req) | RequestId |
+| DeletePreCacheImage | `DeletePreCacheImage` | `DeletePreCacheImageRequest` | Image/ImageDigest/ImageRegistryType/PreCacheImageId (one identifying field required in practice) | RequestId |
+| DeletePreCacheImageCleanupPolicy | `DeletePreCacheImageCleanupPolicy` | `DeletePreCacheImageCleanupPolicyRequest` | CleanupPolicyId(req) | RequestId |
+| DeleteSandboxSnapshot | `DeleteSandboxSnapshot` | `DeleteSandboxSnapshotRequest` | SnapshotId(req) | RequestId |
+| DeleteSandboxTool | `DeleteSandboxTool` | `DeleteSandboxToolRequest` | ToolId | RequestId |
+| DescribeAPIKeyList | `DescribeAPIKeyList` | `DescribeAPIKeyListRequest` | — | APIKeySet, TotalCount, RequestId |
+| DescribeGPUResourceGroups | `DescribeGPUResourceGroups` | `DescribeGPUResourceGroupsRequest` | Filters, Offset, Limit | ResourceGroups, TotalCount, RequestId |
+| DescribeGPUResourceSpecs | `DescribeGPUResourceSpecs` | `DescribeGPUResourceSpecsRequest` | GPUType, CPU, Memory, GPUNum, Offset, Limit | GPUResourceSpecSet, TotalCount, RequestId |
+| DescribeGPUResources | `DescribeGPUResources` | `DescribeGPUResourcesRequest` | ResourceGroupId, ResourceIds, State, AllocationState, Offset, Limit | Resources, TotalCount, RequestId |
+| DescribePreCacheImageCleanupPolicyList | `DescribePreCacheImageCleanupPolicyList` | `DescribePreCacheImageCleanupPolicyListRequest` | CleanupPolicyIds, Filters, Offset, Limit | CleanupPolicySet, TotalCount, RequestId |
+| DescribePreCacheImageList | `DescribePreCacheImageList` | `DescribePreCacheImageListRequest` | Filters, MaxResults, NextToken, NeedTotalCount | PreCacheImageList, NextToken, TotalCount, RequestId |
+| DescribePreCacheImageTask | `DescribePreCacheImageTask` | `DescribePreCacheImageTaskRequest` | Image, ImageDigest, ImageRegistryType | Image, ImageDigest, ImageRegistryType, Status, Message, CreateTime, PreCacheImageId, SourceType, CachedImageSizeBytes, ReadyTime, LastUsedTime, IdleTTL, ExpireTime, RequestId |
+| DescribeSandboxInstanceList | `DescribeSandboxInstanceList` | `DescribeSandboxInstanceListRequest` | InstanceIds, ToolId, Offset, Limit, Filters, MaxResults, NextToken, NeedTotalCount | InstanceSet, RequestId |
+| DescribeSandboxInstances | `DescribeSandboxInstances` | `DescribeSandboxInstancesRequest` | InstanceIds(req) | InstanceSet, RequestId |
+| DescribeSandboxSnapshotList | `DescribeSandboxSnapshotList` | `DescribeSandboxSnapshotListRequest` | SnapshotIds, Filters, Offset, Limit, NextToken, MaxResults | SnapshotSet, TotalCount, NextToken, RequestId |
+| DescribeSandboxToolList | `DescribeSandboxToolList` | `DescribeSandboxToolListRequest` | ToolIds, Offset, Limit, Filters | SandboxToolSet, TotalCount, RequestId |
+| ModifyGPUResourceGroup | `ModifyGPUResourceGroup` | `ModifyGPUResourceGroupRequest` | ResourceGroupId(req), Name(req) | RequestId |
+| PauseSandboxInstance | `PauseSandboxInstance` | `PauseSandboxInstanceRequest` | InstanceId | RequestId |
+| ResumeSandboxInstance | `ResumeSandboxInstance` | `ResumeSandboxInstanceRequest` | InstanceId | RequestId |
+| StartSandboxInstance | `StartSandboxInstance` | `StartSandboxInstanceRequest` | ToolId, ToolName, Timeout (string duration), Metadata, MountOptions, CustomConfiguration, ComputerConfiguration, NetworkMode, AuthMode | Instance, RequestId |
+| StopSandboxInstance | `StopSandboxInstance` | `StopSandboxInstanceRequest` | InstanceId | RequestId |
+| UpdatePreCacheImageCleanupPolicy | `UpdatePreCacheImageCleanupPolicy` | `UpdatePreCacheImageCleanupPolicyRequest` | CleanupPolicyId(req), Name, RegistryHost, RepoPattern, IdleTTL, Enabled | CleanupPolicy, RequestId |
+| UpdateSandboxInstance | `UpdateSandboxInstance` | `UpdateSandboxInstanceRequest` | InstanceId (req), Timeout (string duration), Metadata | RequestId |
+| UpdateSandboxTool | `UpdateSandboxTool` | `UpdateSandboxToolRequest` | ToolId (req), Description, NetworkConfiguration, Tags, CustomConfiguration, ComputerConfiguration, StorageMounts | RequestId |
+
 ## CreateSandboxTool
 
 CLI:
 ```bash
-tccli ags CreateSandboxTool --Region ap-guangzhou --ToolName my-code-tool --ToolType CodeSandbox --DefaultTimeout 3600 --Description "Code sandbox"
+tccli ags CreateSandboxTool --Region ap-guangzhou --ToolName my-code-tool --ToolType code-interpreter --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h" --Description "Code sandbox"
 ```
 
 SDK:
 ```python
 req = models.CreateSandboxToolRequest()
-req.from_json_string('{"ToolName":"my-code-tool","ToolType":"CodeSandbox","DefaultTimeout":3600,"Description":"Code sandbox"}')
+req.from_json_string('{"ToolName":"my-code-tool","ToolType":"code-interpreter","NetworkConfiguration":{"InternetAccess":true},"DefaultTimeout":"1h","Description":"Code sandbox"}')
 resp = client.CreateSandboxTool(req)
 # resp.ToolId
 ```
@@ -81,13 +118,14 @@ resp = client.DeleteSandboxTool(req)
 
 ## StartSandboxInstance
 
-CLI: `tccli ags StartSandboxInstance --Region ap-guangzhou --ToolId stool-xxx --ToolName my-instance --Timeout 3600`
+CLI: `tccli ags StartSandboxInstance --Region ap-guangzhou --ToolId stool-xxx --ToolName my-instance --Timeout "1h"`
 
 SDK:
 ```python
 req = models.StartSandboxInstanceRequest()
-req.from_json_string('{"ToolId":"stool-xxx","ToolName":"my-instance","Timeout":3600,"Metadata":[{"Key":"agent_id","Value":"agent-001"}]}')
+req.from_json_string('{"ToolId":"stool-xxx","ToolName":"my-instance","Timeout":"1h","Metadata":[{"Name":"agent_id","Value":"agent-001"}]}')
 resp = client.StartSandboxInstance(req)
+# resp.Instance.InstanceId, resp.Instance.Status
 ```
 
 ## DescribeSandboxInstanceList
@@ -112,11 +150,11 @@ resp = client.StopSandboxInstance(req)
 
 ## UpdateSandboxInstance
 
-CLI: `tccli ags UpdateSandboxInstance --Region ap-guangzhou --InstanceId si-xxx --Timeout 3600`
+CLI: `tccli ags UpdateSandboxInstance --Region ap-guangzhou --InstanceId si-xxx --Timeout "1h"`
 
 SDK:
 ```python
-req = models.UpdateSandboxInstanceRequest(); req.from_json_string('{"InstanceId":"si-xxx","Timeout":3600}')
+req = models.UpdateSandboxInstanceRequest(); req.from_json_string('{"InstanceId":"si-xxx","Timeout":"1h"}')
 resp = client.UpdateSandboxInstance(req)
 ```
 
@@ -159,7 +197,7 @@ SDK:
 ```python
 req = models.CreateAPIKeyRequest(); req.from_json_string('{"Name":"prod-key-01"}')
 resp = client.CreateAPIKey(req)
-# resp.ApiKey shown only once; mask as ak-****<last4>
+# resp.APIKey shown only once; mask as ak-****<last4>
 ```
 
 ## DescribeAPIKeyList
@@ -184,24 +222,182 @@ resp = client.DeleteAPIKey(req)
 
 ## CreatePreCacheImageTask
 
-CLI: `tccli ags CreatePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageRegistryType DockerHub`
+CLI: `tccli ags CreatePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageRegistryType personal`
 
 SDK:
 ```python
 req = models.CreatePreCacheImageTaskRequest()
-req.from_json_string('{"Image":"img-default-python311","ImageRegistryType":"DockerHub"}')
+req.from_json_string('{"Image":"img-default-python311","ImageRegistryType":"personal"}')
 resp = client.CreatePreCacheImageTask(req)
 ```
 
 ## DescribePreCacheImageTask
 
-CLI: `tccli ags DescribePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageDigest "<digest>" --ImageRegistryType DockerHub`
+CLI: `tccli ags DescribePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageDigest "<digest>" --ImageRegistryType personal`
 
 SDK:
 ```python
 req = models.DescribePreCacheImageTaskRequest()
-req.from_json_string('{"Image":"img-default-python311","ImageDigest":"<digest>","ImageRegistryType":"DockerHub"}')
+req.from_json_string('{"Image":"img-default-python311","ImageDigest":"<digest>","ImageRegistryType":"personal"}')
 resp = client.DescribePreCacheImageTask(req)
+```
+
+
+## DescribeSandboxInstances
+
+CLI: `tccli ags DescribeSandboxInstances --Region ap-guangzhou --InstanceIds '["si-xxx"]'`
+
+SDK:
+```python
+req = models.DescribeSandboxInstancesRequest(); req.from_json_string(json.dumps({"InstanceIds":["si-xxx"]}))
+resp = client.DescribeSandboxInstances(req)
+```
+
+## CreateSandboxSnapshot
+
+CLI: `tccli ags CreateSandboxSnapshot --Region ap-guangzhou --InstanceId si-xxx --SnapshotName snap1 --Memory false`
+
+SDK:
+```python
+req = models.CreateSandboxSnapshotRequest(); req.from_json_string(json.dumps({"InstanceId":"si-xxx","SnapshotName":"snap1","Memory":False}))
+resp = client.CreateSandboxSnapshot(req)
+```
+
+## DescribeSandboxSnapshotList
+
+CLI: `tccli ags DescribeSandboxSnapshotList --Region ap-guangzhou --Limit 20 --Offset 0`
+
+SDK:
+```python
+req = models.DescribeSandboxSnapshotListRequest(); req.from_json_string('{"Limit":20,"Offset":0}')
+resp = client.DescribeSandboxSnapshotList(req)
+```
+
+## DeleteSandboxSnapshot (SAFETY GATE)
+
+CLI: `tccli ags DeleteSandboxSnapshot --Region ap-guangzhou --SnapshotId snap-xxx`
+
+SDK:
+```python
+req = models.DeleteSandboxSnapshotRequest(); req.from_json_string(json.dumps({"SnapshotId":"snap-xxx"}))
+resp = client.DeleteSandboxSnapshot(req)
+```
+
+## CreatePreCacheImageCleanupPolicy
+
+CLI: `tccli ags CreatePreCacheImageCleanupPolicy --Region ap-guangzhou --Name policy1 --IdleTTL "1h" --Enabled true`
+
+SDK:
+```python
+req = models.CreatePreCacheImageCleanupPolicyRequest()
+req.from_json_string(json.dumps({"Name":"policy1","IdleTTL":"1h","Enabled":True}))
+resp = client.CreatePreCacheImageCleanupPolicy(req)
+```
+
+## UpdatePreCacheImageCleanupPolicy
+
+CLI: `tccli ags UpdatePreCacheImageCleanupPolicy --Region ap-guangzhou --CleanupPolicyId cpc-xxx --IdleTTL "2h" --Enabled true`
+
+SDK:
+```python
+req = models.UpdatePreCacheImageCleanupPolicyRequest()
+req.from_json_string(json.dumps({"CleanupPolicyId":"cpc-xxx","IdleTTL":"2h","Enabled":True}))
+resp = client.UpdatePreCacheImageCleanupPolicy(req)
+```
+
+## DeletePreCacheImageCleanupPolicy (SAFETY GATE)
+
+CLI: `tccli ags DeletePreCacheImageCleanupPolicy --Region ap-guangzhou --CleanupPolicyId cpc-xxx`
+
+SDK:
+```python
+req = models.DeletePreCacheImageCleanupPolicyRequest(); req.from_json_string(json.dumps({"CleanupPolicyId":"cpc-xxx"}))
+resp = client.DeletePreCacheImageCleanupPolicy(req)
+```
+
+## DescribePreCacheImageCleanupPolicyList
+
+CLI: `tccli ags DescribePreCacheImageCleanupPolicyList --Region ap-guangzhou --Limit 20 --Offset 0`
+
+SDK:
+```python
+req = models.DescribePreCacheImageCleanupPolicyListRequest(); req.from_json_string('{"Limit":20,"Offset":0}')
+resp = client.DescribePreCacheImageCleanupPolicyList(req)
+```
+
+## DescribePreCacheImageList
+
+CLI: `tccli ags DescribePreCacheImageList --Region ap-guangzhou --MaxResults 20`
+
+SDK:
+```python
+req = models.DescribePreCacheImageListRequest(); req.from_json_string('{"MaxResults":20}')
+resp = client.DescribePreCacheImageList(req)
+```
+
+## DeletePreCacheImage (SAFETY GATE)
+
+CLI: `tccli ags DeletePreCacheImage --Region ap-guangzhou --PreCacheImageId pci-xxx`
+
+SDK:
+```python
+# At least one identifying field required in practice (API marks all optional).
+req = models.DeletePreCacheImageRequest(); req.from_json_string(json.dumps({"PreCacheImageId":"pci-xxx"}))
+resp = client.DeletePreCacheImage(req)
+```
+
+## DescribeGPUResourceGroups
+
+CLI: `tccli ags DescribeGPUResourceGroups --Region ap-guangzhou --Limit 20 --Offset 0`
+
+SDK:
+```python
+req = models.DescribeGPUResourceGroupsRequest(); req.from_json_string('{"Limit":20,"Offset":0}')
+resp = client.DescribeGPUResourceGroups(req)
+```
+
+## DescribeGPUResources
+
+CLI: `tccli ags DescribeGPUResources --Region ap-guangzhou --ResourceGroupId grg-xxx --Limit 20 --Offset 0`
+
+SDK:
+```python
+req = models.DescribeGPUResourcesRequest(); req.from_json_string(json.dumps({"ResourceGroupId":"grg-xxx","Limit":20,"Offset":0}))
+resp = client.DescribeGPUResources(req)
+```
+
+## DescribeGPUResourceSpecs
+
+CLI: `tccli ags DescribeGPUResourceSpecs --Region ap-guangzhou --Limit 20 --Offset 0`
+
+SDK:
+```python
+req = models.DescribeGPUResourceSpecsRequest(); req.from_json_string('{"Limit":20,"Offset":0}')
+resp = client.DescribeGPUResourceSpecs(req)
+```
+
+## ModifyGPUResourceGroup
+
+CLI: `tccli ags ModifyGPUResourceGroup --Region ap-guangzhou --ResourceGroupId grg-xxx --Name new-name`
+
+SDK:
+```python
+req = models.ModifyGPUResourceGroupRequest(); req.from_json_string(json.dumps({"ResourceGroupId":"grg-xxx","Name":"new-name"}))
+resp = client.ModifyGPUResourceGroup(req)
+```
+
+## DeleteGPUResourceGroup (SAFETY GATE)
+
+CLI: `tccli ags DeleteGPUResourceGroup --Region ap-guangzhou --ResourceGroupId grg-xxx`
+
+SDK:
+```python
+# Pre-check: group must be empty (删除空GPU资源组).
+chk = models.DescribeGPUResourcesRequest(); chk.from_json_string(json.dumps({"ResourceGroupId":"grg-xxx"}))
+if client.DescribeGPUResources(chk).Resources:
+    raise RuntimeError("GPU group not empty")
+req = models.DeleteGPUResourceGroupRequest(); req.from_json_string(json.dumps({"ResourceGroupId":"grg-xxx"}))
+resp = client.DeleteGPUResourceGroup(req)
 ```
 
 ## Client-side: e2b-code-interpreter
