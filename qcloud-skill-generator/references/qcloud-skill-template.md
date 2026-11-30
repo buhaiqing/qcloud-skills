@@ -175,6 +175,10 @@ tccli [product] Describe[Resources] --Region {{env.TENCENTCLOUD_REGION}}
 
 ## Capabilities at a Glance
 
+> **Use the real API name in the `Operation` column.** The per-operation pointer
+> convention below resolves an operation by API name, so `Create [Resource]` must
+> become the actual action name (e.g. `CreateSandboxTool`).
+
 | Operation | Description | Complexity | Risk Level |
 |-----------|-------------|------------|------------|
 | Create | Create a new [Resource] | Medium | Low |
@@ -188,6 +192,7 @@ tccli [product] Describe[Resources] --Region {{env.TENCENTCLOUD_REGION}}
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0.0 | 2026-05-21 | Initial API/SDK-oriented template with tccli CLI support |
+| 1.1.0 | 2026-12-01 | TE-6: replaced the five inline `### Operation: [Resource]` stub sections with the pointer convention (per-operation flows live in `references/execution-flows.md`, referenced by anchor); added a destructive-op safety-gate table and the `execution-flows.md` / `error-reference.md` / `rubric.md` reference entries |
 
 ---
 
@@ -388,6 +393,9 @@ For complete Prerequisites: `tccli` install, Python runtime setup, credential co
 - [Core Concepts](references/core-concepts.md)
 - [API & SDK Usage](references/api-sdk-usage.md)
 - [CLI Usage](references/cli-usage.md) (**required** when `cli_applicability: cli-first` or `dual-path`; omit for `sdk-only`; basic examples for `cli-only`)
+- [Execution Flows](references/execution-flows.md) — **TE-6 single source of truth** for per-operation Pre-flight → Execute → Validate → Recover; one `## Operation: <ApiName>` section per API
+- [Error Reference](references/error-reference.md) — error-code taxonomy with HALT vs retry per class
+- [Rubric](references/rubric.md) — GCL scoring rubric; §4 holds the per-operation safety rules
 - [Troubleshooting Guide](references/troubleshooting.md)
 - [Monitoring & Alerts](references/monitoring.md)
 - [Integration](references/integration.md)

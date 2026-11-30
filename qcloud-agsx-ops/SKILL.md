@@ -9,7 +9,7 @@ compatibility: >-
   valid API credentials, network access to ags.tencentcloudapi.com.
 metadata:
   author: qcloud
-  version: "1.7.1"
+  version: "1.8.0"
   last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
@@ -60,7 +60,7 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 
 ### CLI applicability (repository policy)
 
-- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS/AGSX (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions total). This skill owns **31 sandbox-kernel actions** (SandboxTool / SandboxInstance / APIKey / Snapshot / PreCache / GPU); `qcloud-ags-runtime-ops` owns 20 Deployment/Session/SessionSpace/Event/Quota actions and `qcloud-ags-registry-ops` owns 19 Registry/Record/approval/skill-package actions. You **MUST** ship **`references/cli-usage.md`** and, in **each** execution flow below, document **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
+- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS/AGSX (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions total). This skill owns **31 sandbox-kernel actions** (SandboxTool / SandboxInstance / APIKey / Snapshot / PreCache / GPU); `qcloud-ags-runtime-ops` owns 20 Deployment/Session/SessionSpace/Event/Quota actions and `qcloud-ags-registry-ops` owns 19 Registry/Record/approval/skill-package actions. You **MUST** ship **`references/cli-usage.md`** and ensure **each** operation in [`references/execution-flows.md`](references/execution-flows.md) documents **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
 - **tccli version compatibility (MANDATORY)**: Before CLI execution, check `tccli --version` and `tccli ags help`. If `ags` is unsupported or tccli is outdated, report current version, ask for explicit confirmation, then run `python3 -m pip install --upgrade tccli`, re-verify, and fall back to SDK if upgrade fails.
 
 ## Five Core Standards (Quality Gates)
@@ -267,554 +267,34 @@ tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} 
 | 1.5.0 | 2026-07-09 | TE-6: Error Code Reference table → `references/error-reference.md`; per-op Execution Flows → `references/execution-flows.md`; added JSON Path Conventions (TE-4); removed duplicate Prerequisites; moved Changelog earlier |
 | 1.6.0 | 2026-12-01 | Dual-path enhancement: upgraded `cli_applicability` to dual-path (tccli ags v2025-09-20, 16 actions verified); added `references/cli-usage.md`, tccli version compatibility check and auto-upgrade flow (user-confirmed `python3 -m pip install --upgrade tccli`); added missing ops coverage (AcquireSandboxInstanceToken, UpdateSandboxInstance, DescribeAPIKeyList, DescribePreCacheImageTask); updated rubric/prompt-templates/tool-call-grounding/evals for dual-path consistency; fixed stale Quality Gate template residue. |
 | 1.7.0 | 2026-12-01 | Extend to full 31-action sandbox kernel (70 ags actions total): added Snapshot (Create/DescribeList/Delete), GPU resource groups/specs/resources (Describe*/Modify/Delete empty group), PreCache cleanup policy and image list/delete (Create/Update/Delete/DescribeList, DescribePreCacheImageList/DeletePreCacheImage), and DescribeSandboxInstances; refreshed cli_support_evidence (tccli 3.1.211.1), related_skills (runtime/registry siblings), rubric/prompt-templates/tool-call-grounding/troubleshooting/evals. |
-
+| 1.8.0 | 2026-12-01 | TE-6: removed the 31 inline `### Operation:` stubs from SKILL.md; per-operation flows now live only in `references/execution-flows.md` (referenced by API-name anchor), with a destructive-op safety-gate table pointing at rubric §4. SKILL.md 41,005 -> 29,023 bytes (-29%). |
 ---
 
 ## Execution Flows (Agent-Readable)
 
 Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Validate → Recover**. Do not skip phases.
 
-`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) and [references/execution-flows.md](references/execution-flows.md) for complete per-operation flows.
+`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) for the CLI surface.
 
-### Operation: CreateSandboxTool
+**Per-operation flows live in [`references/execution-flows.md`](references/execution-flows.md)** — that file is the single source of truth (TE-6). The flow for an operation is the section named after its API, e.g. `CreateSandboxTool` → `## Operation: CreateSandboxTool`. Every operation's pre-flight starts with the global [`tccli Compatibility Pre-flight`](references/execution-flows.md#tccli-compatibility-pre-flight-all-cli-operations).
 
-#### Pre-flight Checks
+### Safety-gated operations (MUST run the pre-flight gate first)
 
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Python SDK | `pip show tencentcloud-sdk-python` | Version ≥ 3.0.1300 | `pip install tencentcloud-sdk-python` |
-| Credentials | `test -n "$TENCENTCLOUD_SECRET_ID"` | Non-empty | HALT; user configures env |
-| Region | `TENCENTCLOUD_REGION` set or use default | `ap-guangzhou` supported | Suggest valid region |
-| Quota | Call DescribeSandboxToolList | Tool count < quota | HALT; user raises quota |
+| Operation | Anchor | Gate |
+|---|---|---|
+| `DeleteSandboxTool` | [§ DeleteSandboxTool](references/execution-flows.md#operation-deletesandboxtool-safety-gate) | Echo tool ID + name + active instance count; warn cascade |
+| `StopSandboxInstance` | [§ StopSandboxInstance](references/execution-flows.md#operation-stopsandboxinstance-safety-gate) | Echo instance ID + status; warn irreversible |
+| `DeleteAPIKey` | [§ DeleteAPIKey](references/execution-flows.md#operation-deleteapikey-safety-gate) | Echo key ID + name; warn connectivity loss |
+| `DeleteSandboxSnapshot` | [§ DeleteSandboxSnapshot](references/execution-flows.md#operation-deletesandboxsnapshot-safety-gate) | Echo snapshot ID; warn irreversible |
+| `DeletePreCacheImageCleanupPolicy` | [§ DeletePreCacheImageCleanupPolicy](references/execution-flows.md#operation-deleteprecacheimagecleanuppolicy-safety-gate) | Echo policy ID + settings; warn irreversible |
+| `DeletePreCacheImage` | [§ DeletePreCacheImage](references/execution-flows.md#operation-deleteprecacheimage-safety-gate) | Echo identifying fields; one is mandatory in practice |
+| `DeleteGPUResourceGroup` | [§ DeleteGPUResourceGroup](references/execution-flows.md#operation-deletegpuresourcegroup-safety-gate) | Verify the group is **empty** via `DescribeGPUResources`; if not empty HALT |
 
-#### Execution — CLI (primary) / SDK (fallback)
+Full rules: [`references/rubric.md`](references/rubric.md) §4. Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxTool.
+Provisioning and config-change operations (`CreateSandboxTool`, `CreateAPIKey`, `StartSandboxInstance`, `UpdateSandboxTool`, `UpdateSandboxInstance`, `UpdatePreCacheImageCleanupPolicy`) also require cost/quota disclosure and a before/after diff — see rubric §4 rule 5.
 
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxTool.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxTool or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSandboxToolList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxToolList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxToolList.
-
----
-
-### Operation: UpdateSandboxTool
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxTool or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeleteSandboxTool (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxTool or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: StartSandboxInstance
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § StartSandboxInstance or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSandboxInstanceList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstanceList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstanceList.
-
----
-
-### Operation: StopSandboxInstance (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § StopSandboxInstance or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: PauseSandboxInstance
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § PauseSandboxInstance or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: ResumeSandboxInstance
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § ResumeSandboxInstance or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: CreateAPIKey
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreateAPIKey.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreateAPIKey.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateAPIKey or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeleteAPIKey (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteAPIKey or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: CreatePreCacheImageTask
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTask.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTask.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTask.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageTask or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: UpdateSandboxInstance
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § UpdateSandboxInstance or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: AcquireSandboxInstanceToken
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § AcquireSandboxInstanceToken or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeAPIKeyList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeAPIKeyList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeAPIKeyList.
-
----
-
-### Operation: DescribePreCacheImageTask
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask or [error-reference.md](references/error-reference.md).
-
-
----
-
-### Operation: DescribeSandboxInstances
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstances.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstances.
-
----
-
-### Operation: CreateSandboxSnapshot
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSandboxSnapshotList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxSnapshotList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSandboxSnapshotList.
-
----
-
-### Operation: DeleteSandboxSnapshot (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: CreatePreCacheImageCleanupPolicy
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: UpdatePreCacheImageCleanupPolicy
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeletePreCacheImageCleanupPolicy (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribePreCacheImageCleanupPolicyList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageCleanupPolicyList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageCleanupPolicyList.
-
----
-
-### Operation: DescribePreCacheImageList
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageList.
-
----
-
-### Operation: DeletePreCacheImage (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeGPUResourceGroups
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceGroups.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceGroups.
-
----
-
-### Operation: DescribeGPUResources
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeGPUResources.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeGPUResources.
-
----
-
-### Operation: DescribeGPUResourceSpecs
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceSpecs.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceSpecs.
-
----
-
-### Operation: ModifyGPUResourceGroup
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeleteGPUResourceGroup (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup or [error-reference.md](references/error-reference.md).
+Error handling per operation: [`references/error-reference.md`](references/error-reference.md) (HALT vs retry per error class).
 
 ---
 
@@ -823,14 +303,19 @@ See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGrou
 - [Core Concepts](references/core-concepts.md) — AGSX domain model and sandbox types
 - [CLI Usage](references/cli-usage.md) — tccli ags commands, version compatibility, auto-upgrade
 - [API & SDK Usage](references/api-sdk-usage.md) — Full SDK/CLI examples for AGS APIs
+- [SDK Code Examples](references/sdk-code-examples.md) — Per-action Python SDK snippets
+- [Execution Flows](references/execution-flows.md) — Detailed per-operation execution steps (CLI+SDK)
+- [Error Reference](references/error-reference.md) — Full AGSX error code taxonomy
+- [Tool Call Grounding](references/tool-call-grounding.md) — Action grounding and hallucination guards
 - [Troubleshooting Guide](references/troubleshooting.md) — Error remediation playbook
 - [Monitoring & Alerts](references/monitoring.md) — CLS + CloudMonitor integration
 - [Integration](references/integration.md) — e2b SDK + MCP client patterns
+- [Proactive Inspection](references/proactive-inspection.md) — Read-only inspection contract
+- [Prompt Templates](references/prompt-templates.md) — GCL Generator/Critic/Orchestrator templates
+- [Rubric](references/rubric.md) — GCL scoring rubric
 - [Well-Architected Assessment](references/well-architected-assessment.md) — 5-pillar audit checklist
 - [Example Config](assets/example-config.yaml) — Reference configuration
 - [Eval Queries](assets/eval_queries.json) — Test prompts for skill validation
-- [Execution Flows](references/execution-flows.md) — Detailed per-operation execution steps (CLI+SDK)
-- [Error Reference](references/error-reference.md) — Full AGSX error code taxonomy
 
 ## Operational Best Practices
 
@@ -894,8 +379,8 @@ Full rules: [`references/rubric.md`](references/rubric.md) §4.
 | 1 | `DeleteSandboxTool` | Tool ID + Name + active instance count (`DescribeSandboxInstanceList` filtered by `ToolId`) echo; warn cascade; require explicit confirmation |
 | 2 | `StopSandboxInstance` | Instance ID + status + TTL echo; warn stop is irreversible for that instance; require explicit confirmation |
 | 3 | `DeleteAPIKey` | Key ID + name echo; warn active sessions lose connectivity; suggest replacement key; require explicit confirmation |
-| 4 | `DeleteSandboxSnapshot` / `DeleteGPUResourceGroup` / `DeletePreCacheImage` | Snapshot ID echo and irreversible warn; GPU group must be empty (`DescribeGPUResources`/group state check) before delete; pre-cache image identifier echo; require explicit confirmation |
-| 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` / `UpdateSandboxTool` / `UpdateSandboxInstance` (provisioning/config-change) | Surface cost/quota/timeout impact; show before/after for config-down; CreateAPIKey shown once — mask; require confirmation for sensitive changes |
+| 4 | `DeleteSandboxSnapshot` / `DeleteGPUResourceGroup` / `DeletePreCacheImage` / `DeletePreCacheImageCleanupPolicy` | Snapshot: echo SnapshotId and warn irreversible; GPU group must be empty (`DescribeGPUResources`/group state check) before delete; pre-cache image: echo identifying fields; cleanup policy: echo policy ID/settings and warn irreversible; require explicit confirmation |
+| 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` / `UpdateSandboxTool` / `UpdateSandboxInstance` / `UpdatePreCacheImageCleanupPolicy` (provisioning/config-change) | Surface cost/quota/timeout impact; show before/after for config-down; CreateAPIKey shown once — mask; require confirmation for sensitive changes |
 
 Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 

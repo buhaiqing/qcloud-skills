@@ -22,7 +22,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.0.0"
+  version: "1.1.0"
   last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
@@ -63,7 +63,7 @@ Tencent Cloud Agent Runtime (AGS, API `ags.tencentcloudapi.com`, version `2025-0
 
 ### CLI applicability (repository policy)
 
-- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions; this skill owns 20). You **MUST** ship **`references/cli-usage.md`** and, in **each** execution flow below, document **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
+- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions; this skill owns 20). You **MUST** ship **`references/cli-usage.md`** and ensure **each** operation in [`references/execution-flows.md`](references/execution-flows.md) documents **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
 - **tccli version compatibility (MANDATORY)**: Before CLI execution, check `tccli --version` and `tccli ags help`. If `ags` is unsupported or tccli is outdated, report current version, ask for explicit confirmation, then run `python3 -m pip install --upgrade tccli`, re-verify, and fall back to SDK if upgrade fails.
 
 ## Five Core Standards (Quality Gates)
@@ -253,415 +253,32 @@ tccli ags DescribeQuotaOverview --Region ${TENCENTCLOUD_REGION:-ap-guangzhou}
 | Version | Date | Changes |
 |---|---|---|
 | 1.0.0 | 2026-12-01 | Initial qcloud-ags-runtime-ops skill: 20 Deployment/SessionSpace/Session/Event/Quota actions, dual-path CLI/SDK, GCL rubric/templates, WA assessment contract. |
-
+| 1.1.0 | 2026-12-01 | TE-6: removed the 20 inline `### Operation:` stubs from SKILL.md; per-operation flows now live only in `references/execution-flows.md` (referenced by API-name anchor), with a destructive-op safety-gate table pointing at rubric §4. SKILL.md 31,141 -> 22,153 bytes (-29%). |
 ---
 
 ## Execution Flows (Agent-Readable)
 
 Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Validate → Recover**. Do not skip phases.
 
-`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) and [references/execution-flows.md](references/execution-flows.md) for complete per-operation flows.
+`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) for the CLI surface.
 
-### Operation: AcquireDeploymentToken
+**Per-operation flows live in [`references/execution-flows.md`](references/execution-flows.md)** — that file is the single source of truth (TE-6). The flow for an operation is the section named after its API, e.g. `CreateDeployment` → `## Operation: CreateDeployment`. Every operation's pre-flight starts with the global [`tccli Compatibility Pre-flight`](references/execution-flows.md#tccli-compatibility-pre-flight-all-cli-operations).
 
-#### Pre-flight Checks
+### Safety-gated operations (MUST run the pre-flight gate first)
 
-See [execution-flows.md](references/execution-flows.md) § AcquireDeploymentToken.
+| Operation | Anchor | Gate |
+|---|---|---|
+| `DeleteDeployment` | [§ DeleteDeployment](references/execution-flows.md#operation-deletedeployment-safety-gate) | Echo DeploymentId + name; `DescribeDeployment` pre-check; warn running-instance/scaling impact |
+| `DeleteSessionSpace` | [§ DeleteSessionSpace](references/execution-flows.md#operation-deletesessionspace-safety-gate) | Echo SpaceId + name; pre-check contents; warn non-empty/protected space |
+| `DeleteSession` | [§ DeleteSession](references/execution-flows.md#operation-deletesession-safety-gate) | Echo SpaceId + UserId + SessionId; warn irreversible history loss |
 
-#### Execution — CLI (primary) / SDK (fallback)
+`ModifyDeployment` requires a before/after diff and `AcquireDeploymentToken` requires token masking — see [`references/rubric.md`](references/rubric.md) §4.
 
-See [execution-flows.md](references/execution-flows.md) § AcquireDeploymentToken.
+Full rules: [`references/rubric.md`](references/rubric.md) §4. Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § AcquireDeploymentToken.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § AcquireDeploymentToken or [error-reference.md](references/error-reference.md).
+Error handling per operation: [`references/error-reference.md`](references/error-reference.md) (HALT vs retry per error class).
 
 ---
-
-### Operation: AppendEvent
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § AppendEvent.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § AppendEvent.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § AppendEvent.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § AppendEvent or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: CreateDeployment
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § CreateDeployment.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreateDeployment.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreateDeployment.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateDeployment or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: CreateSession
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § CreateSession.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreateSession.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreateSession.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateSession or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: CreateSessionSpace
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § CreateSessionSpace.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § CreateSessionSpace.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § CreateSessionSpace.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § CreateSessionSpace or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeleteDeployment (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteDeployment.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteDeployment.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteDeployment.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteDeployment or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeleteSession (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSession.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSession.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSession.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSession or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DeleteSessionSpace (SAFETY GATE)
-
-#### Pre-flight (Safety Gate)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSessionSpace.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSessionSpace.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSessionSpace.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DeleteSessionSpace or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeDeployment
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeployment.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeployment.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeployment.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeployment or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeDeploymentList
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeploymentList.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeploymentList.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeploymentList.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeDeploymentList or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeEventCenterEvents
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEventCenterEvents.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEventCenterEvents.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEventCenterEvents.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEventCenterEvents or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeEvents
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEvents.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEvents.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEvents.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeEvents or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeQuotaOverview
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeQuotaOverview.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeQuotaOverview.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeQuotaOverview.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeQuotaOverview or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSession
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSession.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSession.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSession.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSession or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSessionSpace
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpace.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpace.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpace.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpace or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSessionSpaces
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpaces.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpaces.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpaces.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessionSpaces or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: DescribeSessions
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessions.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessions.
-
-#### Present to User
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessions.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § DescribeSessions or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: ModifyDeployment
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § ModifyDeployment.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § ModifyDeployment.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § ModifyDeployment.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § ModifyDeployment or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: ModifySession
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § ModifySession.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § ModifySession.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § ModifySession.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § ModifySession or [error-reference.md](references/error-reference.md).
-
----
-
-### Operation: ModifySessionSpace
-
-#### Pre-flight Checks
-
-See [execution-flows.md](references/execution-flows.md) § ModifySessionSpace.
-
-#### Execution — CLI (primary) / SDK (fallback)
-
-See [execution-flows.md](references/execution-flows.md) § ModifySessionSpace.
-
-#### Post-execution Validation
-
-See [execution-flows.md](references/execution-flows.md) § ModifySessionSpace.
-
-#### Failure Recovery
-
-See [execution-flows.md](references/execution-flows.md) § ModifySessionSpace or [error-reference.md](references/error-reference.md).
-
----
-
 
 ## Reference Directory
 
