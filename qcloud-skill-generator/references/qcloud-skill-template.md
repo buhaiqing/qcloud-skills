@@ -202,181 +202,29 @@ Every operation: **Pre-flight → Execute (SDK/API and, when applicable, `tccli`
 
 **Preference hint:** When CLI does not support a specific operation, use Python SDK (`tencentcloud-sdk-python`) as fallback. CLI is preferred for coverage and simplicity; Python SDK is used for operations CLI does not expose.
 
-### Operation: Create [Resource]
+> **TE-6:** `SKILL.md` must **not** inline a per-operation flow for every API — that makes the
+> always-loaded payload grow with the API count and duplicates
+> `references/execution-flows.md`. Per-operation content lives in
+> `references/execution-flows.md` under a `## Operation: <ApiName>` heading; this file
+> keeps the convention, the destructive-op safety table, and the pointers.
 
-#### Pre-flight Checks
+The flow for an operation is the section named after its API in
+[`references/execution-flows.md`](references/execution-flows.md) — e.g. `Create [Resource]`
+→ `## Operation: Create [Resource]`. Every operation's pre-flight starts with the global
+tccli compatibility check in that file.
 
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Python SDK | `pip show tencentcloud-sdk-python` | Version ≥ minimum | Document install |
-| CLI / deps | `tccli version` (**required** when `cli_applicability: cli-first` / `dual-path` / `cli-only`) | Exit code 0 | Document CLI install |
-| Credentials | Check env vars: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY` | Non-empty values | HALT; user configures env |
-| Region | Call **DescribeRegions** (or equivalent) if applicable | `{{user.region}}` supported | Suggest valid region |
-| Quota | Call quota/describe API per API spec | Sufficient quota | HALT; user raises quota |
+### Safety-gated operations (MUST run the pre-flight gate first)
 
-#### Execution — CLI (`tccli`) (Primary Path)
+Keep one row per destructive operation so the gate is visible before the agent opens any
+reference file. The authoritative rules live in [`references/rubric.md`](references/rubric.md) §4.
 
-Use the [Tencent Cloud CLI (tccli)](https://cloud.tencent.com/document/product/440) as the **primary execution path**.
+| Operation | Anchor | Gate |
+|---|---|---|
+| `Delete [Resource]` | [§ Delete [Resource]](references/execution-flows.md#operation-delete-resource-safety-gate) | Echo resource ID + name; warn irreversible impact |
 
-> CLI behavioral notes: see [template-guide.md](template-guide.md#section-3-cli-execution-notes).
+Full rules: [`references/rubric.md`](references/rubric.md) §4. Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-```bash
-# CLI call (JSON output by default)
-tccli [product] Create[Resource] \
-  --Region "<region-from-env-or-user>" \
-  --[Param1] "<value1>" \
-  --[Param2] "<value2>"
-  # add parameters per official `tccli [product] help Create[Resource]`
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-When `tccli` CLI does not support a specific operation, use `tencentcloud-sdk-python`. See [template-guide.md](template-guide.md#section-4-sdk-fallback-script-template) for the complete SDK fallback script template.
-
-Execute:
-```bash
-# Install SDK if needed
-pip install tencentcloud-sdk-python
-
-# Run script
-python3 /tmp/qcloud-sdk-script/create_resource.py
-```
-
-#### Post-execution Validation
-
-See [template-guide.md](template-guide.md#section-5-post-execution-validation-pattern) for the full polling pattern (CLI + SDK). Summary: read `{{output.resource_id}}` from documented response path; poll **Describe** until terminal state.
-4. On terminal failure, go to **Failure Recovery**.
-
-#### Failure Recovery
-
-| Error pattern (from API/SDK or parsed CLI JSON) | Max retries | Backoff | Agent Action | UX Feedback |
-|------------------------------|-------------|---------|--------------|-------------|
-| `InvalidParameter` / 400 invalid input | 0–1 | — | Fix args from API spec; retry once if safe | `[ERROR] InvalidParameter: The request parameter is invalid. What happened: One or more parameters do not meet the API specification. How to fix: Check the parameter against API docs and retry. Next step: Review the parameter table above.` |
-| `ResourceInsufficient` / `资源不足` | 0 | — | HALT | `[ERROR] ResourceInsufficient: Resource quota limit reached. What happened: Your account has reached the maximum allowed number of this resource type. How to fix: Delete unused resources or request a quota increase. Next step: Contact support or delete unused resources.` |
-| `InvalidSecretKey` / `InvalidSecretId` | 0 | — | HALT | `[ERROR] InvalidSecretKey/InvalidSecretId: Credential invalid. What happened: Your API credentials are incorrect or expired. How to fix: Verify TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY. Next step: Check environment variables.` |
-| `ResourceAlreadyExists` | 0 | — | Ask reuse vs new name | `[ERROR] ResourceAlreadyExists: A resource with this name already exists. What happened: The specified resource name is already in use. How to fix: Use a different name or reuse the existing resource. Next step: Choose a unique name or describe the existing resource.` |
-| RequestLimitExceeded / 429 | 3 | exponential | Back off; respect rate limit | `⚠️ Rate limit reached. Retrying in {backoff}s... (Attempt {current}/{max})` |
-| `InternalError` / 5xx | 3 | 2s, 4s, 8s | Retry; then HALT with RequestId if any | `[ERROR] InternalError: Server-side error occurred. What happened: Tencent Cloud encountered an internal error processing your request. How to fix: Retry the operation. If it persists, escalate with RequestId. Next step: Retry now or escalate with RequestId: {RequestId}.` |
-
-### Operation: Describe [Resource]
-
-#### Execution
-
-Use the SDK **describe** or **get** API matching API spec. When **`cli_applicability`** is `cli-first` / `dual-path` / `cli-only`, also document the equivalent `tccli [product] Describe[Resource]`, passing `{{user.resource_id}}` and region.
-
-```bash
-# CLI — JSON output (default)
-tccli [product] Describe[Resource] --Region {{env.TENCENTCLOUD_REGION}} --[IdName] "{{user.resource_id}}"
-```
-
-#### Present to User
-
-| Field | Path (example) | Notes |
-|-------|----------------|-------|
-| ID | `$.Response.InstanceId` | Plain text |
-| Name | `$.Response.InstanceName` | Plain text |
-| Status | `$.Response.Status` | Human-readable state |
-| Created time | `$.Response.CreatedTime` | Format ISO per API |
-
-### Operation: Delete [Resource]
-
-#### Pre-flight (Safety Gate)
-
-- **MUST** obtain explicit confirmation: irreversible delete of `{{user.resource_name}}` (`{{user.resource_id}}`).
-- **MUST NOT** proceed without clear user assent.
-
-#### Execution
-
-Call delete API per API spec (skip for `cli-only`). When **`cli_applicability`** is `cli-first` / `dual-path`, also document the `tccli` delete action; capture `RequestId`, success flag, or error per **verified** output shape for **each** path.
-
-#### Post-execution Validation
-
-Poll describe (or head/get) until **404**, **NotFound**, or status indicates deleted—per API semantics—within **max wait**.
-
-### Operation: Backup [Resource]
-
-> **Reliability Pillar:** Following Tencent Cloud Well-Architected Framework, every writable skill MUST document backup and recovery operations.
-
-#### When to Use
-- Before any destructive operation (delete, resize, upgrade)
-- Scheduled per organizational RPO requirements
-- Migration or region transfer prerequisites
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Resource exists | Describe[Resource] with ID | Resource in stable state (RUNNING/AVAILABLE) | HALT — cannot backup non-existent or transitioning resource |
-| Backup window | Check current time vs maintenance window | Within allowed backup window | Warn user; proceed with confirmation |
-| Storage quota | Describe quota for snapshots/backups | Sufficient backup storage | HALT — user must free space or raise quota |
-
-#### Execution — CLI (`tccli`) (Primary Path)
-
-```bash
-# Create backup/snapshot (adjust per product API)
-tccli [product] Create[Backup/Snapshot] \
-  --[ResourceIdName] "{{user.resource_id}}" \
-  --[SnapshotName] "auto-backup-$(date +%Y%m%d-%H%M%S)"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-```python
-req = models.Create[Snapshot]Request()
-req.[InstanceId] = os.environ.get("INSTANCE_ID")
-req.[SnapshotName] = "auto-backup-" + datetime.now().strftime("%Y%m%d-%H%M%S")
-resp = client.Create[Snapshot](req)
-print(json.dumps(resp.to_json_string(), indent=2))
-```
-
-#### Post-execution Validation
-
-1. Capture `{{output.backup_id}}` from response (`$.Response.SnapshotId`)
-2. Poll backup status until terminal state (`SUCCESS`/`COMPLETED`):
-
-```bash
-# Poll snapshot status
-for i in $(seq 1 60); do
-  STATUS=$(tccli [product] Describe[Snapshots] --SnapshotIds "[{{output.backup_id}}]" | jq -r '.Response.SnapshotSet[0].Status')
-  [ "$STATUS" = "SUCCESS" ] && break
-  sleep 10
-done
-```
-
-#### Failure Recovery
-
-| Error pattern | Max retries | Agent Action | UX Feedback |
-|--------------|-------------|--------------|-------------|
-| `OperationConflict` | 3, 30s backoff | Wait for conflicting operation; retry | `⚠️ Another operation is in progress. Retrying after completion...` |
-| `QuotaExceeded.Snapshot` | 0 | HALT | `[ERROR] Backup quota exceeded. How to fix: Delete old backups or raise quota.` |
-| `InvalidResourceStatus` | 0 | HALT | `[ERROR] Resource not in a backup-ready state. How to fix: Wait for resource to reach stable state.` |
-
----
-
-### Operation: Restore from Backup
-
-> **Reliability Pillar — Emergency Recovery:** Follow the Phase 1 → Phase 2 → Phase 3 runbook structure per `well-architected-assessment.md`.
-
-#### Pre-flight (Safety Gate)
-
-- **MUST** warn user: restore overwrites current data; suggest pre-restore backup
-- **MUST** confirm: target resource `{{user.resource_id}}`, backup source `{{user.backup_id}}`, expected data loss window
-
-#### Execution — CLI (`tccli`) (Primary Path)
-
-```bash
-# Restore from backup (adjust per product API)
-tccli [product] Restore[Resource] \
-  --[ResourceIdName] "{{user.resource_id}}" \
-  --[BackupIdName] "{{user.backup_id}}"
-```
-
-#### Post-execution Validation
-
-1. Poll restore operation until terminal state
-2. **Recovery verification:** run connectivity check against restored resource
-3. Verify data integrity: compare row counts, checksums, or product-specific validation
-4. Document actual recovery time vs RTO target
+Error handling per operation: [`references/error-reference.md`](references/error-reference.md) (HALT vs retry per error class).
 
 ---
 
