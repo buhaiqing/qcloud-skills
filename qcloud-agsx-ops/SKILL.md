@@ -5,25 +5,24 @@ description: >-
 license: Apache-2.0
 compatibility: >-
   Python 3.8+ runtime (for SDK with tencentcloud-sdk-python >= 3.0.1300),
-  tccli 3.1.100.1+ (for CLI path, auto-upgrade supported),
+  tccli 3.1.211.1+ (for CLI path, auto-upgrade supported),
   valid API credentials, network access to ags.tencentcloudapi.com.
 metadata:
   author: qcloud
-  version: "1.6.0"
-  last_updated: "2026-12-01"
+  version: "1.7.0"
+  last_updated: "2026-12-02"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "2025-09-20"
   cli_applicability: "dual-path"
   cli_support_evidence: >-
-    Verified 2026-12-01 with tccli 3.1.100.1: `tccli ags help` returns AVAILABLE
-    ACTIONS for ags v2025-09-20 (16 actions including AcquireSandboxInstanceToken,
-    CreateAPIKey, CreatePreCacheImageTask, CreateSandboxTool, DeleteAPIKey,
-    DeleteSandboxTool, DescribeAPIKeyList, DescribePreCacheImageTask,
-    DescribeSandboxInstanceList, DescribeSandboxToolList, PauseSandboxInstance,
-    ResumeSandboxInstance, StartSandboxInstance, StopSandboxInstance,
-    UpdateSandboxInstance, UpdateSandboxTool). If `tccli ags help` fails or
-    tccli is outdated, run pre-flight compatibility check and offer auto-upgrade
+    Verified 2026-12-01 with tccli 3.1.211.1: `tccli ags help` returns 70 actions
+    for ags v2025-09-20. This skill owns 31 sandbox-kernel actions (SandboxTool /
+    SandboxInstance / APIKey / Snapshot / PreCache / GPU); qcloud-ags-runtime-ops
+    owns 20 Deployment/Session/SessionSpace/Event/Quota actions and
+    qcloud-ags-registry-ops owns 19 Registry/Record/approval/skill-package
+    actions. If `tccli ags help` fails or tccli is outdated, run pre-flight
+    compatibility check and offer auto-upgrade
     (`python3 -m pip install --upgrade tccli`) with user confirmation; fall back
     to Python SDK when CLI unavailable.
   environment:
@@ -33,13 +32,15 @@ metadata:
     - E2B_API_KEY
     - E2B_DOMAIN
   related_skills:
-    - qcloud-vpc-ops          # 委托：VPC 网络配置
-    - qcloud-cam-ops          # 委托：权限策略配置
-    - qcloud-cls-ops          # 委托：日志分析查询
-    - qcloud-monitor-ops      # 委托：监控告警配置
-    - qcloud-tke-ops          # 委托：TKE/CVM/SCF 计算资源
-    - qcloud-finops-ops       # 反向：成本优化分析
-    - qcloud-tcop-ops         # 反向：资源优化与架构评估
+    - qcloud-vpc-ops          # delegate: VPC network configuration
+    - qcloud-cam-ops          # delegate: CAM permission policy
+    - qcloud-cls-ops          # delegate: CLS log analysis
+    - qcloud-monitor-ops      # delegate: Cloud Monitor alarms
+    - qcloud-tke-ops          # delegate: TKE/CVM/SCF compute
+    - qcloud-finops-ops       # reverse: cost optimization
+    - qcloud-tcop-ops         # reverse: resource optimization / architecture review
+    - qcloud-ags-runtime-ops  # sibling: Deployment/Session/SessionSpace/Event/Quota
+    - qcloud-ags-registry-ops # sibling: Registry/Record/approval/skill package
   product_name: ags
 ---
 
@@ -59,7 +60,7 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 
 ### CLI applicability (repository policy)
 
-- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS/AGSX (verified 2026-12-01, tccli 3.1.100.1, ags v2025-09-20, 16 actions). You **MUST** ship **`references/cli-usage.md`** and, in **each** execution flow below, document **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
+- **`cli_applicability: dual-path`**: Official `tccli ags` supports AGS/AGSX (verified 2026-12-01, tccli 3.1.211.1, ags v2025-09-20, 70 actions total). This skill owns **31 sandbox-kernel actions** (SandboxTool / SandboxInstance / APIKey / Snapshot / PreCache / GPU); `qcloud-ags-runtime-ops` owns 20 Deployment/Session/SessionSpace/Event/Quota actions and `qcloud-ags-registry-ops` owns 19 Registry/Record/approval/skill-package actions. You **MUST** ship **`references/cli-usage.md`** and, in **each** execution flow below, document **both** the CLI step **and** the SDK fallback step. CLI is the **primary** execution path; Python SDK is fallback when CLI is unavailable/incompatible.
 - **tccli version compatibility (MANDATORY)**: Before CLI execution, check `tccli --version` and `tccli ags help`. If `ags` is unsupported or tccli is outdated, report current version, ask for explicit confirmation, then run `python3 -m pip install --upgrade tccli`, re-verify, and fall back to SDK if upgrade fails.
 
 ## Five Core Standards (Quality Gates)
@@ -90,6 +91,8 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 - Task is CAM / permission model only → delegate to: `qcloud-cam-ops`
 - Task is about TKE / CVM / SCF compute → delegate to: `qcloud-tke-ops`
 - Task is **architecture design review** / four-pillar Well-Architected assessment → delegate to: `qcloud-well-architected-review`
+- Deployment / Session / SessionSpace / Event / Quota → delegate to: `qcloud-ags-runtime-ops`
+- Registry / Record / approval / skill package → delegate to: `qcloud-ags-registry-ops`
 
 ### Delegation Rules
 
@@ -97,6 +100,8 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 - Multi-product requests: handle each product with its skill; do not merge unrelated APIs.
 - Proactive inspection (read-only) → invoked by `qcloud-proactive-inspection`; see `references/proactive-inspection.md`
 - Well-Architected assessment (read-only) → invoked by `qcloud-well-architected-review`; see **Read-Only Assessment Mode** below.
+- Deployment / Session / SessionSpace / Event / Quota → `qcloud-ags-runtime-ops`.
+- Registry / Record / approval / skill package → `qcloud-ags-registry-ops`.
 
 ## Read-Only Assessment Mode (delegate-from: qcloud-well-architected-review)
 
@@ -128,7 +133,14 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 | `{{user.image_id}}` | User-supplied AGSX image ID (img-xxx), if applicable | Ask once; reuse |
 | `{{user.precache_image}}` | Container image name for pre-cache (e.g. img-default-python311) | Ask once; reuse |
 | `{{user.image_digest}}` | Image digest for pre-cache query | Ask once; reuse |
-| `{{user.image_registry_type}}` | Image registry type (DockerHub/TCR/CCR etc.) | Ask once; reuse |
+| `{{user.image_registry_type}}` | Image registry type (enterprise/TCR, personal/CCR, or custom) | Ask once; reuse |
+| `{{user.snapshot_id}}` | User-supplied sandbox snapshot ID (snap-xxx) | Ask once; reuse |
+| `{{user.gpu_resource_group_id}}` | User-supplied GPU resource group ID | Ask once; reuse |
+| `{{user.cleanup_policy_id}}` | User-supplied pre-cache cleanup policy ID | Ask once; reuse |
+| `{{user.pre_cache_image_id}}` | User-supplied pre-cache image ID | Ask once; reuse |
+| `{{user.registry_host}}` | Registry host for cleanup policy (e.g. ccr.ccs.tencentyun.com) | Ask once; reuse |
+| `{{user.repo_pattern}}` | Repository pattern for cleanup policy | Ask once; reuse |
+| `{{user.idle_ttl}}` | Idle TTL (seconds) for cleanup policy | Ask once; reuse |
 | `{{output.resource_id}}` | From last API JSON response | Parse per API spec response path |
 
 > **`{{env.*}}` MUST NOT** be collected from the user. **`{{user.*}}`** MUST be collected interactively when missing.
@@ -138,7 +150,7 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 | Execution Path | Safe Pattern | Unsafe Pattern |
 |----------------|-------------|----------------|
 | Console output | `E2B_API_KEY=<masked>` | `E2B_API_KEY=ak-abc123...` |
-| Error messages | `Error: API call failed (credential omitted)` | `Error: InvalidSecretKey ... actual key...` |
+| Error messages | `Error: API call failed (credential omitted)` | `Error: AuthFailure ... actual key...` |
 | Log files | `[INFO] Credentials configured: Key=***` | `[INFO] Secret Key: abc123...` |
 | Verification | `test -n "$E2B_API_KEY" && echo "Key is set"` | `echo $E2B_API_KEY` |
 | Python SDK | `SecretKey=os.environ.get("...")` (env read safe) | `print(f"Config: {config}")` |
@@ -157,8 +169,8 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 | Operation | JSON Path | Type | Description |
 |-----------|-----------|------|-------------|
 | CreateSandboxTool | `$.Response.ToolId` | string | New tool ID (stool-xxx) |
-| StartSandboxInstance | `$.Response.InstanceId` | string | New instance ID (si-xxx) |
-| CreateAPIKey | `$.Response.ApiKey` | string | Runtime API key (shown only once) |
+| StartSandboxInstance | `$.Response.Instance.InstanceId` | string | New instance ID (si-xxx) from `Instance` object |
+| CreateAPIKey | `$.Response.APIKey` | string | Runtime API key (shown only once) |
 | CreatePreCacheImageTask | `$.Response.RequestId` | string | Request tracking ID |
 | Describe* | `$.Response.*Set[]` | array | Resource list |
 | Delete/Stop | `$.Response.RequestId` | string | Request tracking ID |
@@ -167,10 +179,10 @@ This skill is an **operational runbook** for agents: explicit scope, credential 
 
 | Operation | Initial State | Target State | Poll Interval | Max Wait |
 |-----------|---------------|--------------|---------------|----------|
-| CreateSandboxTool | — | `AVAILABLE` | 5s | 120s |
+| CreateSandboxTool | — | `ACTIVE` | 5s | 120s |
 | StartSandboxInstance | — | `RUNNING` | 2s | 60s |
 | StopSandboxInstance | `RUNNING` | absent | 5s | 60s |
-| DeleteSandboxTool | `AVAILABLE` | absent | 5s | 60s |
+| DeleteSandboxTool | `ACTIVE` | absent | 5s | 60s |
 
 ## Quick Start
 
@@ -207,7 +219,7 @@ python3 -c "from tencentcloud.ags.v20250920 import ags_client; print('SDK OK')"
 # CLI (primary)
 tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
 ```
-→ SDK fallback 见 [references/sdk-code-examples.md](references/sdk-code-examples.md)。CLI 详见 [references/cli-usage.md](references/cli-usage.md)。
+-> SDK fallback: see [references/sdk-code-examples.md](references/sdk-code-examples.md). CLI reference: see [references/cli-usage.md](references/cli-usage.md).
 
 ## Capabilities at a Glance
 
@@ -219,6 +231,7 @@ tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} 
 | Delete sandbox tool | DeleteSandboxTool | Low | **High** — irreversible |
 | Start sandbox instance | StartSandboxInstance | Medium | Low |
 | List sandbox instances | DescribeSandboxInstanceList | Low | None |
+| Describe sandbox instances (batch) | DescribeSandboxInstances | Low | None |
 | Stop sandbox instance | StopSandboxInstance | Low | **High** — irreversible |
 | Update sandbox instance | UpdateSandboxInstance | Medium | Medium |
 | Pause sandbox instance | PauseSandboxInstance | Low | Low |
@@ -229,6 +242,20 @@ tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} 
 | Delete API key | DeleteAPIKey | Low | **High** — irreversible |
 | Pre-cache image | CreatePreCacheImageTask | Low | None |
 | Query pre-cache image task | DescribePreCacheImageTask | Low | None |
+| Create sandbox snapshot | CreateSandboxSnapshot | Medium | Low |
+| List sandbox snapshots | DescribeSandboxSnapshotList | Low | None |
+| Delete sandbox snapshot | DeleteSandboxSnapshot | Low | **High** — irreversible |
+| List GPU resource specs | DescribeGPUResourceSpecs | Low | None |
+| List GPU resources | DescribeGPUResources | Low | None |
+| List GPU resource groups | DescribeGPUResourceGroups | Low | None |
+| Rename GPU resource group | ModifyGPUResourceGroup | Medium | Medium |
+| Delete GPU resource group | DeleteGPUResourceGroup | Low | **High** — irreversible; empty group only |
+| Create pre-cache cleanup policy | CreatePreCacheImageCleanupPolicy | Medium | Low |
+| Update pre-cache cleanup policy | UpdatePreCacheImageCleanupPolicy | Medium | Medium |
+| Delete pre-cache cleanup policy | DeletePreCacheImageCleanupPolicy | Low | **High** — irreversible |
+| List pre-cache cleanup policies | DescribePreCacheImageCleanupPolicyList | Low | None |
+| List pre-cache images | DescribePreCacheImageList | Low | None |
+| Delete pre-cache image | DeletePreCacheImage | Low | **High** — irreversible |
 
 ## Changelog
 
@@ -239,6 +266,7 @@ tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} 
 | 1.2.0 | 2026-07-09 | Added `related_skills` to frontmatter (VPC, CAM, CLS, Monitor, FinOps, TCOP) |
 | 1.5.0 | 2026-07-09 | TE-6: Error Code Reference table → `references/error-reference.md`; per-op Execution Flows → `references/execution-flows.md`; added JSON Path Conventions (TE-4); removed duplicate Prerequisites; moved Changelog earlier |
 | 1.6.0 | 2026-12-01 | Dual-path enhancement: upgraded `cli_applicability` to dual-path (tccli ags v2025-09-20, 16 actions verified); added `references/cli-usage.md`, tccli version compatibility check and auto-upgrade flow (user-confirmed `python3 -m pip install --upgrade tccli`); added missing ops coverage (AcquireSandboxInstanceToken, UpdateSandboxInstance, DescribeAPIKeyList, DescribePreCacheImageTask); updated rubric/prompt-templates/tool-call-grounding/evals for dual-path consistency; fixed stale Quality Gate template residue. |
+| 1.7.0 | 2026-12-01 | Extend to full 31-action sandbox kernel (70 ags actions total): added Snapshot (Create/DescribeList/Delete), GPU resource groups/specs/resources (Describe*/Modify/Delete empty group), PreCache cleanup policy and image list/delete (Create/Update/Delete/DescribeList, DescribePreCacheImageList/DeletePreCacheImage), and DescribeSandboxInstances; refreshed cli_support_evidence (tccli 3.1.211.1), related_skills (runtime/registry siblings), rubric/prompt-templates/tool-call-grounding/troubleshooting/evals. |
 
 ---
 
@@ -543,6 +571,251 @@ See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImage
 
 See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageTask or [error-reference.md](references/error-reference.md).
 
+
+---
+
+### Operation: DescribeSandboxInstances
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstances.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribeSandboxInstances.
+
+---
+
+### Operation: CreateSandboxSnapshot
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § CreateSandboxSnapshot or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: DescribeSandboxSnapshotList
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribeSandboxSnapshotList.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribeSandboxSnapshotList.
+
+---
+
+### Operation: DeleteSandboxSnapshot (SAFETY GATE)
+
+#### Pre-flight (Safety Gate)
+
+See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § DeleteSandboxSnapshot or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: CreatePreCacheImageCleanupPolicy
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § CreatePreCacheImageCleanupPolicy or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: UpdatePreCacheImageCleanupPolicy
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § UpdatePreCacheImageCleanupPolicy or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: DeletePreCacheImageCleanupPolicy (SAFETY GATE)
+
+#### Pre-flight (Safety Gate)
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImageCleanupPolicy or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: DescribePreCacheImageCleanupPolicyList
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageCleanupPolicyList.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageCleanupPolicyList.
+
+---
+
+### Operation: DescribePreCacheImageList
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageList.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribePreCacheImageList.
+
+---
+
+### Operation: DeletePreCacheImage (SAFETY GATE)
+
+#### Pre-flight (Safety Gate)
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § DeletePreCacheImage or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: DescribeGPUResourceGroups
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceGroups.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceGroups.
+
+---
+
+### Operation: DescribeGPUResources
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribeGPUResources.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribeGPUResources.
+
+---
+
+### Operation: DescribeGPUResourceSpecs
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceSpecs.
+
+#### Present to User
+
+See [execution-flows.md](references/execution-flows.md) § DescribeGPUResourceSpecs.
+
+---
+
+### Operation: ModifyGPUResourceGroup
+
+#### Pre-flight Checks
+
+See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § ModifyGPUResourceGroup or [error-reference.md](references/error-reference.md).
+
+---
+
+### Operation: DeleteGPUResourceGroup (SAFETY GATE)
+
+#### Pre-flight (Safety Gate)
+
+See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup.
+
+#### Execution — CLI (primary) / SDK (fallback)
+
+See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup.
+
+#### Post-execution Validation
+
+See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup.
+
+#### Failure Recovery
+
+See [execution-flows.md](references/execution-flows.md) § DeleteGPUResourceGroup or [error-reference.md](references/error-reference.md).
+
 ---
 
 ## Reference Directory
@@ -600,10 +873,10 @@ rubric, in addition to the build-time **Safety Gates** above and the build-time
 
 | Op class | Loop runs? | Why |
 |---|---|---|
-| Destructive: `DeleteSandboxTool`, `StopSandboxInstance`, `DeleteAPIKey` | **yes** | Irreversible/cascading impact; live sessions or connectivity may break |
-| Sensitive mutating: `UpdateSandboxTool`, `UpdateSandboxInstance` (timeout/capacity/config down) | **yes** | May terminate in-flight sessions or change runtime behavior |
-| Mutating: `CreateSandboxTool`, `StartSandboxInstance`, `PauseSandboxInstance`, `ResumeSandboxInstance`, `CreateAPIKey`, `CreatePreCacheImageTask`, `AcquireSandboxInstanceToken` | recommended | Billing/quota/runtime side effects; token/key handling sensitivity |
-| Read-only: `DescribeSandboxToolList`, `DescribeSandboxInstanceList`, `DescribeAPIKeyList`, `DescribePreCacheImageTask` | optional (max_iter=1, no hard abort) | Pre-flight / verification |
+| Destructive: `DeleteSandboxTool`, `StopSandboxInstance`, `DeleteAPIKey`, `DeleteSandboxSnapshot`, `DeleteGPUResourceGroup`, `DeletePreCacheImage`, `DeletePreCacheImageCleanupPolicy` | **yes** | Irreversible/cascading impact; live sessions, snapshots, GPU groups, or cached images may be lost |
+| Sensitive mutating: `UpdateSandboxTool`, `UpdateSandboxInstance`, `UpdatePreCacheImageCleanupPolicy` (timeout/capacity/config down) | **yes** | May terminate in-flight sessions or change runtime/cleanup behavior |
+| Mutating: `CreateSandboxTool`, `StartSandboxInstance`, `PauseSandboxInstance`, `ResumeSandboxInstance`, `CreateAPIKey`, `CreatePreCacheImageTask`, `AcquireSandboxInstanceToken`, `CreateSandboxSnapshot`, `CreatePreCacheImageCleanupPolicy`, `ModifyGPUResourceGroup` | recommended | Billing/quota/runtime side effects; token/key/snapshot handling sensitivity |
+| Read-only: `DescribeSandboxToolList`, `DescribeSandboxInstanceList`, `DescribeSandboxInstances`, `DescribeAPIKeyList`, `DescribePreCacheImageTask`, `DescribeSandboxSnapshotList`, `DescribeGPUResourceSpecs`, `DescribeGPUResources`, `DescribeGPUResourceGroups`, `DescribePreCacheImageCleanupPolicyList`, `DescribePreCacheImageList` | optional (max_iter=1, no hard abort) | Pre-flight / verification |
 
 ### Decision flow (first match wins)
 
@@ -618,11 +891,11 @@ Full rules: [`references/rubric.md`](references/rubric.md) §4.
 
 | # | Operation(s) | Gate (summary) |
 |---:|---|---|
-| 1 | `DeleteSandboxTool` | Tool ID + Name + active instance count (`DescribeSandboxInstanceList` filtered by `ToolId`) echo; ... |
+| 1 | `DeleteSandboxTool` | Tool ID + Name + active instance count (`DescribeSandboxInstanceList` filtered by `ToolId`) echo; warn cascade; require explicit confirmation |
 | 2 | `StopSandboxInstance` | Instance ID + status + TTL echo; warn stop is irreversible for that instance; require explicit confirmation |
 | 3 | `DeleteAPIKey` | Key ID + name echo; warn active sessions lose connectivity; suggest replacement key; require explicit confirmation |
-| 4 | `UpdateSandboxTool` / `UpdateSandboxInstance` (timeout/type/capacity/config down) | Show before/after diff; warn in-flight sessions may be affected; require confirmation |
-| 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` (provisioning new resources) | For `CreateSandboxTool`: surface the tool's `DefaultTimeout` cost implications (sandbox-hours bil... |
+| 4 | `DeleteSandboxSnapshot` / `DeleteGPUResourceGroup` / `DeletePreCacheImage` | Snapshot ID echo and irreversible warn; GPU group must be empty (`DescribeGPUResources`/group state check) before delete; pre-cache image identifier echo; require explicit confirmation |
+| 5 | `CreateSandboxTool` / `CreateAPIKey` / `StartSandboxInstance` / `UpdateSandboxTool` / `UpdateSandboxInstance` (provisioning/config-change) | Surface cost/quota/timeout impact; show before/after for config-down; CreateAPIKey shown once — mask; require confirmation for sensitive changes |
 
 Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
@@ -653,7 +926,7 @@ All responses follow Tencent Cloud API structure:
     "ToolId": "stool-xxxxxxxx",
     "InstanceId": "si-xxxxxxxx",
     "Status": "RUNNING",
-    "ApiKey": "<masked>"
+    "APIKey": "<masked>"
   }
 }
 ```

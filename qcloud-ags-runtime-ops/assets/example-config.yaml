@@ -1,0 +1,48 @@
+# AGS Runtime Reference Configuration
+# Use with: tencentcloud-sdk-python, module tencentcloud.ags.v20250920
+
+credentials:
+  # Source from environment, never hardcode
+  secret_id_env: TENCENTCLOUD_SECRET_ID
+  secret_key_env: TENCENTCLOUD_SECRET_KEY
+
+region: ap-guangzhou
+endpoint: ags.tencentcloudapi.com
+api_version: "2025-09-20"
+
+deployment:
+  deployment_name: prod-runtime-deploy
+  tool_id: stool-xxxxxxxx
+  scaling_configuration:
+    MinInstanceCount: 1
+    MaxInstanceCount: 5
+    MaxInstanceRequestConcurrency: 10
+  lifecycle_configuration:
+    IdleTimeoutSeconds: 300
+    IdleAction: STOP
+  affinity_configuration:
+    Mode: BEST_EFFORT
+    HeaderName: X-Session-Affinity
+
+session_space:
+  name: prod-space
+  description: Production runtime session space
+
+session:
+  space_id: sp-xxxxxxxx
+  user_id: user-001
+  agent_id: agent-001
+  title: example-session
+
+safety:
+  require_confirmation_for:
+    - DeleteDeployment
+    - DeleteSessionSpace
+    - DeleteSession
+    - ModifyDeployment
+  mask_credentials_in_logs: true
+  mask_deployment_token: true
+
+monitoring:
+  quota_overview_poll_interval_s: 300
+  event_center_window_hours: 24

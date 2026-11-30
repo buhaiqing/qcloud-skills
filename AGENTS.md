@@ -14,7 +14,7 @@ Collection of Tencent Cloud AI Agent skills (OpenSpec) for ops runbooks. Each sk
 qcloud-skills/
   scripts/                     # Shared executables: validate_*, gcl_runner, gcl_trace_aggregate
   audit-results/               # Runtime output (gitignored)
-  qcloud-[product]-ops/        # 31 skill directories
+  qcloud-[product]-ops/        # 33 skill directories
     SKILL.md                   # YAML frontmatter + Markdown runbook
     assets/
       eval_queries.json        # Intent classification test set
@@ -25,9 +25,9 @@ qcloud-skills/
 
 All schemas, handoff contracts, and skill-specific config live under the owning skill's `assets/` (or `references/` for Markdown-only contracts).
 
-## Skills inventory (36)
+## Skills inventory (38)
 
-- Product-scoped (31): `cvm`, `cdb`, `clb`, `cos`, `es`, `redis`, `monitor`, `tke`, `vpc`, `cam`, `cdn`, `cbs`, `cls`, `ckafka`, `cloudbase`, `scf`, `mongodb`, `postgres`, `ssl`, `agsx`, `finops`, `ccn`, `vpn`, `dc`, `cicd`, `service-mesh`, `migration`, `tcop`, `tdmq`, `test`, `apigw`
+- Product-scoped (33): `cvm`, `cdb`, `clb`, `cos`, `es`, `redis`, `monitor`, `tke`, `vpc`, `cam`, `cdn`, `cbs`, `cls`, `ckafka`, `cloudbase`, `scf`, `mongodb`, `postgres`, `ssl`, `agsregistry`, `agsruntime`, `agsx`, `finops`, `ccn`, `vpn`, `dc`, `cicd`, `service-mesh`, `migration`, `tcop`, `tdmq`, `test`, `apigw`
 - Cross-product (4): `qcloud-aiops-diagnosis`, `qcloud-proactive-inspection`, `qcloud-well-architected-review`, `qcloud-copilot`
 - Meta-skill (1): `qcloud-skill-generator` (scaffolds/updates other skills)
 
@@ -71,6 +71,30 @@ Run `ls qcloud-*-ops/` for canonical list.
   - `destructive_verbs.json` — destructive verb list for safety gates
   - `thresholds.json` — GCL/Reflexion/AGENTS.md thresholds
   - `validation_commands.yaml` — all validation command strings
+
+## Language Rule — English for machine-consumed material (P0)
+
+**Principle**: this repo is read by a token embedding machine, not by a human reader. Material that a machine consumes MUST be written in English, because English tokens are cheaper and less ambiguous for embedding-based retrieval than Chinese ones.
+
+**MUST be English** (agent-consumed, no human reads it verbatim):
+- `SKILL.md` frontmatter and body — `description`, trigger/keyword lists, `Trigger & Scope`, `Pre-flight Checks`, `Execution — CLI/SDK`, `Post-execution Validation`, `Failure Recovery`
+- `references/tool-call-grounding.md`, `references/rubric.md`, `references/prompt-templates.md`, `references/api-sdk-usage.md`, `references/cli-usage.md`, `references/execution-flows.md`, `references/troubleshooting.md`, `references/error-reference.md`, `references/core-concepts.md`
+- `references/well-architected-assessment.md` JSON examples and `assets/*.json`
+- Every `scripts/*.py` comment and docstring
+- Agent-facing prompts: `references/agent-inspection-prompt.md`, `references/proactive-inspection.md`
+
+**MAY be Chinese** (human reads the rendered output):
+- User-facing report/analysis templates: `references/reports/*`, `*log-analysis.md`, `*analysis-guide.md`, `*diagnosis-optimized.md`, `references/executive-report.md`, `references/reporting.md`, `references/oncall-handover.md`
+- `README_CN.md` and any doc explicitly scoped to a Chinese-speaking reader
+- `AGENTS.md` itself (repo policy is read by human maintainers) — but new rules added there SHOULD be English
+- Chinese **keywords inside trigger lists** MUST stay — they are literal user-input matchers (`部署`, `注册表`, `沙箱实例`), not prose. Keeping them costs ~1 token each and preserves Chinese-language query matching.
+
+**Non-negotiable exceptions** (MUST NOT be translated):
+- The CADL hook line — byte-exact, enforced by `scripts/cadl_lint.py`
+- Quoted upstream API documentation (e.g. `"删除空GPU资源组"`) — keep the original so the agent can match it against the real API doc
+- Chinese-language `eval_queries.json` queries — they are literal test inputs
+
+**TE-7 (new)**: when adding or editing a skill, count CJK characters in the files you touched (`grep -oP '[\x{4e00}-\x{9fff}]' <file> | wc -l`). A touched machine-consumed file MUST have its CJK count **decrease or stay 0**; new machine-consumed files MUST start at 0 CJK. Record the result in the commit footer: `TE-Audit: ... CJK=<n>`.
 
 ## Coding Discipline
 

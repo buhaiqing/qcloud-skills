@@ -259,10 +259,9 @@ class SkillRegistryFromRepoTest(unittest.TestCase):
         )
 
     def test_repo_discover_count(self):
-        # 30 production skills + 1 stub (qcloud-test-ops for M3 acceptance).
-        # Plan said 34, actual disk had 30 before stub. Assert actual value.
+        # 32 production skills + 1 stub (qcloud-test-ops for M3 acceptance) = 33.
         names = self.reg.discover()
-        self.assertEqual(len(names), 31)
+        self.assertEqual(len(names), 33)
 
     def test_repo_known_skills_have_product_name(self):
         """Skills in the legacy hardcoded mapping must resolve via fallback.

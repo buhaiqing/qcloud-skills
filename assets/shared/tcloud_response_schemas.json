@@ -1,4 +1,640 @@
 {
+  "qcloud-ags-registry-ops": {
+    "ApproveRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CancelRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateRegistry": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteRegistry": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeRegistry": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeRegistryAuditLogList": {
+      "data_field": "Response.AuditLogSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeRegistryList": {
+      "data_field": "Response.RegistrySet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeRegistryRecordList": {
+      "data_field": "Response.RecordSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeRegistryRecordVersionList": {
+      "data_field": "Response.VersionSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "GetSkillPackageDownloadURL": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "GetSkillPackageUploadURL": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "PreviewRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "RejectRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "SyncRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "UpdateRegistry": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "UpdateRegistryRecord": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    }
+  },
+  "qcloud-ags-runtime-ops": {
+    "AcquireDeploymentToken": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "AppendEvent": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateDeployment": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateSession": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateSessionSpace": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteDeployment": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteSession": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteSessionSpace": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeDeployment": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeDeploymentList": {
+      "data_field": "Response.DeploymentSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeEventCenterEvents": {
+      "data_field": "Response.Events",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeEvents": {
+      "data_field": "Response.Events",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeQuotaOverview": {
+      "data_field": "Response.QuotaGroupSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSession": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSessionSpace": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSessionSpaces": {
+      "data_field": "Response.SessionSpaces",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSessions": {
+      "data_field": "Response.Sessions",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "ModifyDeployment": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "ModifySession": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "ModifySessionSpace": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    }
+  },
+  "qcloud-agsx-ops": {
+    "AcquireSandboxInstanceToken": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateAPIKey": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreatePreCacheImageCleanupPolicy": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreatePreCacheImageTask": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateSandboxSnapshot": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "CreateSandboxTool": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteAPIKey": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteGPUResourceGroup": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeletePreCacheImage": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeletePreCacheImageCleanupPolicy": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteSandboxSnapshot": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DeleteSandboxTool": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeAPIKeyList": {
+      "data_field": "Response.APIKeySet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeGPUResourceGroups": {
+      "data_field": "Response.ResourceGroups",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeGPUResourceSpecs": {
+      "data_field": "Response.GPUResourceSpecSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeGPUResources": {
+      "data_field": "Response.Resources",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribePreCacheImageCleanupPolicyList": {
+      "data_field": "Response.CleanupPolicySet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribePreCacheImageList": {
+      "data_field": "Response.PreCacheImageList",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribePreCacheImageTask": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSandboxInstanceList": {
+      "data_field": "Response.InstanceSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSandboxInstances": {
+      "data_field": "Response.InstanceSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSandboxSnapshotList": {
+      "data_field": "Response.SnapshotSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "DescribeSandboxToolList": {
+      "data_field": "Response.SandboxToolSet",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "ModifyGPUResourceGroup": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "PauseSandboxInstance": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "ResumeSandboxInstance": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "StartSandboxInstance": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "StopSandboxInstance": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "UpdatePreCacheImageCleanupPolicy": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "UpdateSandboxInstance": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    },
+    "UpdateSandboxTool": {
+      "data_field": "",
+      "error_in_response": false,
+      "request_id": "Response.RequestId",
+      "required": [
+        "Response",
+        "Response.RequestId"
+      ]
+    }
+  },
   "qcloud-apigw-ops": {
     "AttachPlugin": {
       "data_field": "",

@@ -16,7 +16,9 @@
 | ES / MongoDB / PostgreSQL | respective ops skill | Index/sharding ops, maintenance windows |
 | CDN | `qcloud-cdn-ops` | Cache purge automation, origin pull patterns |
 | SSL | `qcloud-ssl-ops` | Auto-renewal, cert deployment automation |
-| AGSX | `qcloud-agsx-ops` | Batch sandbox, image prewarm (SDK) |
+| AGSX | `qcloud-agsx-ops` | Batch sandbox, image prewarm (CLI primary, SDK fallback) |
+| AGS Runtime | `qcloud-ags-runtime-ops` | Deployment scaling config, session lifecycle automation |
+| AGS Registry | `qcloud-ags-registry-ops` | Batch record publish / approval workflow |
 | COS | `qcloud-cos-ops` | Lifecycle automation |
 | CKafka / SCF / CLS / CBS | respective ops skill | Partition scaling, triggers, log alarms, snapshot automation |
 

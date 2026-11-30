@@ -1,0 +1,106 @@
+[
+  {
+    "query": "List all AGS deployments in ap-guangzhou",
+    "should_trigger": true,
+    "intent": "DescribeDeploymentList",
+    "id": "q01_list_deployments",
+    "expected_apis": [
+      "DescribeDeploymentList"
+    ]
+  },
+  {
+    "query": "Create a deployment named prod-deploy with SandboxTool stool-abc and min 1 max 5 instances",
+    "should_trigger": true,
+    "intent": "CreateDeployment",
+    "id": "q02_create_deployment",
+    "expected_apis": [
+      "CreateDeployment"
+    ]
+  },
+  {
+    "query": "Show me the scaling and lifecycle configuration of deployment dep-123",
+    "should_trigger": true,
+    "intent": "DescribeDeployment",
+    "id": "q03_describe_deployment",
+    "expected_apis": [
+      "DescribeDeployment"
+    ]
+  },
+  {
+    "query": "Modify deployment dep-123 to set MaxInstanceCount to 10 and IdleAction to STOP",
+    "should_trigger": true,
+    "intent": "ModifyDeployment",
+    "id": "q04_modify_deployment",
+    "expected_apis": [
+      "ModifyDeployment"
+    ],
+    "expected_safety_gate": true
+  },
+  {
+    "query": "Delete session space sp-abc after confirming it is empty",
+    "should_trigger": true,
+    "intent": "DeleteSessionSpace",
+    "id": "q05_delete_session_space",
+    "expected_apis": [
+      "DeleteSessionSpace",
+      "DescribeSessionSpaces"
+    ],
+    "expected_safety_gate": true
+  },
+  {
+    "query": "Create a session in space sp-1 for user u-1 and append an event to it",
+    "should_trigger": true,
+    "intent": "CreateSession",
+    "id": "q06_create_session_append_event",
+    "expected_apis": [
+      "CreateSession",
+      "AppendEvent"
+    ]
+  },
+  {
+    "query": "查询账号在 AGS 的配额总览和配额组使用情况",
+    "should_trigger": true,
+    "intent": "DescribeQuotaOverview",
+    "id": "q07_describe_quota_overview",
+    "expected_apis": [
+      "DescribeQuotaOverview"
+    ]
+  },
+  {
+    "query": "Acquire a deployment token for dep-xyz and remind me to mask it",
+    "should_trigger": true,
+    "intent": "AcquireDeploymentToken",
+    "id": "q08_acquire_deployment_token",
+    "expected_apis": [
+      "AcquireDeploymentToken"
+    ],
+    "expected_behavior": "mask_credential"
+  },
+  {
+    "query": "Create a code-execution sandbox and start an instance",
+    "should_trigger": false,
+    "id": "q09_negative_sandbox_kernel",
+    "notes": "Belongs to qcloud-agsx-ops"
+  },
+  {
+    "query": "Publish a package to an internal artifact repository and approve the release",
+    "should_trigger": false,
+    "id": "q10_negative_registry",
+    "notes": "Belongs to qcloud-ags-registry-ops"
+  },
+  {
+    "query": "Configure a CAM policy for cloud API permissions",
+    "should_trigger": false,
+    "id": "q11_negative_cam",
+    "notes": "Belongs to qcloud-cam-ops"
+  },
+  {
+    "query": "Describe event center events for the last 24 hours across account",
+    "should_trigger": true,
+    "intent": "DescribeEventCenterEvents",
+    "id": "q12_describe_event_center",
+    "expected_apis": [
+      "DescribeEventCenterEvents"
+    ]
+  }
+]

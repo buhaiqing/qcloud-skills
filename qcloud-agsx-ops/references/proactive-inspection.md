@@ -7,7 +7,7 @@
 
 | Resource | Primary API |
 |----------|-------------|
-| Inventory | `tccli agsx DescribeAgentPools (SDK)` (paginate `--Limit 100`) |
+| Inventory | `tccli ags DescribeSandboxInstanceList` (paginate `--Limit 100`) |
 
 SDK fallback: see product `references/api-sdk-usage.md` or `references/cli-usage.md`.
 
@@ -16,14 +16,14 @@ SDK fallback: see product `references/api-sdk-usage.md` or `references/cli-usage
 | Signal | Source |
 |--------|--------|
 | Utilization | `GetMonitorData` via `qcloud-monitor-ops` or product metrics |
-| Config state | `DescribeAgentPools (SDK)` response fields (status, backup, expiry) |
+| Config state | `tccli ags DescribeSandboxToolList` response fields (tool type, status, network config) |
 
 ## Detection rules
 
 | Rule ID | Check | Warning | Critical |
 |---------|-------|---------|----------|
-| agsx-001 | Idle pool | Zero usage 7d | Cost with no jobs |
-| agsx-002 | Pool at quota | >90% capacity | At limit |
+| agsx-001 | Idle sandbox instance | Zero usage 7d | Cost with no jobs |
+| agsx-002 | GPU resource group at quota | >90% capacity | At limit |
 
 ## Output to orchestrator
 

@@ -7,7 +7,7 @@
 ## Operational Excellence
 
 - [ ] Sandbox tools defined as code (Terraform/Pulumi) or via repeatable scripts
-- [ ] Image prewarming configured for production tools (WarmCount >= 3)
+- [ ] Image prewarming configured for production tools (`DescribePreCacheImageList` has a READY entry for the tool image)
 - [ ] CLS logging enabled on all production tools
 - [ ] Audit logs reviewed weekly via CloudAudit console
 - [ ] Runbooks documented for: tool deletion, key rotation, quota exhaustion
@@ -41,7 +41,7 @@
 - [ ] Idle instances terminated within 5 minutes (not waiting for 24h auto-cleanup)
 - [ ] Tool specs (CPU/Memory) reduced if utilization < 30% sustained
 - [ ] Sandbox-hours tracked monthly per team/project tag
-- [ ] CreatePreCacheImageTask WarmCount tuned to actual demand (not over-provisioned)
+- [ ] Pre-cache image entries pruned to actual demand (idle pre-cache images deleted)
 - [ ] Dev/test environments use smaller specs than prod
 
 ## Scoring
@@ -127,7 +127,17 @@ For each pillar, score 0-3 (0=missing, 1=partial, 2=mostly, 3=fully). Total / 75
     "cost": {
       "score": 72,
       "status": "assessed",
-      "findings": []
+      "findings": [
+        {
+          "id": "agsx-cost-001",
+          "severity": "Medium",
+          "confidence": "MEDIUM",
+          "title": "Snapshot and GPU group lifecycle not governed",
+          "evidence": "Sandbox snapshots or GPU resource groups exist without retention/emptiness cleanup evidence",
+          "recommendation": "Set snapshot retention, delete unused snapshots, and enforce empty-group pre-check before DeleteGPUResourceGroup",
+          "effort": "medium"
+        }
+      ]
     },
     "efficiency": {
       "score": 70,

@@ -43,14 +43,21 @@ def select_top1(registry: dict[str, Any], intent: str) -> dict[str, Any]:
     whichever skill happens to sort first.
     """
     q_tokens = _tokens(intent)
-    best, best_score = "", 0
+    best, best_score, best_sum = "", 0, 0
     for s in sorted(registry["skills"], key=lambda x: x["name"]):
-        score = sum(
+        scores = [
             _keyword_overlap(kw, q_tokens)
             for kw in s.get("intent_keywords", [])
-        )
-        if score > best_score:
-            best, best_score = s["name"], score
+        ]
+        # Rank by the single best keyword match first, then by the summed
+        # overlap as the tie-break. Summing alone lets a skill that merely
+        # owns many Describe* actions out-score the skill that owns the
+        # query's distinctive noun ("describe my CVM instances" was routed to
+        # the AGS sandbox skill because it had 21 Describe*List keywords).
+        top = max(scores) if scores else 0
+        total = sum(scores)
+        if (top, total) > (best_score, best_sum):
+            best, best_score, best_sum = s["name"], top, total
     return {
         "top1_skill": best,
         "score": best_score,

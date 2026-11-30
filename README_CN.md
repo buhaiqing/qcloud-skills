@@ -51,7 +51,9 @@ Canonical 技能清单以仓库中的 `qcloud-*` 目录和 `AGENTS.md` 为准。
 | `qcloud-mongodb-ops` | MongoDB | 副本集/分片集群、备份恢复、FlashBack、账号参数、审计、TDE |
 | `qcloud-postgres-ops` | PostgreSQL | 实例、库表、备份恢复、参数、账号、安全与诊断 |
 | `qcloud-ssl-ops` | SSL 证书 | 证书查询、部署、续期、删除保护与证书关联检查 |
-| `qcloud-agsx-ops` | Agent Runtime / AGSX | SDK-only 能力，Agent pool 和运行时资源运维 |
+| `qcloud-ags-runtime-ops` | AGS 运行时 | 双路径（CLI 优先，SDK 兜底）能力，覆盖 AGS 部署、会话、会话空间、事件与配额运维 |
+| `qcloud-ags-registry-ops` | AGS 注册中心 | 双路径（CLI 优先，SDK 兜底）能力，覆盖 AGS 注册表、记录、审批流与技能包运维 |
+| `qcloud-agsx-ops` | AGS 沙箱内核 | 双路径（CLI 优先，SDK 兜底）能力，覆盖 AGS/AGSX 沙箱工具、实例、API Key、快照、预缓存与 GPU 资源运维 |
 | `qcloud-finops-ops` | FinOps | 成本分析、账单查询、异常检测、优化建议；不自动执行计费变更 |
 | `qcloud-ccn-ops` | 云联网 CCN | CCN 实例、VPC/专线/VPN 关联、路由学习/传播、带宽限制、跨地域/跨账号组网 |
 | `qcloud-cicd-ops` | CI/CD & DevOps | 流水线、代码仓库、制品仓库、自动化部署；SDK-only 能力 |

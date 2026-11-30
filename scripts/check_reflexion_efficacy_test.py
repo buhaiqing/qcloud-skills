@@ -3,6 +3,7 @@
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,9 +17,19 @@ class TestReflexionEfficacyGate(unittest.TestCase):
     """Assert the CI gate for the reflexion memory loop."""
 
     def _write_thresholds(self, data: dict) -> None:
-        (ROOT / "assets" / "shared" / "thresholds.json").write_text(
-            json.dumps(data, indent=2) + "\n", encoding="utf-8"
-        )
+        # Write to a scratch file, never the tracked repo copy: writing the real
+        # thresholds.json here clobbers the shared constants for every later
+        # gate run in the same working tree (the file is not restored).
+        path = Path(self.tmpdir.name) / "thresholds.json"
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        self._threshold_path = path
+
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self._threshold_path = ROOT / "assets" / "shared" / "thresholds.json"
+
+    def tearDown(self) -> None:
+        self.tmpdir.cleanup()
 
     def _vacuous(self) -> dict:
         """No traces with injection."""
@@ -51,7 +62,7 @@ class TestReflexionEfficacyGate(unittest.TestCase):
     def test_vacuous_corpus_exits_1(self, mock_run: unittest.mock.MagicMock) -> None:
         mock_run.return_value.stdout = json.dumps(self._vacuous())
         self._write_thresholds({"reflexion_min_injected_runs": 1})
-        with patch.object(crpe, "THRESHOLDS", ROOT / "assets" / "shared" / "thresholds.json"):
+        with patch.object(crpe, "THRESHOLDS", self._threshold_path):
             with patch.object(crpe, "load_thresholds", crpe.load_thresholds):
                 with patch.object(crpe, "load_efficacy_report", lambda: self._vacuous()):
                     self.assertEqual(crpe.main(), 1)
@@ -59,20 +70,23 @@ class TestReflexionEfficacyGate(unittest.TestCase):
     @patch("subprocess.run")
     def test_below_threshold_exits_1(self, mock_run: unittest.mock.MagicMock) -> None:
         self._write_thresholds({"reflexion_min_injected_runs": 5})
-        with patch.object(crpe, "load_efficacy_report", lambda: self._non_vacuous(3)):
-            self.assertEqual(crpe.main(), 1)
+        with patch.object(crpe, "THRESHOLDS", self._threshold_path):
+            with patch.object(crpe, "load_efficacy_report", lambda: self._non_vacuous(3)):
+                self.assertEqual(crpe.main(), 1)
 
     @patch("subprocess.run")
     def test_sufficient_injections_exits_0(self, mock_run: unittest.mock.MagicMock) -> None:
         self._write_thresholds({"reflexion_min_injected_runs": 3})
-        with patch.object(crpe, "load_efficacy_report", lambda: self._non_vacuous(5)):
-            self.assertEqual(crpe.main(), 0)
+        with patch.object(crpe, "THRESHOLDS", self._threshold_path):
+            with patch.object(crpe, "load_efficacy_report", lambda: self._non_vacuous(5)):
+                self.assertEqual(crpe.main(), 0)
 
     @patch("subprocess.run")
     def test_missing_threshold_key_exits_2(self, mock_run: unittest.mock.MagicMock) -> None:
         self._write_thresholds({})
-        with patch.object(crpe, "load_efficacy_report", lambda: self._non_vacuous(5)):
-            self.assertEqual(crpe.main(), 2)
+        with patch.object(crpe, "THRESHOLDS", self._threshold_path):
+            with patch.object(crpe, "load_efficacy_report", lambda: self._non_vacuous(5)):
+                self.assertEqual(crpe.main(), 2)
 
 
 if __name__ == "__main__":

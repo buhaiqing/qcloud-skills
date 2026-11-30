@@ -19,10 +19,10 @@ passed for 30/31 skills while covering nothing. Fixed in commits
 Spec references a field; code does not read it.
 
 **Instance:** Spec schema requires `safety.plan_hash` (Phase 3 token-to-plan
-binding). `scripts/gcl_runner.py:879` hardcoded `"plan_hash": None` instead
+binding). `scripts/gcl_runner.py:1223` hardcoded `"plan_hash": None` instead
 of reading the value computed by `harness_safety.plan_hash(args.command)`.
 The audit trail was permanently missing the field, even when the runtime
-check actually fired (caught at `gcl_runner.py:1131`, except
+check actually fired (caught at `gcl_runner.py:1233`, except
 `PermissionError` from `bind_token` raised at `harness_safety.py:70`).
 Fixed in `e511508` (this PR series).
 
@@ -32,7 +32,7 @@ without executing it.
 
 **Instance:** Spec Phase 3 says "refuses execution unless token matches
 plan_hash of the specific execution plan". `gcl_runner.py` raised
-`PermissionError` correctly (caught at `gcl_runner.py:1131`, raised at
+`PermissionError` correctly (caught at `gcl_runner.py:1233`, raised at
 `harness_safety.py:70` from `bind_token`), but the evidence record written
 immediately after had `plan_hash: None`. Downstream `validate_evidence_schema.py`
 saw the missing field and reported KPI#2 as **pass** because the schema

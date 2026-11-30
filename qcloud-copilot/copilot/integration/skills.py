@@ -29,6 +29,9 @@ KNOWN_SKILLS = {
     "qcloud-proactive-inspection",
     "qcloud-aiops-diagnosis",
     "qcloud-copilot",
+    "qcloud-agsx-ops",
+    "qcloud-ags-runtime-ops",
+    "qcloud-ags-registry-ops",
 }
 
 # tccli product name (lowercase) per skill.
@@ -57,6 +60,8 @@ SKILL_TO_PRODUCT = {
     "qcloud-aiops-diagnosis": "monitor",
     # Phase 1 additions (commit f338d4d + audit fixes):
     "qcloud-agsx-ops": "ags",
+    "qcloud-ags-runtime-ops": "ags",
+    "qcloud-ags-registry-ops": "ags",
     "qcloud-ccn-ops": "vpc",
     "qcloud-cicd-ops": "codepipeline",
     "qcloud-cloudbase-ops": "tcb",

@@ -16,24 +16,24 @@ defaults:
 
 sandbox_tools:
   - tool_name: code-interpreter-prod
-    tool_type: CodeSandbox
+    tool_type: code-interpreter
     image_id: img-default-python311
-    timeout: 3600
+    timeout: 1h
     cpu_spec: 2
     memory_spec: 4096
-    warm_count: 5
+    pre_cache_image: img-default-python311
     logging:
       enabled: true
       logset_id: logset-xxxxxxxx
       topic_id: topic-xxxxxxxx
 
   - tool_name: browser-prod
-    tool_type: BrowserSandbox
+    tool_type: browser
     image_id: img-default-browser
-    timeout: 1800
+    timeout: 30m
     cpu_spec: 4
     memory_spec: 8192
-    warm_count: 2
+    pre_cache_image: img-default-browser
 
 safety:
   require_confirmation_for:

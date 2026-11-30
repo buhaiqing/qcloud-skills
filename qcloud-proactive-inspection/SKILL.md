@@ -16,8 +16,8 @@ compatibility: >-
   Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.6.0"
-  last_updated: "2026-07-11"
+  version: "1.7.0"
+  last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   type: cross-cutting-inspection
   python_version_minimum: "3.8"
@@ -118,7 +118,8 @@ python3 scripts/02-reason/cruise_analyze.py \
 | `cos` | `qcloud-cos-ops` |同上 |
 | `es` / `mongodb` / `postgres` | respective ops skill | Product detection rules |
 | `ckafka` / `scf` / `cls` / `cbs` | respective ops skill |同上 |
-| `cdn` / `ssl` / `agsx` | respective ops skill |同上 |
+| `cdn` / `ssl` | respective ops skill |同上 |
+| `agsx` / `agsruntime` / `agsregistry` | respective ops skill | Product detection rules |
 | billing slice | `qcloud-finops-ops` | Spend anomaly in inspection checklist |
 | metrics | `qcloud-monitor-ops` | GetMonitorData for Step 2 collection |
 

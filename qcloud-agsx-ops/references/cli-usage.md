@@ -12,7 +12,7 @@
 
 ## tccli Version Compatibility and Auto-Upgrade
 
-AGSX support in `tccli` is verified with **tccli 3.1.100.1** (`tccli ags help` returns AGS action list, API version `2025-09-20`).
+AGSX support in `tccli` is verified with **tccli 3.1.211.1** (`tccli ags help` returns 70 actions for ags v2025-09-20; this skill owns 31 sandbox-kernel actions).
 
 ### Pre-flight Compatibility Check
 
@@ -65,21 +65,36 @@ tccli ags DescribeSandboxToolList --Region ap-guangzhou --Limit 20 --Offset 0
 | Action | Command Pattern | Risk | Notes |
 |--------|-----------------|------|-------|
 | DescribeSandboxToolList | `tccli ags DescribeSandboxToolList --Region {{region}} --Limit 20 --Offset 0` | None | List tools |
-| CreateSandboxTool | `tccli ags CreateSandboxTool --Region {{region}} --ToolName "{{name}}" --ToolType CodeSandbox --DefaultTimeout 3600` | Low | Returns ToolId |
+| CreateSandboxTool | `tccli ags CreateSandboxTool --Region {{region}} --ToolName "{{name}}" --ToolType code-interpreter --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h"` | Low | Returns ToolId (requires NetworkConfiguration) |
 | UpdateSandboxTool | `tccli ags UpdateSandboxTool --Region {{region}} --ToolId "{{tool_id}}" --Description "{{desc}}"` | Medium | Confirm field changes |
 | DeleteSandboxTool | `tccli ags DeleteSandboxTool --Region {{region}} --ToolId "{{tool_id}}"` | **High** | Safety gate; check active instances first |
-| StartSandboxInstance | `tccli ags StartSandboxInstance --Region {{region}} --ToolId "{{tool_id}}" --ToolName "{{name}}" --Timeout 3600` | Low | Returns InstanceId |
+| StartSandboxInstance | `tccli ags StartSandboxInstance --Region {{region}} --ToolId "{{tool_id}}" --ToolName "{{name}}" --Timeout "1h"` | Low | Returns Instance in response (`Instance.InstanceId`) |
 | DescribeSandboxInstanceList | `tccli ags DescribeSandboxInstanceList --Region {{region}} --Limit 20 --Offset 0` | None | Filter by InstanceIds/ToolId |
+| DescribeSandboxInstances | `tccli ags DescribeSandboxInstances --Region {{region}} --InstanceIds '["{{instance_id}}"]'` | None | Batch describe by InstanceIds (required) |
 | StopSandboxInstance | `tccli ags StopSandboxInstance --Region {{region}} --InstanceId "{{instance_id}}"` | **High** | Safety gate; irreversible for instance |
-| UpdateSandboxInstance | `tccli ags UpdateSandboxInstance --Region {{region}} --InstanceId "{{instance_id}}" --Timeout 3600` | Medium | Confirm changed fields |
-| PauseSandboxInstance | `tccli ags PauseSandboxInstance --Region {{region}} --InstanceId "{{instance_id}}"` | Low | Status -> PAUSED |
+| UpdateSandboxInstance | `tccli ags UpdateSandboxInstance --Region {{region}} --InstanceId "{{instance_id}}" --Timeout "1h"` | Medium | Confirm changed fields |
+| PauseSandboxInstance | `tccli ags PauseSandboxInstance --Region {{region}} --InstanceId "{{instance_id}}"` | Low | Returns `InstanceStatus` (poll until PAUSED) |
 | ResumeSandboxInstance | `tccli ags ResumeSandboxInstance --Region {{region}} --InstanceId "{{instance_id}}"` | Low | Status -> RUNNING |
 | AcquireSandboxInstanceToken | `tccli ags AcquireSandboxInstanceToken --Region {{region}} --InstanceId "{{instance_id}}"` | Low | Returns access token; mask in logs |
 | CreateAPIKey | `tccli ags CreateAPIKey --Region {{region}} --Name "{{name}}"` | Low | Secret shown once; mask immediately |
 | DeleteAPIKey | `tccli ags DeleteAPIKey --Region {{region}} --KeyId "{{key_id}}"` | **High** | Safety gate; breaks active sessions |
 | DescribeAPIKeyList | `tccli ags DescribeAPIKeyList --Region {{region}}` | None | List keys (masked) |
-| CreatePreCacheImageTask | `tccli ags CreatePreCacheImageTask --Region {{region}} --Image "{{image}}" --ImageRegistryType DockerHub` | Low | Reduces cold start |
-| DescribePreCacheImageTask | `tccli ags DescribePreCacheImageTask --Region {{region}} --Image "{{user.precache_image}}" --ImageDigest "{{user.image_digest}}" --ImageRegistryType DockerHub` | None | Query pre-cache task status |
+| CreatePreCacheImageTask | `tccli ags CreatePreCacheImageTask --Region {{region}} --Image "{{image}}" --ImageRegistryType personal` | Low | Reduces cold start |
+| DescribePreCacheImageTask | `tccli ags DescribePreCacheImageTask --Region {{region}} --Image "{{image}}" --ImageDigest "{{digest}}" --ImageRegistryType personal` | None | Query pre-cache task status |
+| CreateSandboxSnapshot | `tccli ags CreateSandboxSnapshot --Region {{region}} --InstanceId "{{instance_id}}" --SnapshotName "{{name}}" --Memory false` | Low | Snapshot sandbox state; Memory boolean |
+| DescribeSandboxSnapshotList | `tccli ags DescribeSandboxSnapshotList --Region {{region}} --Limit 20 --Offset 0` | None | List snapshots; token/offset pagination |
+| DeleteSandboxSnapshot | `tccli ags DeleteSandboxSnapshot --Region {{region}} --SnapshotId "{{snapshot_id}}"` | **High** | Safety gate; irreversible |
+| CreatePreCacheImageCleanupPolicy | `tccli ags CreatePreCacheImageCleanupPolicy --Region {{region}} --Name "{{name}}" --IdleTTL "{{idle_ttl}}"` | Low | Name/IdleTTL required |
+| UpdatePreCacheImageCleanupPolicy | `tccli ags UpdatePreCacheImageCleanupPolicy --Region {{region}} --CleanupPolicyId "{{cleanup_policy_id}}" --IdleTTL "{{idle_ttl}}"` | Medium | Confirm changes; CleanupPolicyId required |
+| DeletePreCacheImageCleanupPolicy | `tccli ags DeletePreCacheImageCleanupPolicy --Region {{region}} --CleanupPolicyId "{{cleanup_policy_id}}"` | **High** | Safety gate; irreversible |
+| DescribePreCacheImageCleanupPolicyList | `tccli ags DescribePreCacheImageCleanupPolicyList --Region {{region}} --Limit 20 --Offset 0` | None | List cleanup policies |
+| DescribePreCacheImageList | `tccli ags DescribePreCacheImageList --Region {{region}} --MaxResults 20` | None | Token pagination (NextToken) |
+| DeletePreCacheImage | `tccli ags DeletePreCacheImage --Region {{region}} --PreCacheImageId "{{pre_cache_image_id}}"` | **High** | Safety gate; provide at least one identifying field |
+| DescribeGPUResourceGroups | `tccli ags DescribeGPUResourceGroups --Region {{region}} --Limit 20 --Offset 0` | None | List GPU groups |
+| DescribeGPUResources | `tccli ags DescribeGPUResources --Region {{region}} --ResourceGroupId "{{group_id}}" --Limit 20 --Offset 0` | None | List allocated GPU resources |
+| DescribeGPUResourceSpecs | `tccli ags DescribeGPUResourceSpecs --Region {{region}} --Limit 20 --Offset 0` | None | List purchasable specs/quota |
+| ModifyGPUResourceGroup | `tccli ags ModifyGPUResourceGroup --Region {{region}} --ResourceGroupId "{{group_id}}" --Name "{{name}}"` | Medium | Rename group; ResourceGroupId+Name required |
+| DeleteGPUResourceGroup | `tccli ags DeleteGPUResourceGroup --Region {{region}} --ResourceGroupId "{{group_id}}"` | **High** | Safety gate; empty group only (删除空GPU资源组) |
 
 > **Parameter names are case-sensitive as exposed by tccli.** Use `tccli ags <Action> --help` or `--generate-cli-skeleton` to confirm exact params before execution.
 
@@ -88,17 +103,18 @@ tccli ags DescribeSandboxToolList --Region ap-guangzhou --Limit 20 --Offset 0
 ```bash
 # Extract ToolId
 TOOL_ID=$(tccli ags CreateSandboxTool --Region ap-guangzhou \
-  --ToolName "my-tool" --ToolType CodeSandbox --DefaultTimeout 3600 \
+  --ToolName "my-tool" --ToolType code-interpreter \
+  --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h" \
   | jq -r '.Response.ToolId')
 
 # List tool IDs and statuses
 tccli ags DescribeSandboxToolList --Region ap-guangzhou --Limit 20 \
-  | jq -r '.Response.ToolSet[] | "\(.ToolId) \(.Status) \(.ToolName)"'
+  | jq -r '.Response.SandboxToolSet[] | "\(.ToolId) \(.Status) \(.ToolName)"'
 
 # Extract InstanceId
 INSTANCE_ID=$(tccli ags StartSandboxInstance --Region ap-guangzhou \
-  --ToolId "$TOOL_ID" --ToolName "my-tool" --Timeout 3600 \
-  | jq -r '.Response.InstanceId')
+  --ToolId "$TOOL_ID" --ToolName "my-tool" --Timeout "1h" \
+  | jq -r '.Response.Instance.InstanceId')
 
 # Poll instance status
 tccli ags DescribeSandboxInstanceList --Region ap-guangzhou \

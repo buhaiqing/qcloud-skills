@@ -51,7 +51,9 @@ The canonical skill inventory is the set of `qcloud-*` directories in this repos
 | `qcloud-mongodb-ops` | TencentDB for MongoDB | Replica sets/sharded clusters, backup/restore, FlashBack, accounts/parameters, audit, TDE |
 | `qcloud-postgres-ops` | TencentDB for PostgreSQL | Instances, databases/tables, backup/restore, parameters, accounts, security, diagnosis |
 | `qcloud-ssl-ops` | SSL certificates | Certificate query, deployment, renewal, delete protection, association checks |
-| `qcloud-agsx-ops` | Agent runtime / AGSX | SDK-only operations for agent pools and runtime resources |
+| `qcloud-ags-runtime-ops` | AGS Runtime | Dual-path (CLI primary, SDK fallback) operations for AGS deployments, sessions, session spaces, events, and quota |
+| `qcloud-ags-registry-ops` | AGS Registry | Dual-path (CLI primary, SDK fallback) operations for AGS registries, records, approval workflows, and skill packages |
+| `qcloud-agsx-ops` | AGS Sandbox Kernel | Dual-path (CLI primary, SDK fallback) operations for AGS/AGSX sandbox tooling, instances, API keys, snapshots, precache, and GPU resources |
 | `qcloud-finops-ops` | FinOps | Cost analysis, billing queries, anomaly detection, optimization recommendations; no automatic billing changes |
 | `qcloud-ccn-ops` | Cloud Connect Network (CCN) | CCN instances, VPC/DC/VPN attachments, route learning/propagation, bandwidth limits, cross-region/cross-account networking |
 | `qcloud-cicd-ops` | CI/CD & DevOps | Pipelines, code repositories, artifact repos, automated deployments; SDK-only operations |
