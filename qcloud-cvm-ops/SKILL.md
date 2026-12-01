@@ -16,8 +16,8 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.3.1"
-  last_updated: "2026-08-02"
+  version: "1.4.0"
+  last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "https://cloud.tencent.com/document/api/213"
@@ -143,469 +143,41 @@ tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}}
 
 > See `metadata.version` and `metadata.last_updated` in the frontmatter YAML.
 
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.4.0 | 2026-12-01 | TE-6: moved 14 per-operation execution flows to references/execution-flows.md; SKILL.md keeps contract + safety-gate index. Safety-gate coverage extended to every rubric §4 rule (added `DetachDisk`, `ResizeInstanceDisk`, `RunInstances`); the SKILL.md tables are now index-only. |
+
 ---
 
 ## Execution Flows (Agent-Readable)
 
-Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover**. Do not skip phases.
+Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Validate → Recover**. Do not skip phases.
 
-> **SDK Templates:** Init/poll/error boilerplate → [references/sdk-templates.md](references/sdk-templates.md); Code examples → [references/sdk-code-examples.md](references/sdk-code-examples.md)
+`cli_applicability: dual-path` requires both CLI and SDK paths. See [references/cli-usage.md](references/cli-usage.md) for the CLI surface.
 
-### Operation: RunInstances (Create CVM)
+**Per-operation flows live in [`references/execution-flows.md`](references/execution-flows.md)** — that file is the single source of truth (TE-6). The flow for an operation is the `## Operation: <Name>` section for that operation, e.g. `RunInstances` → `## Operation: RunInstances (Create CVM) (SAFETY GATE)`; safety-gated operations carry a ` (SAFETY GATE)` suffix on both the section heading and its `Pre-flight` heading.
 
-#### Pre-flight Checks
+### Safety-gated operations (MUST run the pre-flight gate first)
 
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| CLI install | `tccli version` | Exit 0 | Install: `pip install tccli` |
-| Credentials | Check `TENCENTCLOUD_SECRET_ID/KEY` env | Non-empty | HALT; configure env |
-| Region | `tccli cvm DescribeZones --Region {{env.TENCENTCLOUD_REGION}}` | Valid zone set | HALT; set valid region |
-| VPC exists | Delegate to `qcloud-vpc-ops` DescribeVpcs | VPC in region | HALT; create VPC first |
-| Security Group | Delegate to `qcloud-vpc-ops` DescribeSecurityGroups | SG exists | HALT; create SG first |
-| Image available | `tccli cvm DescribeImages --ImageId {{user.image_id or derived.default_image_id}}` | `IMAGE_AVAILABLE` | If both unset: `tccli cvm DescribeImages` (filter `ImageType=PUBLIC,Os=CentOS,Architecture=x86_64`) → use first as `{{derived.default_image_id}}`. HALT if none found. |
-| Quota | `tccli cvm DescribeAccountQuota` | Instance quota > 0 | HALT; raise quota |
+| Operation | Anchor | Gate |
+|---|---|---|
+| `StopInstances` | [§ StopInstances](references/execution-flows.md#operation-stopinstances-safety-gate) | Echo instance ID + name; warn service interruption; explicit prod confirmation; suggest snapshot first |
+| `ResetInstance (Re-image)` | [§ ResetInstance (Re-image)](references/execution-flows.md#operation-resetinstance-re-image-safety-gate) | Echo instance ID + name; verify target image and instance state; warn system disk wipe; suggest snapshot |
+| `TerminateInstances (Delete)` | [§ TerminateInstances (Delete)](references/execution-flows.md#operation-terminateinstances-delete-safety-gate) | Echo instance ID + name; explicit confirmation; warn attached-disk deletion; DryRun + CLB/ASG dependency check |
+| `DetachDisk (Detach CBS Disk)` | [§ DetachDisk (Detach CBS Disk)](references/execution-flows.md#operation-detachdisk-detach-cbs-disk-safety-gate) | Echo instance + disk ID; require confirmation that the filesystem is unmounted; warn I/O interruption |
+| `ResizeInstanceDisk (CBS Disk Expansion)` | [§ ResizeInstanceDisk (CBS Disk Expansion)](references/execution-flows.md#operation-resizeinstancedisk-cbs-disk-expansion-safety-gate) | Show current -> target size; reject shrink and local disk types before the call; confirm |
+| `RunInstances (Create CVM)` | [§ RunInstances (Create CVM)](references/execution-flows.md#operation-runinstances-create-cvm-safety-gate) | Confirm cost/zone/type; verify zone-type matrix and VPC/Subnet/SecurityGroup before submission |
 
-#### Execution — CLI (`tccli`) (Primary Path)
+This table is an index only (TE-6): the canonical gate text is the matching `Pre-flight (Safety Gate)` section in [`references/execution-flows.md`](references/execution-flows.md), and the rule set is [`references/rubric.md`](references/rubric.md) §4. Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-```bash
-# Create single instance
-# {{user.*} fall back to {{derived.*} when user did not specify. Example:
-#   {{user.zone}}            -> {{derived.default_zone}}          (DescribeZones)
-#   {{user.instance_type}}   -> {{derived.default_instance_type}} (DescribeZoneInstanceConfigInfos)
-#   {{user.image_id}}        -> {{derived.default_image_id}}      (DescribeImages, ImageType=PUBLIC)
-tccli cvm RunInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --Placement '{"Zone":"{{user.zone or derived.default_zone}}"}' \
-  --InstanceType "{{user.instance_type or derived.default_instance_type}}" \
-  --ImageId "{{user.image_id or derived.default_image_id}}" \
-  --InstanceName "{{user.instance_name}}" \
-  --SystemDisk '{"DiskType":"CLOUD_PREMIUM","DiskSize":50}' \
-  --InternetAccessible '{"InternetChargeType":"TRAFFIC_POSTPAID_BY_HOUR","PublicIpAssigned":true}' \
-  --SecurityGroupIds "[\"{{user.security_group_id}}\"]" \
-  --VpcId "{{user.vpc_id}}" \
-  --SubnetId "{{user.subnet_id}}" \
-  --ClientToken "$(date +%s%N)" \
-  --InstanceChargeType "POSTPAID_BY_HOUR" > /tmp/response.json
-
-# Capture instance ID from response
-INSTANCE_ID=$(jq -r '.Response.InstanceIdSet[0]' /tmp/response.json)
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-> See [SDK Templates](references/sdk-templates.md) for common init/poll/error boilerplate.
-
-
-#### Post-execution Validation
-
-1. Capture `{{output.instance_id}}` from `$.Response.InstanceIdSet[0]`
-2. Poll DescribeInstances until `RUNNING`:
-
-```bash
-for i in $(seq 1 60); do
-  STATUS=$(tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --InstanceIds "[\"{{output.instance_id}}\"]" | jq -r '.Response.InstanceSet[0].Status')
-  [ "$STATUS" = "RUNNING" ] && echo "✅ Instance running" && break
-  sleep 5
-done
-```
-
-3. Report instance ID, public IP, and private IP to user
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidParameter.ImageIdMalformed` | FIX | 0 | — | — | Fix image ID format to `img-xxx`; use DescribeImages to find valid images |
-| `InvalidParameterValue.InstanceTypeUnsupported` | HALT | 0 | — | — | Check zone-instance type matrix via DescribeZoneInstanceConfigInfos |
-| `ResourceInsufficient.CvmInstanceQuotaIsFull` | HALT | 0 | — | — | HALT. Request quota increase or delete unused instances |
-| `QuotaExceeded.SecurityGroupLimit` | HALT | 0 | — | — | HALT. Use existing SG or request quota increase |
-| `InvalidVpc.NotFound` | HALT | 0 | — | qcloud-vpc-ops | HALT. Delegate to qcloud-vpc-ops |
-| `RequestLimitExceeded` | RETRY | 3 | exponential | — | Back off and retry |
-| `InternalError` | RETRY | 3 | 2s,4s,8s | — | Retry; HALT with RequestId if persists |
-
-### Operation: DescribeInstances
-
-#### Execution — CLI
-
-```bash
-# Describe single instance
-tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]"
-
-# Describe all instances (paginated)
-tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --Offset 0 --Limit 100
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-> See [SDK Templates](references/sdk-templates.md) for common init/poll/error boilerplate.
-
-
-#### Present to User
-
-| Field | Path | Notes |
-|-------|------|-------|
-| InstanceId | `$.Response.InstanceSet[0].InstanceId` | Primary identifier |
-| InstanceName | `$.Response.InstanceSet[0].InstanceName` | Display name |
-| Status | `$.Response.InstanceSet[0].Status` | RUNNING/STOPPED/SHUTDOWN |
-| CPU | `$.Response.InstanceSet[0].CPU` | Core count |
-| Memory | `$.Response.InstanceSet[0].Memory` | GB |
-| PrivateIp | `$.Response.InstanceSet[0].PrivateIpAddresses[0]` | VPC internal IP |
-| PublicIp | `$.Response.InstanceSet[0].PublicIpAddresses[0]` | External IP (if assigned) |
-| CreatedTime | `$.Response.InstanceSet[0].CreatedTime` | ISO timestamp |
-| InstanceType | `$.Response.InstanceSet[0].InstanceType` | e.g., S5.SMALL1 |
-
-### Operation: StartInstances
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance exists | DescribeInstances | Instance found | HALT |
-| Instance state | DescribeInstances | `STOPPED` | Warn if already RUNNING |
-
-#### Execution — CLI
-
-```bash
-tccli cvm StartInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-Poll until `RUNNING` (5s interval, 120s max).
-
-### Operation: StopInstances
-
-#### Pre-flight (Safety Gate)
-
-- **MUST** warn: stopping instance interrupts service
-- **MUST** confirm: `{{user.instance_id}}`, `{{user.instance_name}}`
-- Check for critical processes (optional suggestion to user)
-- **If `StopType=HARD`**: block on production instance (name matches `^(prod|prd|live)-` or tag `Role=production`); require user to re-confirm with literal `"yes, force stop prod"` — HARD is equivalent to pulling power
-
-#### Execution — CLI
-
-```bash
-tccli cvm StopInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]" \
-  --StopType "SOFT"  # or "HARD" for forced stop
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-Poll until `STOPPED`.
-
-### Operation: RebootInstances
-
-#### Execution — CLI
-
-```bash
-tccli cvm RebootInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]" \
-  --RebootType "SOFT"  # or "HARD"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-### Operation: ResetInstance (Re-image)
-
-> **⚠️ Destructive — re-images the instance OS.** This is NOT a restart. All data on the system disk is replaced. Use with extreme caution.
-
-#### Pre-flight (Safety Gate — per rubric Rule 5)
-
-- **MUST** confirm: `{{user.instance_id}}`, `{{user.instance_name}}` echoed by Agent
-- **MUST** verify `ImageId` differs from current image (`DescribeInstances` → `OsPublicIdsSet` or `OsName`)
-- **MUST** verify instance state is `STOPPED` or `SHUTDOWN`
-- **MUST** warn: system disk will be wiped; all data on system disk is lost
-- **MUST** suggest: snapshot of system disk before re-imaging
-- **MUST NOT** proceed if instance is `RUNNING`
-
-#### Execution — CLI
-
-```bash
-# Pre-flight: verify instance state and image
-tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]" | jq -r '.Response.InstanceSet[0].Status, .Response.InstanceSet[0].OsPublicIdsSet[0]'
-
-# Commit re-image (API: ResetInstance, singular)
-tccli cvm ResetInstance \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --ImageId "{{user.image_id}}"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-Poll DescribeInstances until `RUNNING`, then confirm new OS matches `{{user.image_id}}`.
-
-### Operation: TerminateInstances (Delete)
-
-#### Pre-flight (Safety Gate)
-
-- **MUST** obtain explicit confirmation: irreversible deletion of `{{user.instance_id}}` (`{{user.instance_name}}`)
-- **MUST** warn: attached CBS disks may be deleted (check `DeleteWithInstance` flag)
-- **MUST** suggest: create snapshot before deletion for backup
-- **MUST NOT** proceed without clear user assent
-- **DryRun**: for batch (n>1), run `--DryRun` first and abort if it returns error; for single, run `--DryRun` first as a sanity gate
-- **Dependency check**: query CBS disks (`DescribeDisks`), CLB backend targets (`DescribeTargets`), and ASG membership (`DescribeAutoScalingInstances`) before commit
-
-#### Execution — CLI
-
-```bash
-# DryRun sanity check (run before any commit)
-tccli cvm TerminateInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]" \
-  --DryRun
-
-# Commit only after DryRun passes and user confirmed
-tccli cvm TerminateInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceIds "[\"{{user.instance_id}}\"]"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-1. Run DryRun first: `DryRun=true`; abort if it returns error
-2. Poll DescribeInstances until:
-- Empty response (instance removed)
-- Status `TERMINATED` or 404
-
-### Operation: ModifyInstanceAttribute
-
-#### Execution — CLI
-
-```bash
-# Modify instance name
-tccli cvm ModifyInstanceAttribute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --InstanceName "{{user.new_instance_name}}"
-
-# Modify security groups
-tccli cvm ModifyInstanceAttribute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --SecurityGroupIds "[\"sg-new1\",\"sg-new2\"]"
-```
-
-### Operation: ModifyInstanceSpec (Change Instance Type)
-
-> **⚠️ Requires instance in `STOPPED` state.** Changing instance type (CPU/memory) is a cold migration — the instance must be stopped before modification.
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance exists | DescribeInstances | Instance found | HALT |
-| Instance state | DescribeInstances | `STOPPED` | HALT; stop instance first |
-| Current spec | DescribeInstances → `$.InstanceType` | Known | Continue |
-| Target differs | User-provided value | Different from current | HALT; target same as current |
-
-#### Execution — CLI
-
-```bash
-tccli cvm ModifyInstanceSpec \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --InstanceType "{{user.new_instance_type}}"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-Poll DescribeInstances until `STOPPED` (spec change completes while stopped), then confirm `$.InstanceType` matches `{{user.new_instance_type}}`.
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidParameterValue.InstanceTypeNotSupported` | HALT | 0 | — | — | Check zone-instance type matrix via DescribeZoneInstanceConfigInfos |
-| `InvalidInstanceState.InstanceIsRunning` | HALT | 0 | — | — | HALT; instance must be STOPPED |
-| `TradeError.PriceError` | HALT | 0 | — | — | HALT; check billing eligibility for target type |
-| `RequestLimitExceeded` | RETRY | 3 | exponential | — | Back off and retry |
-| `InternalError` | RETRY | 3 | 2s,4s,8s | — | Retry; HALT with RequestId if persists |
-
-### Operation: ResizeInstanceDisk (CBS Disk Expansion)
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance running | DescribeInstances | `RUNNING` | Stop instance first |
-| Disk type supports resize | DescribeDisks | `CLOUD_PREMIUM`/`CLOUD_SSD` | HALT; some types limited |
-| Target size > current | Check current disk size | Size increase | HALT; must increase |
-
-#### Execution — CLI
-
-```bash
-tccli cvm ResizeInstanceDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --DataDisks "[{\"DiskId\":\"{{user.disk_id}}\",\"DiskSize\":{{user.new_disk_size}}}]"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-### Operation: CreateSnapshot (Backup)
-
-> **Note on CBS API Namespace:** The `CreateSnapshot` and disk-related operations below use the CBS (Cloud Block Storage) API namespace (`tccli cbs`) rather than the CVM API. These operations are within CVM scope because CBS disks are directly attached storage for CVM instances and are essential to the instance lifecycle (backup, restore, resize). Standalone CBS management (e.g., creating independent disks not attached to instances) is also covered by this skill since CBS is tightly coupled with CVM operations.
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Disk attached | DescribeDisks | Disk in `ATTACHED` state | HALT |
-| Quota | DescribeSnapshotQuota | Quota available | HALT |
-
-#### Execution — CLI
-
-```bash
-tccli cbs CreateSnapshot \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --DiskId "{{user.disk_id}}" \
-  --SnapshotName "backup-{{user.instance_id}}-$(date +%Y%m%d-%H%M%S)"
-```
-
-#### Validation
-
-Poll DescribeSnapshots until `SUCCESS` status.
-
-#### Execution — Python SDK (Fallback Path)
-
-
-### Operation: CreateImage (Custom Image)
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance exists | DescribeInstances | Instance found | HALT |
-| Instance state | DescribeInstances | `RUNNING` or `SHUTDOWN` | HALT; imaging `PENDING`/`REBOOTING` is unsafe |
-| Image name unique | DescribeImages | No duplicate | Warn; proceed if intentional |
-
-#### Execution — CLI
-
-```bash
-tccli cvm CreateImage \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --ImageName "{{user.image_name}}" \
-  --ImageDescription "Custom image created at $(date +%Y%m%d)"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-### Operation: AttachDisks (Attach CBS Disks)
-
-> **Note:** Uses CBS API namespace (`tccli cbs`). Attaches existing CBS disks to a running CVM instance.
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance exists | DescribeInstances | Instance found | HALT |
-| Instance state | DescribeInstances | `RUNNING` | HALT; start instance first |
-| Disks exist | DescribeDisks | All found | HALT; verify disk IDs |
-| Disk state | DescribeDisks | `NOT_ATTACHED` | HALT; disk already attached |
-
-#### Execution — CLI
-
-```bash
-tccli cbs AttachDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --DiskIds "[\"{{user.disk_id}}\"]"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-Poll DescribeDisks until disk `Attached` status and `InstanceId` matches `{{user.instance_id}}`.
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidDisk.NotSupported` | HALT | 0 | — | — | HALT; disk type not attachable to this instance |
-| `InvalidDisk.DiskAttached` | HALT | 0 | — | — | HALT; disk already attached to an instance |
-| `InvalidInstance.NotSupported` | HALT | 0 | — | — | HALT; instance does not accept more disks |
-| `RequestLimitExceeded` | RETRY | 3 | exponential | — | Back off and retry |
-| `InternalError` | RETRY | 3 | 2s,4s,8s | — | Retry; HALT with RequestId if persists |
-
-### Operation: DetachDisk (Detach CBS Disk)
-
-> **⚠️ Service interruption:** Detaching a data disk may cause I/O errors if the disk is in use. Unmount the filesystem before detaching.
-
-#### Pre-flight
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance exists | DescribeInstances | Instance found | HALT |
-| Disk exists | DescribeDisks | Disk found | HALT |
-| Disk attached to instance | DescribeDisks | `InstanceId` matches `{{user.instance_id}}` | HALT; disk not attached to this instance |
-| Warn unmount | Prompt user | User confirms filesystem unmounted | HALT; unmount first |
-
-#### Execution — CLI
-
-```bash
-tccli cbs DetachDisk \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --InstanceId "{{user.instance_id}}" \
-  --DiskId "{{user.disk_id}}"
-```
-
-#### Execution — Python SDK (Fallback Path)
-
-
-#### Validation
-
-Poll DescribeDisks until disk `NOT_ATTACHED` state and `InstanceId` is absent.
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidDisk.NotSupported` | HALT | 0 | — | — | HALT; disk type does not support detach |
-| `InvalidDisk.DiskBusy` | HALT | 0 | — | — | HALT; unmount filesystem, wait for I/O to drain |
-| `InvalidDisk.NotAttached` | HALT | 0 | — | — | HALT; disk not attached to specified instance |
-| `RequestLimitExceeded` | RETRY | 3 | exponential | — | Back off and retry |
-| `InternalError` | RETRY | 3 | 2s,4s,8s | — | Retry; HALT with RequestId if persists |
-
-
+Error handling per operation: [`references/troubleshooting.md`](references/troubleshooting.md) (HALT vs retry per error class).
 
 ## Reference Directory
 
 > See [shared-boilerplate.md](../qcloud-skill-generator/SKILL.md#reference-directory).
 
 Core: `references/core-concepts.md`, `references/api-sdk-usage.md`, `references/cli-usage.md`, `references/sdk-templates.md`, `references/troubleshooting.md`, `references/well-architected-assessment.md`, `references/rubric.md`, `references/prompt-templates.md`.
+Execution flows (single source of truth for per-operation steps): `references/execution-flows.md`.
 Optional: `references/monitoring.md`, `references/finops-analysis.md`, `references/secops-security-operations.md`, `references/audit-rules.md`, `references/proactive-inspection.md`, `references/aiops-diagnosis.md`.
 
 ## Error Code Reference (CVM-Specific)
@@ -646,11 +218,11 @@ Optional: `references/monitoring.md`, `references/finops-analysis.md`, `referenc
 
 | # | Ops | Gate (summary) |
 |---:|---|---|
-| 1 | `TerminateInstances` | ID + Name echo + explicit confirmation + `DeleteWithInstance` + dependency check (CLB/ASG) |
-| 2 | `StopInstances` (`--StopType HARD`) | Block on prod instance (name matches `^(prod|prd|live)-` or `Tag:Role=production`) |
-| 3 | `ResizeInstanceDisks` | Target `DiskSize` ≥ current; `DiskType` must support resize |
-| 4 | `RunInstances` | `ClientToken` MUST be set; zone-type matrix validated via `DescribeZoneInstanceConfigInfos` |
-| 5 | `ResetInstance` | `ImageId` MUST differ; state MUST be `STOPPED`/`SHUTDOWN`; explicit confirmation |
+| 1 | `TerminateInstances` | ID + Name echo + explicit confirmation + attached-disk policy surfaced + dependency check (CLB/ASG); batch runs DryRun first |
+| 2 | `StopInstances` (`--StopType HARD`) | Block on production instances; requires an explicit prod exception from the user |
+| 3 | `ResizeInstanceDisks` | Target `DiskSize` ≥ current; disk type must be resizable; system and data disks handled separately |
+| 4 | `RunInstances` | `ClientToken` MUST be set; zone-type matrix validated via `DescribeZoneInstanceConfigInfos`; VPC / Subnet / SecurityGroup verified before submission |
+| 5 | `ResetInstance` | Target image MUST differ from current; state MUST be `STOPPED`/`SHUTDOWN`; explicit confirmation |
 
 Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
