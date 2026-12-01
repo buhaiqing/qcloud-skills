@@ -8,6 +8,7 @@ Run via: cd scripts && python3 -m unittest skill_registry_test -v
 """
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -333,6 +334,60 @@ class SkillRegistryFromRepoTest(unittest.TestCase):
                         if self.reg.get_entry(n).intent_keywords)
         self.assertGreaterEqual(populated, len(production) // 2,
                                 f"only {populated}/{len(production)} production skills have intent_keywords")
+
+
+class IntentKeywordPolarityTest(unittest.TestCase):
+    """Negative examples must not become positive routing keywords.
+
+    ``eval_queries.json`` holds both should-trigger and should-NOT-trigger items.
+    Harvesting ``intent`` from the negative arm teaches the router to claim a
+    neighbour's traffic: qcloud-test-ops indexed "cvm instance creation" and
+    "billing report query" from its own negatives, and qcloud-cloudbase-ops
+    indexed the literal placeholder "N/A" four times.
+    """
+
+    def _skill_dir(self, tmp: str, queries: list[dict]) -> Path:
+        skill = Path(tmp) / "qcloud-x-ops"
+        (skill / "assets").mkdir(parents=True)
+        (skill / "assets" / "eval_queries.json").write_text(
+            json.dumps(queries), encoding="utf-8"
+        )
+        return skill
+
+    def test_negative_intent_is_excluded(self) -> None:
+        from skill_registry import _load_intent_keywords
+
+        with tempfile.TemporaryDirectory() as td:
+            skill = self._skill_dir(
+                td,
+                [
+                    {"query": "q1", "should_trigger": True, "intent": "mine"},
+                    {"query": "q2", "should_trigger": False, "intent": "someone elses"},
+                ],
+            )
+            kws = _load_intent_keywords(skill, "no backticks here")
+            self.assertIn("mine", kws)
+            self.assertNotIn("someone elses", kws)
+
+    def test_na_placeholder_intent_is_excluded(self) -> None:
+        from skill_registry import _load_intent_keywords
+
+        with tempfile.TemporaryDirectory() as td:
+            skill = self._skill_dir(
+                td, [{"query": "q1", "should_trigger": False, "intent": "N/A"}]
+            )
+            self.assertNotIn("N/A", _load_intent_keywords(skill, ""))
+
+    def test_positive_intent_survives_and_backticks_are_kept(self) -> None:
+        from skill_registry import _load_intent_keywords
+
+        with tempfile.TemporaryDirectory() as td:
+            skill = self._skill_dir(
+                td, [{"query": "q1", "should_trigger": True, "intent": "kept"}]
+            )
+            kws = _load_intent_keywords(skill, "uses `DescribeInstances` internally")
+            self.assertIn("kept", kws)
+            self.assertIn("DescribeInstances", kws)
 
 
 # Late import so test module is self-contained even before SkillRegistry exists

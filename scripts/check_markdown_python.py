@@ -20,6 +20,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 # Finding severity
 SEV_ERROR = "E"
@@ -220,6 +221,9 @@ def main():
         for ref_md in skill_dir.glob("references/*.md"):
             for f in scan_file(ref_md, root):
                 findings.append(f)
+
+    if not require_nonempty(len(skill_dirs), "qcloud-*-ops skill dirs", root):
+        return 1
 
     if not findings:
         print("OK: No Python-in-Markdown issues found.")

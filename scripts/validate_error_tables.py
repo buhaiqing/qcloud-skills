@@ -30,6 +30,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -195,6 +196,8 @@ def main() -> int:
             print(f"{verdict} {s['skill']:<24} rules={s['rule_count']:>3}")
             for v in s["violations"]:
                 print(f"    {v}")
+        if not require_nonempty(summary["skills_scanned"], "qcloud-*-ops skill dirs", args.root):
+            return 1
         print(f"\n{summary['skills_scanned']} skills, "
               f"{summary['total_rules']} rules, "
               f"{len(all_violations)} violations")

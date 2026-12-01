@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 REQUIRED_TOP = {
     "skill_id",
@@ -190,6 +191,8 @@ def main() -> int:
             print(f"  - {e}")
         return 1
 
+    if not require_nonempty(files_checked, "assessment files", root):
+        return 1
     print(f"OK: {files_checked} files, {examples_checked} example JSON blocks validated")
     return 0
 

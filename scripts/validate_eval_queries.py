@@ -30,6 +30,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -129,6 +130,8 @@ def main() -> int:
 
     if failed:
         print(f"\n{len(files)} skills scanned, {len(failed)} failed")
+        return 1
+    if not require_nonempty(len(files), "qcloud-*/assets/eval_queries.json", args.root):
         return 1
     print(f"\n{len(files)} skills scanned: OK")
     return 0

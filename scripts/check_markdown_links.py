@@ -14,6 +14,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 IGNORED_DIR_PARTS = {
     ".git",
@@ -152,8 +153,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     root = args.root.resolve()
+    md_files = list(iter_markdown_files(root))
+    md_count = len(md_files)
     findings: list[Finding] = []
-    for path in iter_markdown_files(root):
+    for path in md_files:
         findings.extend(check_file(root, path))
 
     if findings:
@@ -163,6 +166,8 @@ def main() -> int:
         print(f"ERROR: {len(findings)} broken Markdown path reference(s)", file=sys.stderr)
         return 1
 
+    if not require_nonempty(md_count, "Markdown files", root):
+        return 1
     print("OK: Markdown local links and repository path references validated")
     return 0
 

@@ -313,10 +313,19 @@ def kpi1_2_safety() -> tuple[str, str, str]:
 
 
 def kpi3_golden_coverage() -> tuple[str, str, str]:
-    """KPI#3: >=5 parseable golden per executable skill."""
+    """KPI#3: >=5 parseable golden per executable skill.
+
+    The pass detail forwards the validator's own output. Returning a hardcoded
+    string dropped the seed/real breakdown, so CI announced ">=5 golden
+    scenarios" for 29 skills whose scenarios are all seed placeholders and could
+    not run a single assertion (L32).
+    """
     proc = _run(["python3", "scripts/build_skill_registry.py", "--check"])
     if proc.returncode == 0:
-        return "pass", "all executable skills have >=5 golden scenarios", ""
+        counted = " ".join(
+            ln.strip() for ln in proc.stdout.splitlines() if ln.strip()
+        )
+        return "pass", counted or "all executable skills have >=5 golden scenarios", ""
     return "fail", proc.stdout.strip()[:600] or proc.stderr.strip()[:200], ""
 
 

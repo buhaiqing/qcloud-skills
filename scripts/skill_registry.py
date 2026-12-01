@@ -172,7 +172,19 @@ def _load_intent_keywords(skill_dir: Path, description: str) -> list[str]:
             data = {}
         if isinstance(data, dict):
             data = data.get("queries", [])
-        intents = [q["intent"] for q in data if isinstance(q, dict) and q.get("intent")]
+        # Only POSITIVE examples contribute intent keywords. A negative example is
+        # by definition "this query is NOT mine", so harvesting its intent teaches
+        # the router to claim a neighbour's traffic: qcloud-test-ops used to index
+        # "cvm instance creation" / "billing report query" from its own negatives,
+        # and qcloud-cloudbase-ops indexed the literal string "N/A" four times.
+        intents = [
+            q["intent"]
+            for q in data
+            if isinstance(q, dict)
+            and q.get("intent")
+            and q.get("should_trigger") is not False
+            and str(q["intent"]).strip().upper() != "N/A"
+        ]
     keywords = backtick + intents
     seen: set[str] = set()
     return [k for k in keywords if not (k in seen or seen.add(k))]

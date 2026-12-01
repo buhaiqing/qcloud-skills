@@ -27,6 +27,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from gate_inputs import require_nonempty
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -175,6 +176,8 @@ def main() -> int:
     else:
         reports = check_all(root)
 
+    if not require_nonempty(len(reports), "SKILL.md", root):
+        return 1
     return _format_report(reports, json_out=args.json)
 
 

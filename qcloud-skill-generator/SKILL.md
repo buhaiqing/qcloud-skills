@@ -22,8 +22,8 @@ compatibility: >-
   and agentskills.io frontmatter conventions.
 metadata:
   author: qcloud
-  version: "1.0.0"
-  last_updated: "2026-05-21"
+  version: "1.0.1"
+  last_updated: "2026-11-22"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   type: meta-skill
   guidance_freedom_level: medium
@@ -223,7 +223,7 @@ C1-C6 全通过？
 | C5 | Variables | `grep -c "^## Variables" SKILL.md` | ≥ 1 match | Add Variables section with `{{env.*}}`/`{{user.*}}`/`{{output.*}}` |
 | C6 | Token Efficiency | `grep -c "TE-[1-7]" SKILL.md` | ≥ 1 TE rule applied | Apply Token Efficiency rules per [Token Efficiency Requirements](#token-efficiency-requirements-p0) |
 | C7 | **GCL Quality Gate** (when skill is GCL `required`/`recommended`) | `[ -f references/rubric.md ] && [ -f references/prompt-templates.md ] && grep -q "## Quality Gate (GCL)" SKILL.md` | All three checks pass | Scaffold rubric + prompt-templates from `qcloud-cvm-ops/references/{rubric,prompt-templates}.md`; add `## Quality Gate (GCL)` section to SKILL.md per [AGENTS.md §10](../../AGENTS.md#10-generator-critic-loop-gcl--adversarialquality-gate) |
-| C8 | **Golden / Trust** | `ls assets/golden/ | grep -c seed_` | ≥ 5 seed files exist after `generate_golden_seeds.py` | After directory scaffold: `python3 scripts/generate_golden_seeds.py`; replace `<REPLACE_WITH_REAL_TCCLI_ACTION_FOR_*>` placeholders with real actions from Step 2; run `sandbox_e2e.py` to verify |
+| C8 | **Golden / Trust** | `python3 scripts/sandbox_e2e.py --skill-dir <skill>` (exit 0 **and** `verified` ≥ 1) | At least one scenario has a real `expected.fixture` and passes. Seed files alone are `skipped`, never `verified`, and a seed-only directory exits 2 | After scaffold: `generate_golden_seeds.py` → replace `<REPLACE_WITH_REAL_TCCLI_ACTION_FOR_*>` with real actions from Step 2 → author a fixture under `assets/fixtures/` and point `expected.fixture` at it → `sandbox_e2e.py` must report `N verified` with N ≥ 1 (Step 6) |
 
 ### Self-Remediation Template (自动修复模板)
 
@@ -656,11 +656,15 @@ This creates `assets/golden/seed_{list,describe_one,create,update,delete}.json` 
 placeholder actions (`<REPLACE_WITH_REAL_TCCLI_ACTION_FOR_*>`). Authors replace the
 placeholders with real tccli action names from Step 2. Run the golden test to verify:
 ```bash
-python3 scripts/sandbox_e2e.py qcloud-[product]-ops
+python3 scripts/sandbox_e2e.py --skill-dir qcloud-[product]-ops
+# while scaffolding (fixtures not authored yet) the seed-only directory fails;
+# pass --allow-empty to acknowledge "nothing verified yet"
 ```
-Seed files with `<REPLACE_WITH...>` placeholders will produce `_SKIP` results (exit 0,
-not a regression) — they are scaffolding, not regressions. Once placeholders are replaced,
-assertions run for real.
+Seed files with `<REPLACE_WITH...>` placeholders are SKIPped: the summary reports them
+as `skipped`, never as `verified`. A directory that verifies **nothing** exits 2 by
+default — "checked nothing" is not green. Pass `--allow-empty` only while scaffolding.
+Once placeholders are replaced with a real `expected.fixture`, assertions run for real
+and the scenario counts toward `verified`.
 
 ---
 

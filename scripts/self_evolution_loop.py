@@ -5,13 +5,21 @@ Wires the last mile of the maturity roadmap:
 
     skill_quality_score.upgrade_signal
         → root-cause selection (docs/failure-patterns* layers)
-        → golden regression gate (frontmatter bump/required checks + Layer-1/2 KB load)
+        → structural pre-PR gate (SKILL.md frontmatter required-fields + Layer-1 KB load)
         → FixProposal (conservative documentation-level remediation)
         → SelfHealPRWorkflow.run_workflow (branch → commit → PR → CI → merge)
 
 The generated change is deliberately conservative: append a remediation entry to
 the owning skill's ``references/troubleshooting.md``. Automatic code generation
 is out of scope for this phase; the PR carries the diagnosis for human review.
+
+Scope of the gate (read before extending it): ``default_golden_gate`` calls
+``validate_skills_frontmatter.main([])`` with an EMPTY argv, so it validates
+required fields across the whole corpus and does NOT run the ``--git-diff``
+version-bump branch. It also checks only Layer-1 flag KB load. It is a
+structural admission gate — it does not re-run the candidate skill, compare
+scores, or hold out a selection split. A candidate that passes it is
+well-formed, not proven better.
 
 CLI usage::
 
@@ -94,11 +102,22 @@ def _remediation_block(skill: str, pattern: dict[str, Any]) -> str:
 
 
 def default_golden_gate(root: Path) -> tuple[bool, str]:
-    """Regression gate that must pass BEFORE any PR is created.
+    """Structural admission gate that must pass BEFORE any PR is created.
 
-    1. Whole-repo SKILL.md frontmatter validation (bump/required fields).
+    1. Whole-repo SKILL.md frontmatter required-field validation.
+       ``main([])`` passes an empty argv, so the ``--git-diff`` version-bump
+       branch is NOT exercised here — only required fields are checked, and a
+       zero-skill corpus now FAILS rather than reporting "0 validated".
     2. Layer-1 flag KB loads (generated or hand-maintained fallback).
+
+    Deliberately NOT a performance gate: it never re-runs the candidate skill
+    and never compares candidate vs incumbent scores. See the module docstring.
+
+    ``root`` is accepted to satisfy the ``gate_fn`` injection contract (tests and
+    callers pass a root), but both checks resolve paths from their own module
+    roots, so it is intentionally unused here.
     """
+    del root  # part of the gate_fn(Path) contract; both checks resolve their own root
     import cli_param_validator
     import validate_skills_frontmatter
 

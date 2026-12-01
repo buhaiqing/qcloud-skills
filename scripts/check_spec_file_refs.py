@@ -9,6 +9,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 
 def extract_refs(md_text: str) -> list[tuple[str, int, str]]:
@@ -76,6 +77,8 @@ def main():
 
     n_files = len(md_files)
     n_missing = len(missing)
+    if not require_nonempty(n_files, "Markdown files", root):
+        sys.exit(1)
     print(f"\nSUMMARY: {n_files} file(s) checked, {n_missing} missing ref(s)")
     sys.exit(1 if missing else 0)
 

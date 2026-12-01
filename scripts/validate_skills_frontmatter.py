@@ -233,6 +233,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     skills = sorted(root.glob("qcloud-*/SKILL.md"))
+    if not skills:
+        # "0 files validated" is a false green: the caller (default_golden_gate in
+        # self_evolution_loop.py) treats rc==0 as "admitted", and an empty/redirected
+        # root would wave every candidate through while checking nothing (L32).
+        print(f"FAIL: no SKILL.md found under {root} (0 files validated is not a pass)")
+        return 1
     all_errs: list[str] = []
     all_warns: list[str] = []
     for skill in skills:

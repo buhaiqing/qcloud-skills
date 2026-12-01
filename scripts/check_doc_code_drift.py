@@ -9,6 +9,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from gate_inputs import require_nonempty
 
 EXEMPT_PATTERNS = [
     re.compile(r"#\s*(AUTHORITATIVE:|权威实现见|see\s+\S+:)", re.IGNORECASE),
@@ -92,6 +93,8 @@ def main():
             print(f"✓ {md_file.relative_to(root)}: 0 oversized blocks")
 
     n = len(drifted_files)
+    if not require_nonempty(len(md_files), "Markdown files", root):
+        sys.exit(1)
     print(f"\nSUMMARY: {n} file(s) with drift")
     sys.exit(1 if n else 0)
 
