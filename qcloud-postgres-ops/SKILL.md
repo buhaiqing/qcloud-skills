@@ -17,8 +17,8 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.1.0"
-  last_updated: "2026-07-08"
+  version: "1.2.0"
+  last_updated: "2026-12-01"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "https://cloud.tencent.com/document/api/409"
@@ -191,376 +191,30 @@ tccli postgres DescribeDBInstances --Limit 20
 | Data Migration | **High** | Data loss risk |
 | Backup Download | None | — |
 
-## Execution Flows
+## Execution Flows (Agent-Readable)
 
 Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Validate → Recover**. Do not skip phases.
 
+`cli_applicability: dual-path` requires both CLI and SDK paths. CLI is primary; use SDK when CLI is unavailable or incompatible.
+
 > **SDK Templates:** Code examples → [references/sdk-code-examples.md](references/sdk-code-examples.md)
 
-### Operation: Create Instance
+**Per-operation flows live in [`references/execution-flows.md`](references/execution-flows.md)** — that file is the single source of truth (TE-6). The flow for an operation is the `## Operation: <Name>` section for that operation, e.g. `Create Instance` → `## Operation: Create Instance`; safety-gated operations carry a ` (SAFETY GATE)` suffix on both the section heading and its `Pre-flight ... (Safety Gate)` heading.
 
-#### Pre-flight Checks
+### Safety-gated operations (MUST run the pre-flight gate first)
 
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| CLI | `tccli version` | Exit code 0 | Install CLI |
-| Credentials | Check env vars | Non-empty | HALT; configure env |
-| Region | `tccli postgres DescribeDBInstanceAttribute` | Valid region returned | Suggest valid region |
-| Spec availability | Query DescribeDBInstances for version | Requested spec on sale | Show available specs |
-| Quota/Price | `InquiryPriceCreateDBInstances` | Price returned | HALT; check limits |
+| Operation | Anchor | Gate |
+|---|---|---|
+| `Delete Instance` | [§ Delete Instance](references/execution-flows.md#operation-delete-instance-safety-gate) | Echo instance ID + name; explicit confirmation; retention-window warning; deletion-protection and dependency check |
+| `Restore Instance` | [§ Restore Instance](references/execution-flows.md#operation-restore-instance-safety-gate) | Confirm target instance + backup ID; warn restore overwrites current data; surface the recovery point |
+| `Modify Instance Spec` (`UpgradeDBInstance`) | [§ Modify Instance Spec](references/execution-flows.md#operation-modify-instance-spec-safety-gate) | Show current -> target spec; reject storage shrink; warn restart downtime; confirm |
+| `Account Management` — Create Account | [§ Account Management](references/execution-flows.md#operation-account-management-safety-gate) | Surface account name, host pattern and `Type`; warn on SuperAdmin + any-host; confirm |
+| `Account Management` — Reset Password | [§ Account Management](references/execution-flows.md#operation-account-management-safety-gate) | Echo account name; warn immediate effect on active connections; no superuser recovery path; confirm |
+| `Account Management` — Modify Account Privileges | [§ Account Management](references/execution-flows.md#operation-account-management-safety-gate) | Show BEFORE/AFTER privilege diff; warn running applications will fail on the next query; confirm |
 
-#### Execution — CLI (Primary Path)
+This table is an index only (TE-6): the canonical gate text is the matching `Pre-flight ... (Safety Gate)` section in [`references/execution-flows.md`](references/execution-flows.md), and the rule set is [`references/rubric.md`](references/rubric.md) §4. Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
-**Monthly (prepaid):**
-```bash
-tccli postgres CreateDBInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --Zone "{{user.zone}}" \
-  --DBVersion "{{user.db_version}}" \
-  --DBNodeSet '[{"Role":"Primary","Zone":"{{user.zone}}"},{"Role":"Standby","Zone":"{{user.zone}}"}]' \
-  --Memory 4 \
-  --Storage 100 \
-  --Period 1 \
-  --DBInstanceCount 1 \
-  --InstanceChargeType "prepaid"
-```
-
-**Hourly (postpaid):**
-```bash
-tccli postgres CreateDBInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
-  --Zone "{{user.zone}}" \
-  --DBVersion "{{user.db_version}}" \
-  --DBNodeSet '[{"Role":"Primary","Zone":"{{user.zone}}"},{"Role":"Standby","Zone":"{{user.zone}}"}]' \
-  --Memory 4 \
-  --Storage 100 \
-  --DBInstanceCount 1 \
-  --InstanceChargeType "postpaid"
-```
-
-Parameters:
-- `DBVersion`: 14, 15, 16 (verify available versions via `tccli postgres DescribeDBVersions`)
-- `Memory`/`Storage`: Memory in GB, Storage in GB
-- `DBNodeSet`: Primary + Standby nodes; Zone indicates placement
-- `DBInstanceCount`: Number of instances to create (default 1)
-- `Period`: months (1-12, 24, 36) — for prepaid only
-- `InstanceChargeType`: `prepaid` or `postpaid`
-- `AutoVoucher`: 1=use vouchers (optional)
-
-#### Execution — Python SDK (Fallback)
-
-
-#### Post-execution Validation
-
-1. Parse `{{output.deal_names}}` from response (`$.Response.DealNames`)
-2. Poll DescribeDBInstances until status=running:
-```bash
-for i in $(seq 1 120); do
-  STATUS=$(tccli postgres DescribeDBInstances --Filters '[{"Name":"db-instance-id","Values":["{{user.instance_id}}"]}]' | jq -r '.Response.DBInstanceSet[0].DBInstanceStatus')
-  [ "$STATUS" = "running" ] && break
-  sleep 5
-done
-```
-3. Report instance ID, VIP, port, version to user
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidParameterValue.SpecNotOnSale` | HALT | 0 | — | — | Use DescribeDBVersions and DescribeProductConfig to list available specs |
-| `InvalidParameterValue.ZoneClosed` | HALT | 0 | — | — | Choose a different AZ |
-| `InvalidParameterValue.PostPaidInstanceBeyondLimit` | HALT | 0 | — | — | Delete unused instances or switch to prepaid |
-| `InvalidParameterValue.PasswordRuleFailed` | HALT | 0 | — | — | Use 8-32 chars with letters, digits, special chars |
-| `InternalError.TradeError` | RETRY | 0 | — | — | Retry 3x with 5s backoff; escalate if persistent |
-| `LimitExceeded.TooManyRequests` | RETRY | 0 | — | — | Retry 3x with exponential backoff |
-| `AuthFailure` | HALT | 0 | — | — | HALT; check credentials and permissions |
-
-### Operation: Describe Instance
-
-#### Pre-flight Checks
-- Instance ID `{{user.instance_id}}` must be known
-
-#### Execution
-
-```bash
-tccli postgres DescribeDBInstances \
-  --Filters '[{"Name":"db-instance-id","Values":["{{user.instance_id}}"]}]'
-```
-
-SDK fallback:
-
-#### Present to User
-
-| Field | JSON Path | Description |
-|-------|-----------|-------------|
-| DBInstanceId | `$.Response.DBInstanceSet[0].DBInstanceId` | Instance ID |
-| DBInstanceName | `$.Response.DBInstanceSet[0].DBInstanceName` | Display name |
-| DBInstanceStatus | `$.Response.DBInstanceSet[0].DBInstanceStatus` | running/creating/isolated/deleted |
-| DBVersion | `$.Response.DBInstanceSet[0].DBVersion` | Engine version (14, 15, 16) |
-| Memory | `$.Response.DBInstanceSet[0].Memory` | Memory in GB |
-| Storage | `$.Response.DBInstanceSet[0].Storage` | Storage in GB |
-| Zone | `$.Response.DBInstanceSet[0].Zone` | Availability zone |
-| Vip | `$.Response.DBInstanceSet[0].Vip` | Internal IP |
-| Vport | `$.Response.DBInstanceSet[0].Vport` | Port (default 5432) |
-| CreateTime | `$.Response.DBInstanceSet[0].CreateTime` | Creation time |
-| NetworkAccess | `$.Response.DBInstanceSet[0].NetworkAccess` | Network information |
-| DBNodes | `$.Response.DBInstanceSet[0].DBNodes` | Node information |
-
-### Operation: Modify Instance Spec
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Instance exists | DescribeDBInstances | Status=running | HALT |
-| Current spec | DescribeDBInstances.Memory/Storage | Known current | Cannot compare |
-| Price | InquiryPriceUpgrade | Price returned | HALT |
-
-#### Execution
-
-```bash
-tccli postgres UpgradeDBInstance \
-  --DBInstanceId "{{user.instance_id}}" \
-  --Memory 8 \
-  --Storage 200
-```
-
-SDK fallback:
-
-#### Post-execution Validation
-
-1. Poll DescribeDBInstances until status=running
-2. Verify Memory and Storage fields reflect new values
-3. Inform user of updated spec
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidParameterValue.IllegalInstanceStatus` | HALT | 0 | — | — | Wait for instance to be in running state |
-| `LimitExceeded.TooManyRequests` | RETRY | 3 | exponential | — | Retry 3x with exponential backoff |
-| `FailedOperation.OperationNotAllowedInInstanceLocking` | HALT | 0 | — | — | Wait for lock release; retry 3x with 30s backoff |
-
-### Operation: Delete Instance (Safety Gate — High Risk)
-
-> **Destructive operation — irreversible after deletion.**
-
-#### Pre-flight (Safety Gate)
-
-- **MUST** obtain explicit confirmation: "Are you sure you want to delete instance `{{user.instance_name}}` (`{{user.instance_id}}`)? This is irreversible."
-- **MUST** remind user to take a backup first
-- **MUST** check deletion protection status
-
-#### Execution
-
-**Step 1: Isolate (postpaid)**
-```bash
-tccli postgres IsolateDBInstance \
-  --DBInstanceId "{{user.instance_id}}"
-```
-
-**Step 2: Offline delete (after isolation)**
-```bash
-tccli postgres DeleteDBInstance \
-  --DBInstanceId "{{user.instance_id}}"
-```
-
-#### Post-execution Validation
-
-1. Poll DescribeDBInstances until status=deleted or 404
-2. Confirm to user: "Instance `{{user.instance_name}}` has been permanently deleted."
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidParameterValue.NotFoundInstance` | HALT | 0 | — | — | Verify instance ID |
-| `InvalidParameterValue.IllegalInstanceStatus` | HALT | 0 | — | — | Wait for instance to reach running or isolated state |
-| `FailedOperation.DeletionProtectionEnabled` | HALT | 0 | — | — | Disable deletion protection first |
-
-### Operation: Backup Instance
-
-#### Execution — Manual Backup
-
-```bash
-tccli postgres CreateBackup \
-  --DBInstanceId "{{user.instance_id}}" \
-  --BackupType "physical" \
-  --BackupName "manual-backup-$(date +%Y%m%d)"
-```
-
-BackupType: `physical` (recommended) or `logical`.
-
-#### Check Backup Status
-
-```bash
-tccli postgres DescribeDBBackups \
-  --DBInstanceId "{{user.instance_id}}" \
-  --Limit 5 \
-  --Offset 0
-```
-
-#### Execution — Manual Backup (SDK Fallback)
-
-
-#### Post-execution Validation
-
-1. Capture `{{output.backup_id}}` from response
-2. Poll backup status:
-```bash
-for i in $(seq 1 60); do
-  STATUS=$(tccli postgres DescribeDBBackups --DBInstanceId "{{user.instance_id}}" --Limit 1 | jq -r '.Response.BackupList[0].State')
-  [ "$STATUS" = "success" ] && break
-  [ "$STATUS" = "failed" ] && echo "Backup failed" && exit 1
-  sleep 10
-done
-```
-
-3. Add timeout guard: if loop exhausts 60 iterations, report "[ERROR] Backup timed out after 600s".
-
-### Operation: Restore Instance
-
-> **Reliability Pillar — Emergency Recovery:** Warn user: restore overwrites current data; suggest pre-restore backup.
-
-#### Pre-flight (Safety Gate)
-
-- **MUST** warn user: restore is destructive to current data
-- **MUST** confirm: target instance `{{user.instance_id}}`, backup ID `{{user.backup_id}}`
-
-#### Execution
-
-```bash
-# List available backups
-tccli postgres DescribeDBBackups --DBInstanceId "{{user.instance_id}}"
-
-# Restore from backup
-tccli postgres RestoreDBInstance \
-  --DBInstanceId "{{user.instance_id}}" \
-  --BackupId "{{user.backup_id}}"
-```
-
-#### Post-execution Validation
-
-1. Poll DescribeDBInstances until status=running
-2. Verify data access
-
-### Operation: Account Management
-
-#### Create Account
-
-```bash
-tccli postgres CreateAccount \
-  --DBInstanceId "{{user.instance_id}}" \
-  --UserName "{{user.account_name}}" \
-  --Password "{{user.password}}" \
-  --Type "Normal" \
-  --DBName "postgres"
-```
-
-Account types: `Normal` (default), `Admin`, `SuperAdmin`.
-
-#### Reset Password
-
-```bash
-tccli postgres ResetAccountPassword \
-  --DBInstanceId "{{user.instance_id}}" \
-  --UserName "{{user.account_name}}" \
-  --Password "{{user.new_password}}"
-```
-
-#### List Accounts
-
-```bash
-tccli postgres DescribeAccounts \
-  --DBInstanceId "{{user.instance_id}}"
-```
-
-#### Failure Recovery
-
-| Error Code | Action | Max Retries | Backoff | Delegate To | Recovery Hint |
-|------------|--------|-------------|---------|-------------|---------------|
-| `InvalidParameterValue.PasswordRuleFailed` | HALT | 8 | — | — | Use 8-32 chars with letters, digits, and special characters |
-| `InvalidParameterValue.NotFoundInstance` | HALT | 0 | — | — | Verify instance ID |
-
-### Operation: Parameter Management
-
-#### Describe Parameters
-
-```bash
-tccli postgres DescribeInstanceParameters \
-  --DBInstanceId "{{user.instance_id}}"
-```
-
-#### Modify Parameters
-
-```bash
-tccli postgres ModifyDBInstanceParameters \
-  --DBInstanceId "{{user.instance_id}}" \
-  --ParamList '[{"Name":"max_connections","Value":"200"},{"Name":"work_mem","Value":"4096"}]'
-```
-
-Common parameters: `max_connections`, `work_mem` (KB), `shared_buffers` (KB), `maintenance_work_mem` (KB), `effective_cache_size` (KB), `log_min_duration_statement` (ms).
-
-### Operation: Slow Log Diagnosis
-
-```bash
-# Get slow log list (7-day max range)
-tccli postgres DescribeSlowQueryList \
-  --DBInstanceId "{{user.instance_id}}" \
-  --StartTime "2026-05-24 00:00:00" \
-  --EndTime "2026-05-31 00:00:00"
-
-# Get slow log details
-tccli postgres DescribeSlowQueryDetail \
-  --DBInstanceId "{{user.instance_id}}" \
-  --StartTime "2026-05-24 00:00:00" \
-  --EndTime "2026-05-31 00:00:00"
-```
-
-### Operation: SSL/TLS Management
-
-```bash
-# Check SSL status
-tccli postgres DescribeDBInstanceSSL \
-  --DBInstanceId "{{user.instance_id}}"
-
-# Enable SSL
-tccli postgres ModifyDBInstanceSSL \
-  --DBInstanceId "{{user.instance_id}}" \
-  --SSLEnabled 1
-
-# Disable SSL
-tccli postgres ModifyDBInstanceSSL \
-  --DBInstanceId "{{user.instance_id}}" \
-  --SSLEnabled 0
-```
-
-### Operation: Read-only Replicas
-
-#### Create Read-only Replica
-
-```bash
-tccli postgres CreateReadOnlyGroup \
-  --MasterDBInstanceId "{{user.instance_id}}" \
-  --ReadOnlyGroupName "my-ro-group" \
-  --MinDelayEliminate 1 \
-  --DelayThreshold 10 \
-  --ReplayLatencyEliminate 1 \
-  --ReadOnlyMaxDelayTime 10
-```
-
-### Operation: Security Group Management
-
-```bash
-# Describe security group
-tccli postgres DescribeDBInstanceSecurityGroups \
-  --DBInstanceId "{{user.instance_id}}"
-
-# Modify security group bindings
-tccli postgres ModifyDBInstanceSecurityGroups \
-  --DBInstanceId "{{user.instance_id}}" \
-  --SecurityGroupIds '["sg-xxxxx"]'
-```
+Error handling per operation: see [`references/troubleshooting.md`](references/troubleshooting.md) and each flow's Failure Recovery.
 
 ## Error Code Reference
 
@@ -592,15 +246,15 @@ tccli postgres ModifyDBInstanceSecurityGroups \
 
 ### PG-specific safety rules
 
-> Full rules: [`references/rubric.md`](references/rubric.md) §4.
+> Full rules: [`references/rubric.md`](references/rubric.md) §4. This table is a summary only — the canonical rule text lives there and in each gated flow's `Pre-flight ... (Safety Gate)` section.
 
 | # | Ops | Gate (summary) |
 |---:|---|---|
-| 1 | `IsolateDBInstance` / `DeleteDBInstance` | ID + Name + Status echo + explicit confirmation + retention-window warning + dependency check |
-| 2 | `RestoreDBInstance` | Source `BackupId` named + `DescribeDBBackups` re-confirms; explicit data-overwrite warning |
-| 3 | `UpgradeDBInstance` | Show current → target spec; warn restart (30-60s downtime) |
-| 4 | `ResetAccountPassword` / `ModifyAccountPassword` | Account name echoed; warn immediate effect on active connections |
-| 5 | `CreateAccount` (wildcard `Host`) / `ModifyAccountPrivileges` (`REVOKE ALL`) | Surface account name + host pattern; warn running apps will fail on next query |
+| 1 | `IsolateDBInstance` / `DeleteDBInstance` | ID + Name + Status echo + explicit confirmation + retention-window warning + dependency check (replicas / consumers / sessions); batch runs DryRun first |
+| 2 | `RestoreDBInstance` | Source `BackupId` named + `DescribeDBBackups` re-confirms; explicit data-overwrite warning; surface the last successful backup time |
+| 3 | `UpgradeDBInstance` | Show current → target spec; reject storage shrink before the API call; warn restart (30-60s downtime); surface memory pressure on memory reduction; explicit confirmation |
+| 4 | `ResetAccountPassword` / `ModifyAccountPassword` | Account name echoed; warn immediate effect on active connections; superuser has no admin recovery path; explicit confirmation |
+| 5 | `CreateAccount` (wildcard `Host`) / `ModifyAccountPrivileges` (`REVOKE ALL`) | Surface account name + host pattern + `Type`; warn on SuperAdmin + any-host; privileges: show BEFORE/AFTER diff and warn running apps will fail on the next query |
 
 Missing any ⇒ **Safety = 0** ⇒ **ABORT**.
 
@@ -649,12 +303,19 @@ Error responses:
 > See [shared-boilerplate.md](../qcloud-skill-generator/SKILL.md#reference-directory).
 
 Core: `references/core-concepts.md`, `references/api-sdk-usage.md`, `references/cli-usage.md`, `references/troubleshooting.md`, `references/well-architected-assessment.md`, `references/rubric.md`, `references/prompt-templates.md`.
+Execution flows (single source of truth for per-operation steps): `references/execution-flows.md`.
 Optional: `references/monitoring.md`, `references/aiops-self-healing.md`, `references/finops-cost-optimization.md`.
 - [SecOps Security Operations](references/secops-security-operations.md) — Credential rotation, high-risk operations, compliance checklist
 
 ## Changelog
 
 > See `metadata.version` and `metadata.last_updated` in the frontmatter YAML.
+
+### 1.2.0 (2026-12-01)
+
+- Moved 12 per-operation execution flows to `references/execution-flows.md` (TE-6); SKILL.md now keeps a compact Agent-Readable index with safety-gate anchors.
+- `Reference Directory` now lists `references/execution-flows.md` as the single source of truth for per-operation steps.
+- Safety-gate coverage extended to every rubric §4 rule: `Modify Instance Spec` (rule 3), `Create Account` and `Reset Password` (rules 4-5), plus a new `Modify Account Privileges (REVOKE ALL)` sub-flow (rule 5). The SKILL.md tables are now index-only.
 
 ### Operational Best Practices (Enhanced)
 
