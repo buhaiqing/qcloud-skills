@@ -26,6 +26,19 @@ class CanonicalHookConstantTests(unittest.TestCase):
         self.assertIn("「", cl.CANONICAL_HOOK)
         self.assertIn("」", cl.CANONICAL_HOOK)
 
+    def test_template_tail_is_byte_identical_to_canonical_hook(self) -> None:
+        # Regression: template generator source drifted by one full-width
+        # paren (CADL）) while the linter enforced the ASCII form, so
+        # template-derived files failed lint and --fix appended a second hook.
+        template = (
+            _HERE.parent
+            / "qcloud-skill-generator"
+            / "references"
+            / "qcloud-skill-template.md"
+        )
+        text = template.read_text(encoding="utf-8")
+        self.assertEqual(cl._last_nonblank_line(text), cl.CANONICAL_HOOK)
+
 
 class LastNonblankLineTests(unittest.TestCase):
     def test_returns_terminator_when_file_ends_with_hook(self) -> None:

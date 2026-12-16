@@ -235,6 +235,9 @@ __marimo__/
 audit-results/
 .runtime/
 .pi-subagents/*
+# Per-run GCL handoff anchors (ephemeral coordination files, e.g. handoff/R0.md;
+# durable spec/plan belongs in docs/superpowers/specs/, run artifacts in .runtime/)
+handoff/
 
 # Eval / profiler cache (deepeval, langfuse, etc.)
 .deepeval/

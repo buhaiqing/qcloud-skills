@@ -202,6 +202,10 @@ Every operation: **Pre-flight → Execute (SDK/API and, when applicable, `tccli`
 
 **Preference hint:** When CLI does not support a specific operation, use Python SDK (`tencentcloud-sdk-python`) as fallback. CLI is preferred for coverage and simplicity; Python SDK is used for operations CLI does not expose.
 
+**Foreground execution (AX Ch.10):** Present the `tccli`/script command as the primary action — "Run the provided commands rather than manually editing files." Agents default to file editing and treat a command shown in prose as a spec to re-implement.
+
+**Plan invalidation, sparingly (AX Ch.10):** Where the agent's default manual path is wrong, state the concrete failure consequence ("Manually editing X alone will result in <failure>") instead of a suggestion ("consider using the CLI"). Use this only at the specific wrong turn; plan-breaking language everywhere becomes noise. Pin no SDK/CLI version in examples unless the version itself is the subject — use `@latest`/variables so retrieved examples do not anchor the agent on a stale version.
+
 > **TE-6:** `SKILL.md` must **not** inline a per-operation flow for every API — that makes the
 > always-loaded payload grow with the API count and duplicates
 > `references/execution-flows.md`. Per-operation content lives in
@@ -272,4 +276,4 @@ This skill participates in the **Generator-Critic-Loop (GCL)** pilot. See [templ
 
 ---
 
-> 任务完成后按根 AGENTS.md 的「复利资产沉淀机制 (CADL）」复盘并沉淀可复用资产。
+> 任务完成后按根 AGENTS.md 的「复利资产沉淀机制 (CADL)」复盘并沉淀可复用资产。
