@@ -20,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 # Tests reference internal helpers; import will fail until llm_critic exists.
 from gcl_runner import (
     _build_llm_config,
+    _call_llm_chat,
     _parse_llm_response,
     llm_critic,
 )
@@ -116,7 +117,7 @@ class LLMCRITICTest(unittest.TestCase):
         cfg = {"api_key": "sk-x", "base_url": "https://api.example.com/v1",
                "model": "gpt-4o-mini", "timeout": 30}
         fake_body = json.dumps(_ok_payload())
-        with mock.patch("gcl_runner._call_llm_chat", return_value=fake_body):
+        with mock.patch("gcl_runner._call_llm_chat_with_usage", return_value=(fake_body, None)):
             result = llm_critic(_generator(), "qcloud-cvm-ops",
                                 rubric_text="rubric",
                                 prompt_template="template",
@@ -132,7 +133,7 @@ class LLMCRITICTest(unittest.TestCase):
                                "traceability": 1, "spec_compliance": 1})
         payload["blocking"] = True
         fake_body = json.dumps(payload)
-        with mock.patch("gcl_runner._call_llm_chat", return_value=fake_body):
+        with mock.patch("gcl_runner._call_llm_chat_with_usage", return_value=(fake_body, None)):
             result = llm_critic(_generator(), "qcloud-cvm-ops",
                                 rubric_text="rubric",
                                 prompt_template="template",
@@ -144,7 +145,7 @@ class LLMCRITICTest(unittest.TestCase):
         """When LLM returns malformed JSON, fall back to structural_critic."""
         cfg = {"api_key": "sk-x", "base_url": "https://api.example.com/v1",
                "model": "gpt-4o-mini", "timeout": 30}
-        with mock.patch("gcl_runner._call_llm_chat", return_value="not valid json"):
+        with mock.patch("gcl_runner._call_llm_chat_with_usage", return_value=("not valid json", None)):
             result = llm_critic(_generator(), "qcloud-cvm-ops",
                                 rubric_text="rubric",
                                 prompt_template="template",
@@ -159,7 +160,7 @@ class LLMCRITICTest(unittest.TestCase):
         """When LLM call times out, fall back to structural_critic."""
         cfg = {"api_key": "sk-x", "base_url": "https://api.example.com/v1",
                "model": "gpt-4o-mini", "timeout": 30}
-        with mock.patch("gcl_runner._call_llm_chat",
+        with mock.patch("gcl_runner._call_llm_chat_with_usage",
                         side_effect=TimeoutError("LLM request timed out")):
             result = llm_critic(_generator(), "qcloud-cvm-ops",
                                 rubric_text="rubric",
@@ -177,7 +178,7 @@ class LLMCRITICTest(unittest.TestCase):
             call_count["n"] += 1
             raise TimeoutError("flaky")
 
-        with mock.patch("gcl_runner._call_llm_chat", side_effect=flaky):
+        with mock.patch("gcl_runner._call_llm_chat_with_usage", side_effect=flaky):
             result = llm_critic(_generator(), "qcloud-cvm-ops",
                                 rubric_text="r",
                                 prompt_template="t",
@@ -193,9 +194,9 @@ class LLMCRITICTest(unittest.TestCase):
         def capture(_cfg, system, user):
             captured["system"] = system
             captured["user"] = user
-            return json.dumps(_ok_payload())
+            return json.dumps(_ok_payload()), None
 
-        with mock.patch("gcl_runner._call_llm_chat", side_effect=capture):
+        with mock.patch("gcl_runner._call_llm_chat_with_usage", side_effect=capture):
             llm_critic(_generator(), "qcloud-cvm-ops",
                        rubric_text="RUBRIC_TEXT_HERE",
                        prompt_template="TEMPLATE_TEXT_HERE",
@@ -211,7 +212,7 @@ class LLMCRITICTest(unittest.TestCase):
                "base_url": "https://api.example.com/v1",
                "model": "gpt-4o-mini", "timeout": 30}
         fake_body = json.dumps(_ok_payload())
-        with mock.patch("gcl_runner._call_llm_chat", return_value=fake_body):
+        with mock.patch("gcl_runner._call_llm_chat_with_usage", return_value=(fake_body, None)):
             result = llm_critic(_generator(), "qcloud-cvm-ops",
                                 rubric_text="r", prompt_template="t",
                                 llm_config=cfg)
@@ -219,6 +220,54 @@ class LLMCRITICTest(unittest.TestCase):
         # Also check the suggested suggestions don't leak
         for s in result.get("suggestions", []):
             self.assertNotIn("sk-secret", s)
+
+
+class _FakeHTTPResponse:
+    """Minimal urlopen response double: context manager + read()."""
+
+    def __init__(self, body: bytes) -> None:
+        self._body = body
+
+    def __enter__(self) -> "_FakeHTTPResponse":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return self._body
+
+
+def _openai_body_with_usage() -> bytes:
+    body = {
+        "choices": [{"message": {"content": json.dumps(_ok_payload())}}],
+        "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18},
+    }
+    return json.dumps(body).encode("utf-8")
+
+
+class LLMUsageTest(unittest.TestCase):
+    """llm_critic surfaces provider usage; _call_llm_chat stays content-only."""
+
+    def test_llm_critic_captures_usage_from_response_body(self):
+        cfg = {"api_key": "sk-x", "base_url": "https://api.example.com/v1",
+               "model": "gpt-4o-mini", "timeout": 30}
+        fake_resp = _FakeHTTPResponse(_openai_body_with_usage())
+        with mock.patch("gcl_runner.urllib.request.urlopen", return_value=fake_resp):
+            result = llm_critic(_generator(), "qcloud-cvm-ops",
+                                rubric_text="r", prompt_template="t",
+                                llm_config=cfg)
+        self.assertEqual(result["_usage"]["prompt_tokens"], 11)
+        self.assertEqual(result["_usage"]["completion_tokens"], 7)
+        self.assertEqual(result["_usage"]["total_tokens"], 18)
+
+    def test_call_llm_chat_back_compat_returns_content_only(self):
+        cfg = {"api_key": "sk-x", "base_url": "https://api.example.com/v1",
+               "model": "gpt-4o-mini", "timeout": 30}
+        fake_resp = _FakeHTTPResponse(_openai_body_with_usage())
+        with mock.patch("gcl_runner.urllib.request.urlopen", return_value=fake_resp):
+            content = _call_llm_chat(cfg, "system", "user")
+        self.assertEqual(json.loads(content), _ok_payload())
 
 
 if __name__ == "__main__":

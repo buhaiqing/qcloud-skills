@@ -875,5 +875,67 @@ class TestCompressGeneratorForCritic(unittest.TestCase):
                            f"token saving {saving_pct:.1f}% < 50% target")
 
 
+class ProfileDeltaTests(unittest.TestCase):
+    def test_delta_on_shared_numeric_keys_only(self) -> None:
+        delta = gcl_runner.profile_delta(
+            {"accuracy": 0.5, "baseline_only": 1.0, "label": "bare"},
+            {"accuracy": 0.8, "profile_only": 0.2, "label": "x"},
+        )
+        self.assertEqual(set(delta), {"accuracy"})
+        self.assertEqual(delta["accuracy"]["baseline"], 0.5)
+        self.assertEqual(delta["accuracy"]["profile"], 0.8)
+        self.assertAlmostEqual(delta["accuracy"]["delta"], 0.3)
+
+
+class EmitEvidenceRecordTests(unittest.TestCase):
+    def _emit(self, trace: dict) -> dict:
+        tmp = tempfile.mkdtemp()
+        root = Path(tmp)
+        args = argparse.Namespace(skill="qcloud-cvm-ops", request="list instances")
+        gcl_runner.emit_evidence_record(root, trace, args, "run-1")
+        lines = (root / "audit-results" / "evidence-run-1.jsonl").read_text(
+            encoding="utf-8").strip().splitlines()
+        self.assertEqual(len(lines), 1)
+        return json.loads(lines[0])
+
+    def _scores(self) -> dict:
+        return {"correctness": 1, "safety": 1, "idempotency": 1,
+                "traceability": 1, "spec_compliance": 1}
+
+    def test_token_sum_wall_clock_and_profile_delta(self) -> None:
+        trace = {
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "finished_at": "2026-01-01T00:00:01.500000+00:00",
+            "baseline_scores": {"accuracy": 0.5, "baseline_only": 9},
+            "iterations": [
+                {"critic": {"scores": {**self._scores(), "accuracy": 0.8}},
+                 "_usage": {"prompt_tokens": 11, "completion_tokens": 7,
+                            "total_tokens": 18}},
+                {"critic": {"scores": {**self._scores(), "accuracy": 0.8},
+                            "_usage": {"prompt_tokens": 5, "completion_tokens": 7,
+                                       "total_tokens": 12}}},
+            ],
+        }
+        record = self._emit(trace)
+        self.assertEqual(record["budgets"]["context_tokens"], 30)
+        self.assertEqual(record["budgets"]["tool_calls"], 2)
+        self.assertEqual(record["budgets"]["wall_clock_ms"], 1500)
+        self.assertEqual(record["cost"]["tokens"], 30)
+        self.assertIsNone(record["cost"]["usd"])
+        self.assertEqual(record["cost"]["source"], "llm_usage_sum")
+        self.assertAlmostEqual(
+            record["profile_delta"]["accuracy"]["delta"], 0.3)
+        self.assertNotIn("baseline_only", record["profile_delta"])
+
+    def test_no_usage_yields_none_not_zero(self) -> None:
+        trace = {"iterations": [{"critic": {"scores": self._scores()}}]}
+        record = self._emit(trace)
+        self.assertIsNone(record["budgets"]["context_tokens"])
+        self.assertIsNone(record["budgets"]["wall_clock_ms"])
+        self.assertIsNone(record["cost"]["tokens"])
+        self.assertEqual(record["cost"]["source"], "unavailable")
+        self.assertIsNone(record["profile_delta"])
+
+
 if __name__ == "__main__":
     unittest.main()

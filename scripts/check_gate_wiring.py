@@ -150,6 +150,29 @@ def wiring_state(root: Path) -> tuple[list[Path], list[Path], set[str]]:
     # module stems, so normalize here.
     wired: set[str] = {Path(name).stem for name in invoked_scripts(root)} & stems
 
+    manifest_path = root / VALIDATION_MANIFEST
+    if manifest_path.is_file():
+        manifest = _load_yaml_mapping(manifest_path)
+        # Manifest-declared gates are wired *through* the manifest, but only for a
+        # surface that actually invokes scripts/run_gates.py: a gate declared
+        # `runs_in: [ci]` in a repo whose CI never runs the manifest is not wired,
+        # it is just declared.
+        consuming = {
+            surface
+            for surface in SURFACES
+            if "run_gates.py" in _surface_scripts(root, surface)
+        }
+        if consuming:
+            for ref, runs_in in _manifest_gate_scripts(manifest).values():
+                if set(runs_in) & consuming:
+                    wired.add(Path(ref).stem)
+        # Manifest-declared `tools:` are human-invoked entry points: the
+        # manifest declaration IS their recorded caller (W5 philosophy), so
+        # they seed wiring regardless of surfaces. Their library imports then
+        # wire through the closure below.
+        for ref in _manifest_tool_scripts(manifest):
+            wired.add(Path(ref).stem)
+
     # Transitive closure over bare-name imports of wired scripts.
     edges = {stem: bare_imports(scripts_dir / f"{stem}.py", stems) for stem in stems}
     growing = True
@@ -161,22 +184,6 @@ def wiring_state(root: Path) -> tuple[list[Path], list[Path], set[str]]:
                     wired.add(target)
                     growing = True
 
-    # Manifest-declared gates are wired *through* the manifest, but only for a
-    # surface that actually invokes scripts/run_gates.py: a gate declared
-    # `runs_in: [ci]` in a repo whose CI never runs the manifest is not wired,
-    # it is just declared.
-    consuming = {
-        surface
-        for surface in SURFACES
-        if "run_gates.py" in _surface_scripts(root, surface)
-    }
-    if consuming:
-        manifest_path = root / VALIDATION_MANIFEST
-        if manifest_path.is_file():
-            manifest = _load_yaml_mapping(manifest_path)
-            for ref, runs_in in _manifest_gate_scripts(manifest).values():
-                if set(runs_in) & consuming:
-                    wired.add(Path(ref).stem)
     return surfaces, scripts, wired
 
 
@@ -208,6 +215,13 @@ def check_dead_gates(root: Path, scripts: list[Path], wired: set[str]) -> list[s
 _ZERO_WIRING_EXEMPT_STEMS: frozenset[str] = frozenset({
     "__init__",
     "conftest",
+    # Test-covered libraries with spec/skill-side references but no automation
+    # caller by design (W5 triage 2026-12-16): agent_slo is a named component
+    # in docs/gcl-spec.md; negotiation is referenced by qcloud-vpn-ops docs
+    # and assets/shared/tcloud_cli_flags.json. Revisit if either gains a
+    # production caller (then remove the exemption, closure will wire it).
+    "agent_slo",
+    "negotiation",
 })
 
 
@@ -269,6 +283,29 @@ def _manifest_gate_scripts(manifest: dict[str, object]) -> dict[str, tuple[str, 
         refs = SCRIPT_REF.findall(command)
         if refs:
             out[name] = (refs[0], tuple(str(s) for s in runs_in))
+    return out
+
+
+def _manifest_tool_scripts(manifest: dict[str, object]) -> list[str]:
+    """Script refs declared under `tools:` (human-invoked entry points).
+
+    Mirrors `_manifest_gate_scripts` parsing; a missing `tools:` section is a
+    config error (the key is part of the manifest contract), while an empty
+    list simply declares no tools.
+    """
+    entries = manifest.get("tools")
+    if not isinstance(entries, list):
+        raise ConfigError("`tools:` must be a list of {name, command, reason}")
+    out: list[str] = []
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise ConfigError(f"tools[{index}] must be a mapping")
+        command = entry.get("command")
+        if not isinstance(command, str):
+            raise ConfigError(f"tools[{index}] needs a string `command`")
+        refs = SCRIPT_REF.findall(command)
+        if refs:
+            out.append(refs[0])
     return out
 
 

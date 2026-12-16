@@ -319,6 +319,30 @@ class W2ManifestTests(CheckerTestCase):
         self.assertIn("surface_specific", result.stderr)
 
 
+class W5ToolsDeclarationTests(CheckerTestCase):
+    def test_tools_declaration_wires_entry_and_its_library_import(self) -> None:
+        # Regression (2026-12-16 W5 triage): a human-invoked entry point
+        # declared under manifest `tools:` has its recorded caller there, so
+        # W5 stays silent for it — and for the library it imports (closure).
+        self.repo.add_script("manual_tool.py", "import manual_lib\n")
+        self.repo.add_script("manual_lib.py", "VALUE = 1\n")
+        self.repo.set_manifest(
+            gates={"base_gate": "python3 scripts/base_gate.py"},
+            tools={
+                "base_tool": "python3 scripts/base_tool.py",
+                "manual_tool": "python3 scripts/manual_tool.py",
+            },
+        )
+        result = self.run_checker()
+        self.assert_clean(result)
+        self.assert_no_w5(result)
+
+    def test_undeclared_entry_still_fires_w5(self) -> None:
+        self.repo.add_script("orphan_tool.py", '"""Orphan."""\n')
+        result = self.run_checker()
+        self.assertIn("W5 scripts/orphan_tool.py", result.stdout)
+
+
 class W4SurfaceTests(CheckerTestCase):
     def test_w4_fires_when_surface_runs_an_undeclared_script(self) -> None:
         self.repo.add_script("extra.py", '"""Runs in the Makefile but nobody declared it."""\n')

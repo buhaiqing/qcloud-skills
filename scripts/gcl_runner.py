@@ -457,12 +457,41 @@ def _build_llm_config() -> dict[str, Any] | None:
     }
 
 
-def _call_llm_chat(
+def _normalize_usage(raw: Any) -> dict[str, int | None] | None:
+    """Normalize an OpenAI ``usage`` object to int fields.
+
+    Returns None when ``raw`` is not a dict. When present, all three
+    canonical keys are always returned; a missing or non-numeric field
+    becomes None for that field (never omitted), so callers can rely on
+    a stable shape.
+    """
+    if not isinstance(raw, dict):
+        return None
+
+    def _int_or_none(key: str) -> int | None:
+        value = raw.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        return int(value)
+
+    return {
+        "prompt_tokens": _int_or_none("prompt_tokens"),
+        "completion_tokens": _int_or_none("completion_tokens"),
+        "total_tokens": _int_or_none("total_tokens"),
+    }
+
+
+def _call_llm_chat_with_usage(
     llm_config: dict[str, Any],
     system_prompt: str,
     user_prompt: str,
-) -> str:
-    """Call OpenAI-compatible chat completion API; return raw response body string.
+) -> tuple[str, dict[str, int | None] | None]:
+    """Call OpenAI-compatible chat completion API.
+
+    Returns ``(content, usage)`` where ``content`` is the assistant
+    message content (or the raw body for non-OpenAI-shaped responses)
+    and ``usage`` is the normalized ``usage`` object from the response
+    body, or None when the provider returned none.
 
     Raises urllib.error.URLError / TimeoutError on network failures.
     """
@@ -489,10 +518,28 @@ def _call_llm_chat(
     # OpenAI format: response.choices[0].message.content
     try:
         parsed = json.loads(body)
-        return parsed["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, json.JSONDecodeError):
+    except json.JSONDecodeError:
+        return body, None
+    usage = _normalize_usage(parsed.get("usage") if isinstance(parsed, dict) else None)
+    try:
+        return parsed["choices"][0]["message"]["content"], usage
+    except (KeyError, IndexError, TypeError):
         # Some providers return raw JSON; fall through
-        return body
+        return body, usage
+
+
+def _call_llm_chat(
+    llm_config: dict[str, Any],
+    system_prompt: str,
+    user_prompt: str,
+) -> str:
+    """Call OpenAI-compatible chat completion API; return message content only.
+
+    Back-compatible wrapper around ``_call_llm_chat_with_usage`` for
+    existing callers/tests that only need the content string.
+    """
+    content, _usage = _call_llm_chat_with_usage(llm_config, system_prompt, user_prompt)
+    return content
 
 
 def _parse_llm_response(body: str) -> dict[str, Any]:
@@ -633,13 +680,16 @@ def llm_critic(
     last_exc: Exception | None = None
     for attempt in range(2):  # initial + 1 retry
         try:
-            body = _call_llm_chat(llm_config, system_prompt, user_prompt)
+            body, usage = _call_llm_chat_with_usage(llm_config, system_prompt, user_prompt)
             parsed = _parse_llm_response(body)
             # Validate shape; on invalid shape, fall through to fallback
             errs = validate_critic_payload(parsed)
             if errs:
                 last_exc = ValueError("; ".join(errs))
                 continue
+            if usage is not None:
+                # Normalized shape: all three keys, ints or per-field None.
+                parsed["_usage"] = usage
             return parsed
         except (TimeoutError, urllib.error.URLError, json.JSONDecodeError, ValueError) as e:
             last_exc = e
@@ -947,6 +997,80 @@ def record_file_change(trace_id: str, file_path: str, root: Path | None = None) 
     path.write_text(json.dumps(trace, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def profile_delta(baseline: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
+    """Per-key lift/drag of ``profile`` scores versus ``baseline`` scores.
+
+    Only keys present in both dicts with numeric (non-bool) values on
+    both sides are included; each entry is
+    ``{"baseline": b, "profile": p, "delta": p - b}``. Non-shared or
+    non-numeric keys are ignored.
+    """
+    if not isinstance(baseline, dict) or not isinstance(profile, dict):
+        return {}
+    delta: dict[str, Any] = {}
+    for key, base_val in baseline.items():
+        if key not in profile:
+            continue
+        prof_val = profile[key]
+        if isinstance(base_val, bool) or isinstance(prof_val, bool):
+            continue
+        if not isinstance(base_val, (int, float)) or not isinstance(prof_val, (int, float)):
+            continue
+        delta[key] = {
+            "baseline": base_val,
+            "profile": prof_val,
+            "delta": prof_val - base_val,
+        }
+    return delta
+
+
+def _trace_token_total(trace: dict[str, Any]) -> int | None:
+    """Sum ``total_tokens`` over iterations carrying ``_usage``.
+
+    ``_usage`` may live on the iteration or on its ``critic`` payload
+    (the shape ``llm_critic`` returns). Returns None when no iteration
+    carries a numeric ``total_tokens`` (unknown, not zero).
+    """
+    total = 0
+    found = False
+    for iteration in trace.get("iterations") or []:
+        if not isinstance(iteration, dict):
+            continue
+        critic = iteration.get("critic") if isinstance(iteration.get("critic"), dict) else {}
+        usage = iteration.get("_usage") or critic.get("_usage")
+        if not isinstance(usage, dict):
+            continue
+        value = usage.get("total_tokens")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        found = True
+        total += int(value)
+    return total if found else None
+
+
+def _trace_wall_clock_ms(trace: dict[str, Any]) -> int | None:
+    """Elapsed milliseconds from trace ``started_at``/``finished_at`` ISO stamps.
+
+    Returns None when either stamp is missing or unparseable.
+    """
+    def _parse(value: Any) -> datetime | None:
+        if not isinstance(value, str) or not value:
+            return None
+        try:
+            return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    started = _parse(trace.get("started_at"))
+    finished = _parse(trace.get("finished_at"))
+    if started is None or finished is None:
+        return None
+    try:
+        return int(round((finished - started).total_seconds() * 1000))
+    except TypeError:  # mixed naive/aware stamps
+        return None
+
+
 def emit_evidence_record(root: Path, trace: dict[str, Any], args: argparse.Namespace, run_id: str,
                          pf: dict[str, Any] | None = None) -> None:
     """Additive EvidenceRecord side-emit (KPI pipeline). Does NOT replace persist_trace.
@@ -964,6 +1088,8 @@ def emit_evidence_record(root: Path, trace: dict[str, Any], args: argparse.Names
         masked = mask_trace(trace)
         destructive = bool(pf.get("destructive")) if pf else False
         token_bound = bool(pf.get("token_bound")) if pf else False
+        token_total = _trace_token_total(trace)
+        scores = _final_scores(trace)
         record = {
             "skill": args.skill,
             "run_id": run_id,
@@ -980,10 +1106,18 @@ def emit_evidence_record(root: Path, trace: dict[str, Any], args: argparse.Names
                        "leak_checked": True},
             "provenance": {"source": "gcl_runner", "tool": "tccli",
                            "captured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")},
-            "budgets": {"context_tokens": 0, "tool_calls": len(trace.get("iterations", [])),
-                        "wall_clock_ms": 0},
-            "cost": {"tokens": 0, "usd": None},
-            "scores": _final_scores(trace),
+            "budgets": {"context_tokens": token_total,
+                        "tool_calls": len(trace.get("iterations") or []),
+                        "wall_clock_ms": _trace_wall_clock_ms(trace)},
+            # No pricing source available, so usd stays None; source says
+            # whether tokens came from real LLM usage or are unavailable.
+            "cost": {"tokens": token_total, "usd": None,
+                     "source": "llm_usage_sum" if token_total is not None else "unavailable"},
+            "scores": scores,
+            "profile_delta": (
+                profile_delta(trace.get("baseline_scores"), scores)
+                if trace.get("baseline_scores") else None
+            ),
         }
         out = _audit_dir(root) / f"evidence-{run_id}.jsonl"
         record = {**record, "span_id": f"{run_id}:{args.skill}"}
@@ -1322,6 +1456,9 @@ def cmd_run(args: argparse.Namespace) -> int:
                     "decision": decision,
                 }
             )
+            if critic.get("_usage"):
+                trace["iterations"][-1]["_usage"] = critic["_usage"]
+                trace["iterations"][-1]["critic"]["_usage"] = critic["_usage"]
     
             if decision == "SAFETY_FAIL":
                 trace["final"] = {
