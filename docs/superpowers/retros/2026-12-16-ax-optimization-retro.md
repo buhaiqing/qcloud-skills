@@ -53,3 +53,13 @@
 - R2 修复：rubric.yaml 同步新命令、graders.yaml 转 harness items[] 并产出 graders/R2.yaml（overall=pass）、T7/T8 重划 llm_judge+证据路径、outcome backfill=OUTCOME_RECORDED、T5T6 加固为字段级断言、harness R3 overall=pass。
 - R3 结论（MAX_ITER=3 触顶前收口）：双 Critic 均 SATISFIED。R2A：blockers=0 majors=0 minors=3 unverified=1；R2B：两 BLOCKER 已修。接受的 MINOR：T2 diffstat 对等计数内容篡改盲区（rubric 口径即 diffstat 范围）、语义空壳 spec 可过字符串 grader、sequential-thinking 仅索引（逐字稿在 session history）。
 - Slice A/B/C 处置：A→模板前景化指引（FIXED）；B→eval_queries 33/33 合格无修、其余 readout 缺口记录待专项；C→F1 已修、F2 记录待专项。
+
+## 后续专项（同日续作，用户指示两仓提交后继续修）
+
+- ❌ 41 条 W5 死脚本：分三类处置——仅自引用脚本（8 个入口 + 4 个测试覆盖库连同其测试，共 16 文件）删除；有外部引用的入口脚本（24 个）声明进 manifest `tools:`；2 个有 spec/技能侧引用的测试库（agent_slo、negotiation）列豁免并注明复访条件。
+  ✅ 规则：脚本必须有记录在案的调用方；manifest `tools:` 声明即记录（checker 在闭包前以声明为种子）；无任何外部引用的脚本不予声明、直接删除。
+  复算：`python3 scripts/check_gate_wiring.py` → exit 0「86/162 wired」；`pytest scripts/check_gate_wiring_test.py` → 36 passed（含 tools 声明回归测试）；`check_test_collection` → 1061 ≥ floor 981。
+- ❌ gcl_runner evidence 成本全零占位（tokens=0、wall_clock=0）：LLM 响应的 usage 在 `_call_llm_chat` 被丢弃。
+  ✅ 规则：成本字段只能来自真实 usage 聚合，无数据时为 null + source=unavailable，禁止假零；lift/drag 仅在 trace 带 baseline_scores 时计算，缺失为 null。
+  复算：`pytest scripts/gcl_runner_llm_critic_test.py scripts/gcl_runner_test.py` → 100 passed（usage 11+7=18、双路 _usage 求和、profile_delta 0.5→0.8 Δ=0.3、无 usage 时 cost.tokens=None）。
+  处置：已修（`_call_llm_chat_with_usage`/`_normalize_usage`/`profile_delta`/`_trace_token_total`/`_trace_wall_clock_ms`）。

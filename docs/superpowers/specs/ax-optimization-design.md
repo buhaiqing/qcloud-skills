@@ -36,6 +36,11 @@ needs product-owner decision / conflicts with dirty tree).
 - [x] Phase 4 Verify: repo validators on changed files; graders T1–T5T6 rerun (harness R3 overall=pass)
 - [x] Phase 5 Compound: Principle 0a retro (4 layers) + CADL landing (retro=self, dedup grep empty); outcome backfill dec-59b33aa50c3f = OUTCOME_RECORDED
 
+## 后续专项结果（2026-12-16 续作）
+
+- W5 41 死脚本：checker 以 manifest `tools:` 为种子（闭包前）；24 入口声明 tools、16 文件删除（8 自引用入口 + 4 测试库及测试）、2 库豁免注明（agent_slo/negotiation）。`check_gate_wiring` exit 0（86/162）。
+- gcl_runner readout：捕获 LLM usage 真实聚合 cost/budgets（无数据 null，禁假零），`profile_delta` 对 bare baseline_scores 计算 lift/drag。测试 100 passed。
+
 ## Self-check
 
 ```python
