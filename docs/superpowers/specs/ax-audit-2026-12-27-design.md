@@ -1,0 +1,113 @@
+# AX Static Audit + Gate Robustness — Design & Plan (2026-12-27)
+
+> Scope: run the first **static AX (Agent Experience) audit** of this repo
+> against `skill://ax-eval` (36 checks, 6 dimensions), then fix only the
+> evidence-backed, low-risk items — including two manifest gates that are
+> red on `main` for reasons unrelated to this round.
+> Reference rubric: `~/.agents/skills/ax-eval/references/rubric.json`
+> (version 2026.12.16.1). Scoring is deterministic (`ax_score.py`); the LLM
+> never computes a total.
+
+## Background
+
+- The repo is a collection of 39 agent-facing skills (38 ops skills +
+  `qcloud-skill-generator`) plus a quality-gate harness under `scripts/`.
+  It has never been audited against the AX rubric, so every AX dimension is
+  currently unmeasured (`unknown`), not "absent".
+- `make gates` is **red on `main`** for two manifest gates:
+  1. `test_collection` — the gate shells out to `pytest --collect-only`; on a
+     machine with a broken third-party pytest plugin the collection subprocess
+     dies and the gate exits 2 ("could not measure"). The repo's own suite
+     uses no third-party plugin (no `pytest.mark.*` anywhere; only stdlib
+     fixtures), so the gate's measurement depends on an unrelated part of the
+     developer's environment.
+  2. `reflexion_efficacy` — `runs_with_injection=0`, i.e. the corpus it
+     grades is empty. Needs root-cause work: is the producer wired into any
+     surface, or is the gate un-satisfiable on a clean checkout?
+- Dirty-tree files owned by another workstream (do not touch):
+  `qcloud-agsx-ops/SKILL.md`, `qcloud-agsx-ops/references/error-reference.md`,
+  `qcloud-agsx-ops/references/prompt-templates.md`
+  (baseline `3 files changed, 72 insertions(+), 19 deletions(-)`).
+
+## Audit scope (AX S1)
+
+| Field | Value |
+|---|---|
+| repo | `qcloud-skills` @ `main` (commit `9fb3b43`) |
+| included | `README.md`, `AGENTS.md`, `docs/`, `scripts/`, `assets/shared/`, all `qcloud-*/SKILL.md` + `references/` + `assets/` |
+| excluded | `audit-results/` (gitignored runtime output), `.runtime/` (local artifacts), the dirty agsx files above |
+| mode | `static` — dynamic checks (P5 E4 E6 E7 C5 C6 C7 C8 M3 M4 M5 M6 A4 K3 K4) must be `unknown` |
+| agent profile | harness `omp` (herdr panes), model `minimax-cn/MiniMax-M3.1-Flash`, OS darwin 27.2.0 arm64, extensions: none; tccli not installed (no live API evidence) |
+
+## Fix-selection criteria (all must hold)
+
+1. **Evidence** — `file:line` + an exact recompute command, with the
+   denominator stated. No claim without a disk artifact.
+2. **Playbook anchor** — a chapter/section of the AX Practitioner Playbook
+   plus the rubric check id it serves.
+3. **Leverage** — affects agent discovery / invocation / application, or gate
+   trustworthiness; not cosmetic wording.
+4. **Risk** — disjoint files; the dirty agsx files stay untouched; a gate's
+   *criterion* is never relaxed to turn red green (a broken gate is fixed at
+   the root cause, with a negative control).
+5. **Verifiable** — an existing repo validator covers the change, or a
+   deterministic check is added with a red-before / green-after pair.
+
+Rejected items are listed in the retro with the reason (no evidence / needs
+an owner decision / conflicts with the dirty tree).
+
+## Plan
+
+- [x] Phase 0 Baseline: `make gates` + per-gate run, failure modes recorded
+- [x] Phase 1 Evidence: 3 herdr panes (P+E / C+A / M+K), read-only, JSON replies
+- [x] Phase 2 Score: merge pane JSON into `audit.json`, `ax_score.py --format md`
+- [x] Phase 3 Report: 10-section AX report + scorecard, agent profile stamped
+- [x] Phase 4 Fix: F1 gate isolation (+negative control), F2 reflexion gate root cause, F3+ AX-selected fixes
+- [x] Phase 5 Review: `ocr delegate` review of the diff; Critical/High fixed same round
+- [x] Phase 6 Verify + compound: `make gates` green, pytest green, ruff clean, Principle 0a retro, CADL landing
+
+## Self-check
+
+```python
+# AUTHORITATIVE: spec self-check for this audit round (deterministic, repo-local).
+import json, subprocess, sys
+
+errors = []
+# 1. AX audit stays static: every dynamic check is unknown.
+audit = json.load(open("docs/superpowers/audits/2026-12-27-ax-audit.json"))
+dynamic = {"P5", "E4", "E6", "E7", "C5", "C6", "C7", "C8",
+           "M3", "M4", "M5", "M6", "A4", "K3", "K4"}
+verdicts = {c["id"]: c["verdict"] for c in audit["checks"]}
+for cid in dynamic:
+    if verdicts.get(cid) != "unknown":
+        errors.append(f"{cid}: dynamic check must be unknown in static mode")
+
+# 2. The audit covers every rubric check exactly once.
+rubric = json.load(open(
+    "/Users/bohaiqing/.agents/skills/ax-eval/references/rubric.json"))
+expected = {c["id"] for d in rubric["dimensions"] for c in d["checks"]}
+if set(verdicts) != expected:
+    errors.append(f"audit check set mismatch: {set(verdicts) ^ expected}")
+
+# 3. Scoring is reproducible and the tree is green.
+scored = subprocess.run(
+    [sys.executable, "/Users/bohaiqing/.agents/skills/ax-eval/scripts/ax_score.py",
+     "--audit", "docs/superpowers/audits/2026-12-27-ax-audit.json", "--format", "json"],
+    capture_output=True, text=True)
+if scored.returncode != 0:
+    errors.append(f"ax_score failed: {scored.stderr[-400:]}")
+
+gates = subprocess.run(["make", "gates"], capture_output=True, text=True)
+if gates.returncode != 0:
+    errors.append(f"make gates red: {gates.stdout[-400:]}")
+
+assert not errors, errors
+```
+
+## Artifacts
+
+| Artifact | Path |
+|---|---|
+| AX audit input | `docs/superpowers/audits/2026-12-27-ax-audit.json` |
+| AX report (10 sections) | `docs/superpowers/audits/2026-12-27-ax-audit-report.md` |
+| Principle 0a retro | `docs/superpowers/retros/2026-12-27-ax-audit-retro.md` |

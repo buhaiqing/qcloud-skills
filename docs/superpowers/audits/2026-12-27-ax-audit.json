@@ -1,0 +1,510 @@
+{
+  "schema_version": "1.1",
+  "audit_id": "qcloud-skills-ax-static-2026-12-27",
+  "audited_at": "2026-12-27",
+  "rubric_version": "2026.12.16.1",
+  "tool_version": "0.5.1",
+  "project": {
+    "name": "qcloud-skills",
+    "commit": "9fb3b43",
+    "scope": [
+      "README.md",
+      "AGENTS.md",
+      "docs/",
+      "scripts/",
+      "assets/shared/",
+      "qcloud-*/SKILL.md",
+      "qcloud-*/references/",
+      "qcloud-*/assets/",
+      ".github/workflows/"
+    ],
+    "excluded": [
+      "audit-results/ (gitignored)",
+      " .runtime/",
+      "qcloud-agsx-ops/SKILL.md",
+      "qcloud-agsx-ops/references/error-reference.md",
+      "qcloud-agsx-ops/references/prompt-templates.md (pre-existing dirty)"
+    ]
+  },
+  "agent_profile": {
+    "harness": "omp + herdr pane subagents (ax-eval static audit)",
+    "model": "minimax-cn/MiniMax-M3.1-Flash (main) / omp pane default (scouts)",
+    "os": "darwin 27.2.0 arm64",
+    "extensions": []
+  },
+  "mode": "static",
+  "checks": [
+    {
+      "id": "P1",
+      "verdict": "pass",
+      "evidence": "README.md:1 ; README.md:30 ; README.md:90 ; AGENTS.md:1",
+      "note": "README.md is the repo entry index (skill inventory + quick start), plain markdown fetchable at https://github.com/buhaiqing/qcloud-skills (no JS/login). No llms.txt/OpenAPI/MCP manifest."
+    },
+    {
+      "id": "P2",
+      "verdict": "pass",
+      "evidence": "README.md:30 ; README.md:114 ; README.md:128",
+      "note": "Skill inventory maps product/task capabilities to skill names; Quick start gives ordered first steps (install tccli, export credentials, reference SKILL.md, follow GCL)."
+    },
+    {
+      "id": "P3",
+      "verdict": "fail",
+      "evidence": "README.md:1 ; README_CN.md:1 ; qcloud-cvm-ops/SKILL.md:19",
+      "note": "P3.1 and P3.2 both fail.",
+      "subrequirements": {
+        "P3.1": {
+          "verdict": "fail",
+          "evidence": "README.md:1 ; README_CN.md:1 ; qcloud-cvm-ops/SKILL.md:19",
+          "note": "Per-skill metadata.version/last_updated exists on all 38 qcloud-*/SKILL.md files, but the entry pages README.md and README_CN.md state no version or release line at the top."
+        },
+        "P3.2": {
+          "verdict": "fail",
+          "evidence": "README.md:28 ; README_CN.md:1 ; 38 (qcloud-* dirs with SKILL.md, repo tree, 2026-12-27)",
+          "note": "Translated README_CN.md carries no staleness mark or version/date line; both README.md and README_CN.md omit 4 shipped skills (qcloud-apigw-ops, qcloud-copilot, qcloud-tdmq-ops, qcloud-vpn-ops) with no staleness signal."
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "[evidence invalid after sanitization; demoted from fail] tccli help prints usage and valid choices only, no canonical docs URL; no near-miss 404 redirect config exists in the repo. The docs URL is discoverable only via README.md:117 / SKILL.md links."
+    },
+    {
+      "id": "P5",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "P6",
+      "verdict": "fail",
+      "evidence": "rg -c 'selection.rate|propensity' .github/workflows/ Makefile assets/shared/validation_commands.yaml -> rc=1 ; .github/workflows/validate-skills.yml:97 ; .github/workflows/validate-skills.yml:158",
+      "note": "Release gates cover lint, frontmatter, manifest, KPI, and an informational quality score; no selection-rate tracking or regression gate exists."
+    },
+    {
+      "id": "E1",
+      "verdict": "unknown",
+      "evidence": "README.md:114 ; README.md:116 ; README.md:123 ; README.md:128",
+      "note": "Static audit cannot execute the pass condition (a fresh agent run completing the quickstart without human input). Quick start requires human-supplied TENCENTCLOUD_SECRET_ID/KEY and no install command for tccli/Ruff; no TTY prompt found in scripts (`rg -c 'input\\(' scripts/ -g '!*_test.py' -> rc=1`)."
+    },
+    {
+      "id": "E2",
+      "verdict": "fail",
+      "evidence": "qcloud-cvm-ops/references/cli-usage.md:39 ; tccli cvm NonExistentAction -> rc=252 ; scripts/gcl_runner.py:1604",
+      "note": "E2.3 and E2.5 fail.",
+      "subrequirements": {
+        "E2.1": {
+          "verdict": "pass",
+          "evidence": "rg -c 'input\\(' scripts/ -g '!*_test.py' -> rc=1 ; qcloud-cvm-ops/references/cli-usage.md:25 ; qcloud-cvm-ops/references/cli-usage.md:36",
+          "note": "No interactive input() call in non-test scripts; credentials and parameters are supplied via env/flags."
+        },
+        "E2.2": {
+          "verdict": "pass",
+          "evidence": "qcloud-cvm-ops/references/cli-usage.md:39 ; qcloud-cvm-ops/references/cli-usage.md:40 ; python3 scripts/run_gates.py --help -> rc=0",
+          "note": "tccli emits structured JSON by default (documented in cli-usage.md), and gate scripts offer --json machine-readable output."
+        },
+        "E2.3": {
+          "verdict": "fail",
+          "evidence": "tccli cvm NonExistentAction -> rc=252 ; rg -c '252|255|exit code' docs/gcl-spec.md qcloud-cvm-ops/references/troubleshooting.md qcloud-cvm-ops/references/cli-usage.md AGENTS.md README.md -> rc=1",
+          "note": "tccli returns 252 consistently for invalid choice/flag, but no repo document lists or documents these exit codes (only 'tccli exit code captured' in qcloud-cvm-ops/references/rubric.md:89)."
+        },
+        "E2.4": {
+          "verdict": "pass",
+          "evidence": "tccli help -> rc=0 ; python3 scripts/validate_local.py --help -> rc=0 ; python3 scripts/run_gates.py --help -> rc=0",
+          "note": "tccli help enumerates services/actions; validate_local.py --list and run_gates.py --set {ci,local,make} plus Makefile presets enumerate options and task presets; 38 skills serve as task-specific runbooks."
+        },
+        "E2.5": {
+          "verdict": "fail",
+          "evidence": "python3 scripts/gcl_runner.py run --help -> rc=0 ; scripts/gcl_runner.py:1603 ; scripts/gcl_runner.py:1604",
+          "note": "Help documents --root default and opt-in side-effect switches (--no-reflexion, --self-heal with warning), but --max-iter (default None) and --timeout (default 120) defaults are omitted from help."
+        },
+        "E2.6": {
+          "verdict": "pass",
+          "evidence": "README.md:90 ; README.md:96 ; qcloud-cvm-ops/references/cli-usage.md:19",
+          "note": "Primary tasks have documented tccli and validate_local.py/make command paths; agents need not hand-edit config or inspect binaries."
+        }
+      }
+    },
+    {
+      "id": "E3",
+      "verdict": "pass",
+      "evidence": "qcloud-cvm-ops/references/troubleshooting.md:7 ; qcloud-cvm-ops/SKILL.md:187 ; scripts/validate_local.py:282 ; tccli cvm NonExistentAction -> rc=252",
+      "note": "All subrequirements pass.",
+      "subrequirements": {
+        "E3.1": {
+          "verdict": "pass",
+          "evidence": "qcloud-cvm-ops/references/troubleshooting.md:7 ; qcloud-cvm-ops/references/troubleshooting.md:11 ; qcloud-cvm-ops/references/troubleshooting.md:40 ; qcloud-cvm-ops/SKILL.md:187",
+          "note": "Error-code tables name code, description/cause, and concrete recovery action (HALT/RETRY, retry count, escalation, delegate)."
+        },
+        "E3.2": {
+          "verdict": "pass",
+          "evidence": "qcloud-cvm-ops/references/troubleshooting.md:12 ; qcloud-cvm-ops/references/troubleshooting.md:13 ; qcloud-cvm-ops/SKILL.md:229",
+          "note": "Errors give valid format examples (img-xxx, subnet-xxx) and discovery commands; SKILL.md:229 provides a worked example; tccli invalid-choice errors print 'valid choices are:'."
+        },
+        "E3.3": {
+          "verdict": "pass",
+          "evidence": "tccli cvm NonExistentAction -> rc=252",
+          "note": "Failing invocation returns non-zero (252)."
+        },
+        "E3.4": {
+          "verdict": "pass",
+          "evidence": "scripts/validate_local.py:282 ; scripts/validate_local.py:283 ; .github/workflows/validate-skills.yml:222",
+          "note": "Local suite fails fast on any non-zero step (returns rc), and CI kpi-gates asserts both upstream jobs succeeded."
+        }
+      }
+    },
+    {
+      "id": "E4",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "E5",
+      "verdict": "fail",
+      "evidence": "qcloud-cvm-ops/SKILL.md:111 ; qcloud-cvm-ops/references/cli-usage.md:12 ; rg -c -i 'deprecat' scripts/*_test.py scripts/test_*.py -> rc=1",
+      "note": "E5.1 and E5.2 fail; E5.3 and E5.4 skip.",
+      "subrequirements": {
+        "E5.1": {
+          "verdict": "fail",
+          "evidence": "qcloud-cvm-ops/SKILL.md:111 ; qcloud-cvm-ops/references/cli-usage.md:12 ; .github/workflows/validate-skills.yml:24",
+          "note": "Install commands use floating 'pip install tccli' / 'pip install tencentcloud-sdk-python-cvm'; only CI tooling pins (pytest==7.4.4, ruff 0.11.8) are pinned, so install commands do not pin a current version."
+        },
+        "E5.2": {
+          "verdict": "fail",
+          "evidence": "rg -c -i 'deprecat' scripts/*_test.py scripts/test_*.py -> rc=1 ; qcloud-skill-generator/SKILL.md:547",
+          "note": "No test or lint rule fails on deprecated API selection; SKILL.md:547 only asks human reviewers to flag deprecations."
+        },
+        "E5.3": {
+          "verdict": "skip",
+          "evidence": "`rg -c -i 'version selector|@latest' docs/ README.md README_CN.md -> rc=1`",
+          "note": "skip condition: 'The product has no versioned docs.' No version selector or @latest versioning exists."
+        },
+        "E5.4": {
+          "verdict": "skip",
+          "evidence": "`rg -c -i 'deprecated api|deprecated page' docs/ qcloud-*/SKILL.md -> rc=1` ; docs/architecture/README.md:75",
+          "note": "skip condition: 'No deprecated surface.' No deprecated API or page is documented; deprecated ADRs link their replacement per docs/architecture/README.md:75."
+        }
+      }
+    },
+    {
+      "id": "E6",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "E7",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "E7.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "E7.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        }
+      }
+    },
+    {
+      "id": "C1",
+      "verdict": "pass",
+      "evidence": "AGENTS.md:149 ; AGENTS.md:156 ; AGENTS.md:41 ; AGENTS.md:49 ; ./Makefile:16 ; README.md:90 ; assets/shared/validation_commands.yaml:21",
+      "note": "AGENTS.md exists with build/test commands (validation_commands.yaml manifest, pytest, ruff, make gates) and P0 constraints (Five Core Standards, hard stops, GCL)."
+    },
+    {
+      "id": "C2",
+      "verdict": "fail",
+      "evidence": "qcloud-cvm-ops/SKILL.md:119 ; tccli cvm DescribeInstances help -> rc=0 ; tccli cvm DescribeInstances --Region ap-guangzhou -> rc=255 ; 652 (tccli --Region lines in 116 .md files, repo tree, 2026-12-27); qcloud-cvm-ops/references/api-sdk-usage.md:23; rg -n \"^import os\" qcloud-cvm-ops/references/api-sdk-usage.md -> rc=1",
+      "note": "Documented CLI example fails as written: tccli's valid option is --region; --Region returns rc=255. SDK setup example also uses os.environ.get without import os."
+    },
+    {
+      "id": "C3",
+      "verdict": "pass",
+      "evidence": "README.md:30 ; README.md:128 ; AGENTS.md:137 ; qcloud-cvm-ops/SKILL.md:10 ; qcloud-cvm-ops/SKILL.md:19 ; qcloud-cvm-ops/SKILL.md:24 ; qcloud-cvm-ops/SKILL.md:30 ; assets/shared/validation_commands.yaml:21 ; .github/workflows/validate-skills.yml:24 ; .github/workflows/validate-skills.yml:29 ; scripts/routing_decision.py:83 ; docs/harness-engineering/kpi-pattern.md:157",
+      "note": "Manifest (README inventory + SKILL.md frontmatter + gate manifest), scoped tools (description 'Not for', cli_applicability, environment), version pins (metadata.version, pytest 7.4.4, ruff 0.11.8), and opt-out (skills opt-in by reference; user opt-out in routing_decision.py; GATE_REQUIRE_EVIDENCE=0)."
+    },
+    {
+      "id": "C4",
+      "verdict": "pass",
+      "evidence": "README.md:7 ; README.md:78 ; README.md:118 ; README.md:119 ; .github/workflows/validate-skills.yml:21 ; .github/workflows/validate-skills.yml:24 ; .github/workflows/validate-skills.yml:29 ; AGENTS.md:135 ; qcloud-cvm-ops/references/cli-usage.md:12 ; qcloud-cvm-ops/references/api-sdk-usage.md:10",
+      "note": "Setup docs cover paired runtimes with versions: Python 3.11 CI / 3.8+ runtime, ruff 0.11.8, pytest 7.4.4, tccli and tencentcloud-sdk-python install + credential setup."
+    },
+    {
+      "id": "C5",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "C5.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "C5.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "C6.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "C6.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "C6.3": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        }
+      }
+    },
+    {
+      "id": "C7",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "C7.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "C7.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "C7.3": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        }
+      }
+    },
+    {
+      "id": "C8",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "M1",
+      "verdict": "pass",
+      "evidence": "qcloud-cvm-ops/assets/eval_queries.json:3 ; scripts/fixtures/incidents/corpus.jsonl:1 ; docs/harness-engineering/agent-routing-blueprint/assets/eval_queries.json:4 ; scripts/synthesize_incident_corpus.py:4",
+      "note": "Real developer-style requests exist (e.g. \"Create a CVM instance in Guangzhou\", repo task \"fix the ruff check error in detect_spec_drift.py\") and corpus commands target real tccli product surface (31 corpus lines)."
+    },
+    {
+      "id": "M2",
+      "verdict": "pass",
+      "evidence": "qcloud-cvm-ops/references/rubric.md:1 ; qcloud-cvm-ops/references/prompt-templates.md:1 ; scripts/eval_graders.py:7 ; scripts/eval_graders.py:63 ; scripts/sandbox_e2e.py:1 ; .github/workflows/validate-skills.yml:80 ; .runtime/gcl-ax-trajectory/rubric.yaml:1 ; .runtime/gcl-ax-trajectory/graders/R2.yaml:1",
+      "note": "All subrequirements pass; criteria, prompts, graders, and gate logs are separate artifacts.",
+      "subrequirements": {
+        "M2.1": {
+          "verdict": "pass",
+          "evidence": "qcloud-cvm-ops/references/rubric.md:1 ; qcloud-cvm-ops/references/prompt-templates.md:1 ; qcloud-cvm-ops/references/prompt-templates.md:39 ; .runtime/gcl-ax-trajectory/rubric.yaml:1",
+          "note": "Rubric and prompt/template are separate files (rubric.md vs prompt-templates.md; rubric.yaml criteria vs graders output)."
+        },
+        "M2.2": {
+          "verdict": "pass",
+          "evidence": "scripts/eval_e2e.py:69 ; scripts/eval_graders.py:8 ; .runtime/gcl-ax-trajectory/graders/R2.yaml:6",
+          "note": "Graders emit pass/fail/skip (1/0/None) and harness gate log records status pass/fail."
+        },
+        "M2.3": {
+          "verdict": "pass",
+          "evidence": "scripts/eval_graders.py:7 ; scripts/eval_graders.py:17 ; scripts/eval_graders.py:63 ; scripts/eval_graders.py:82 ; qcloud-cvm-ops/references/rubric.md:53",
+          "note": "Checks compare expected-vs-actual intent and classify actual tccli action semantics, not mere presence."
+        },
+        "M2.4": {
+          "verdict": "pass",
+          "evidence": "scripts/sandbox_e2e.py:1 ; scripts/sandbox_e2e.py:13 ; .github/workflows/validate-skills.yml:80 ; .github/workflows/validate-skills.yml:86",
+          "note": "Runnable build/run gates exist (sandbox_e2e golden assertions, CI gcl_runner smoke + trace aggregate) and produce reported artifacts/traces."
+        },
+        "M2.5": {
+          "verdict": "pass",
+          "evidence": ".runtime/gcl-ax-trajectory/rubric.yaml:1 ; .runtime/gcl-ax-trajectory/graders/R2.yaml:1 ; qcloud-cvm-ops/references/rubric.md:27 ; scripts/evidence_kernel.py:45 ; scripts/gcl_runner.py:1327",
+          "note": "Criteria (rubric.md/rubric.yaml) are distinct from gate implementations/logs (harness_safety/evidence_kernel preflight, graders/R2.yaml exit-code log, trace preflight_reflexion)."
+        }
+      }
+    },
+    {
+      "id": "M3",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "M3.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M3.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M3.3": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M3.4": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M3.5": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M3.6": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M3.7": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        }
+      }
+    },
+    {
+      "id": "M4",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "M4.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M4.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M4.3": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        }
+      }
+    },
+    {
+      "id": "M5",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "M5.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        },
+        "M5.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "missing subrequirement"
+        }
+      }
+    },
+    {
+      "id": "M6",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "A1",
+      "verdict": "pass",
+      "evidence": "AGENTS.md:38 ; AGENTS.md:45 ; README.md:7 ; README.md:78 ; qcloud-cos-ops/SKILL.md:85 ; qcloud-monitor-ops/SKILL.md:111",
+      "note": "Non-interactive dual path (tccli primary, tencentcloud-sdk-python fallback) for all documented ops tasks; no web console execution path; console-only requests declared as state limitations."
+    },
+    {
+      "id": "A2",
+      "verdict": "pass",
+      "evidence": "AGENTS.md:49 ; assets/shared/destructive_verbs.json:1 ; scripts/harness_safety.py:46 ; scripts/harness_safety.py:65 ; scripts/gcl_runner.py:765 ; qcloud-cvm-ops/SKILL.md:90 ; qcloud-scf-ops/SKILL.md:261",
+      "note": "Sensitive actions guarded by destructive-verb detection + human-issued token bound to plan_hash, SAFETY_FAIL abort, mandatory credential masking, and per-operation SAFETY GATE confirmations."
+    },
+    {
+      "id": "A3",
+      "verdict": "skip",
+      "evidence": "README.md:7 ; docs/evidence-kernel-schema.json:5",
+      "note": "Skip condition holds: \"No auth/audit surface\". Repo ships agent instruction documents, not a runtime service with HTTP auth or agent-vs-human traffic headers; runs are audited locally via GCL provenance (run_id, phase, provenance.tool)."
+    },
+    {
+      "id": "A4",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "A5",
+      "verdict": "pass",
+      "evidence": "scripts/aggregate_kpi.py:16 ; scripts/aggregate_kpi.py:60 ; scripts/gcl_trace_aggregate.py:4 ; scripts/reflexion_auto_writer.py:2 ; docs/failure-patterns.md:3 ; docs/failure-patterns.md:14 ; docs/reflexion-memory.md:11 ; README.md:140",
+      "note": "Agent-specific metrics (leak, destructive_coverage, provenance, mixing, p95_ms, GCL scores, 57 trajectory indicators) feed the reflexion feedback loop (GCL traces -> docs/failure-patterns.md -> Pre-flight hints)."
+    },
+    {
+      "id": "K1",
+      "verdict": "unknown",
+      "evidence": "scripts/gcl-budget.yaml:5 ; scripts/gcl-budget.yaml:6 ; docs/execution-lessons.md:8 ; docs/execution-lessons.md:12 ; docs/execution-lessons.md:21 ; AGENTS.md:9 ; scripts/cost_dashboard.py:2 ; scripts/validate_local.py:311",
+      "note": "A documented token/context budget and context-loading protocol exist (total_budget 80000, ALWAYS/on-demand/NEVER table), but no measured run evidence shows a task running within budget; 550 evidence records report context_tokens=0 and cost.tokens=0 (audit-results/evidence-local.jsonl, counted via python3 -c)."
+    },
+    {
+      "id": "K2",
+      "verdict": "fail",
+      "evidence": "docs/evidence-kernel-schema.json:46 ; docs/evidence-kernel-schema.json:55 ; scripts/gcl_runner.py:1093 ; scripts/gcl_runner.py:1114 ; qcloud-copilot/copilot/usage_stats.py:54 ; qcloud-copilot/copilot/summary_aggregator.py:220 ; rg -n 'usage_stats\\(' --glob '!*test*' . -> qcloud-copilot/copilot/usage_stats.py:54 only; rg -n 'aggregate_finops_summary' --glob '!*test*' . -> qcloud-copilot/copilot/summary_aggregator.py:8,230 only; rg -c 'approval|approver|human' audit-results/evidence-local.jsonl -> rc=1",
+      "note": "Tokens and wall-clock are defined/reported (cost.tokens, budgets.wall_clock_ms, p95_ms aggregation), but request count and human interventions are not reported as task cost: schema has no requests/human-intervention cost fields, usage_stats/aggregate_finops_summary have no non-test callers, and 550 evidence records contain no approval/approver/human fields."
+    },
+    {
+      "id": "K3",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+    },
+    {
+      "id": "K4",
+      "verdict": "unknown",
+      "evidence": "",
+      "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit",
+      "subrequirements": {
+        "K4.1": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "K4.2": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        },
+        "K4.3": {
+          "verdict": "unknown",
+          "evidence": "",
+          "note": "dynamic check - requires >=5 real agent runs; not measured in this static audit"
+        }
+      }
+    }
+  ]
+}

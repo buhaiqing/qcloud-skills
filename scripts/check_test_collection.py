@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -83,6 +84,20 @@ def load_floor(root: Path) -> int:
     return floor
 
 
+def _collection_env() -> dict[str, str]:
+    """Hermetic env: collect the committed suite, not the developer's plugins.
+
+    Third-party pytest plugins autoloaded via entry points (or forced via
+    PYTEST_PLUGINS) can crash collection on a developer machine; CI installs only
+    pytest. Disabling autoload and stripping PYTEST_PLUGINS keeps the measurement
+    deterministic without changing which repo tests pytest collects.
+    """
+    env = os.environ.copy()
+    env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    env.pop("PYTEST_PLUGINS", None)
+    return env
+
+
 def collect(root: Path) -> tuple[int, set[str]]:
     """Run the CI runner's collection pass; return (count, collected file names)."""
     scripts_dir = root / SCRIPTS_REL
@@ -95,6 +110,7 @@ def collect(root: Path) -> tuple[int, set[str]]:
             capture_output=True,
             text=True,
             check=False,
+            env=_collection_env(),
         )
     except OSError as exc:
         raise ConfigError(f"cannot run pytest: {exc}") from exc

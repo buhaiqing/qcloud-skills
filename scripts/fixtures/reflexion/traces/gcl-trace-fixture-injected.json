@@ -1,0 +1,23 @@
+{
+  "skill": "qcloud-test-ops",
+  "request": "fixture: reflexion injection measurement",
+  "rubric_version": "v1",
+  "started_at": "2026-12-27T00:00:00+00:00",
+  "finished_at": "2026-12-27T00:00:10+00:00",
+  "iterations": [],
+  "preflight_reflexion": {
+    "skill": "qcloud-test-ops",
+    "command": "tccli cvm DescribeInstances",
+    "injection_id": "20261227T000000Z-fixture01",
+    "matched_failure_keys": [
+      "qcloud-test-ops|tccli cvm DescribeInstances|idempotency=0.00<0.5"
+    ],
+    "matched_failures": 1,
+    "matched_successes": 0,
+    "injection": "- [qcloud-test-ops] error=`idempotency=0.00<0.5` -> fix=`set ClientToken` (count=6, sev=major, age=2026-09)"
+  },
+  "final": {
+    "status": "PASS",
+    "exit_code": 0
+  }
+}

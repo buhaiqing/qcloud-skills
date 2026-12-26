@@ -108,12 +108,12 @@ class TestPRNumberFromUrl:
 
 class TestRunWorkflowNoToken:
     def test_skipped_when_no_token(self, fake_repo: Path, fp_path: Path):
-        wf = SelfHealPRWorkflow(
-            repo_path=str(fake_repo),
-            github_token=None,
-            failure_patterns_path=fp_path,
-        )
         with mock.patch.dict(os.environ, {}, clear=True):
+            wf = SelfHealPRWorkflow(
+                repo_path=str(fake_repo),
+                github_token=None,
+                failure_patterns_path=fp_path,
+            )
             result = wf.run_workflow(_make_proposal())
         assert result.status == "skipped"
         assert "GITHUB_TOKEN not set" in result.message

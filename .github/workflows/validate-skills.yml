@@ -20,8 +20,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install pytest (pinned to the local runner version)
-        run: python3 -m pip install --disable-pip-version-check "pytest==7.4.4"
+      - name: Install Python test/runtime deps (pinned)
+        run: python3 -m pip install --disable-pip-version-check "pytest==7.4.4" "PyYAML==6.0.3" "requests==2.32.5"
 
       - name: Ruff Python lint
         uses: astral-sh/ruff-action@v3
@@ -141,8 +141,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install pytest (pinned to the local runner version)
-        run: python3 -m pip install --disable-pip-version-check "pytest==7.4.4"
+      - name: Install Python test/runtime deps (pinned)
+        run: python3 -m pip install --disable-pip-version-check "pytest==7.4.4" "PyYAML==6.0.3" "requests==2.32.5"
 
       # CR-2 + CR-3: thresholds.json is now validated for completeness
       # before any KPI runs. A partial file is exit 2, not exit 1.

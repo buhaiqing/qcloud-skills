@@ -9,6 +9,7 @@ and output CI consumes.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -121,6 +122,51 @@ class OrphanTestFileTests(CheckerTestCase):
         self.assertEqual(report["test_files"], 2)
         self.assertEqual([f["code"] for f in report["findings"]], ["C2"])
         self.assertIn("checks_foo.py", report["findings"][0]["detail"])
+
+
+class PluginIsolationTests(CheckerTestCase):
+    def test_broken_third_party_plugin_does_not_break_measurement(self) -> None:
+        """A broken ambient pytest plugin must not make the gate unmeasurable.
+
+        Negative control: inject a nonexistent plugin via PYTEST_PLUGINS (which
+        pytest honors even when entry-point autoload is disabled). The checker
+        must strip/neutralize ambient plugin state so it measures the committed
+        suite, not the developer environment.
+        """
+        self.repo.set_floor(1)
+        env = os.environ.copy()
+        env["PYTEST_PLUGINS"] = "definitely_missing_plugin_xyz"
+        result = subprocess.run(
+            [sys.executable, str(_CHECKER), "--root", str(self.repo.root)],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 collected", result.stdout)
+        self.assertNotIn("C1", result.stdout)
+
+    def test_collection_env_strips_ambient_plugin_state(self) -> None:
+        """The collection subprocess env must disable autoload and drop PYTEST_PLUGINS."""
+        # Import the checker as a module to inspect the helper contract.
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("_check_test_collection", _CHECKER)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        try:
+            spec.loader.exec_module(mod)
+        finally:
+            sys.modules.pop(spec.name, None)
+        os.environ["PYTEST_PLUGINS"] = "leaked_plugin"
+        try:
+            env = mod._collection_env()
+        finally:
+            os.environ.pop("PYTEST_PLUGINS", None)
+        self.assertEqual(env.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD"), "1")
+        self.assertNotIn("PYTEST_PLUGINS", env)
 
 
 class ConfigErrorTests(CheckerTestCase):

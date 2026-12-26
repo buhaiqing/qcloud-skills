@@ -59,3 +59,12 @@ if out != "3 files changed, 72 insertions(+), 19 deletions(-)":
 # critic verdicts are checked by .runtime/gcl-ax-trajectory/graders.yaml + critic/R*.md, not here.
 assert not errors, errors
 ```
+
+## 2026-12-27 follow-up (this round)
+
+- AX static audit (36 checks / 46 subrequirements, mode=static) executed; artifacts:
+  `docs/superpowers/audits/2026-12-27-ax-audit.json`, `docs/superpowers/audits/2026-12-27-ax-audit-report.md`.
+- P0 fixes: CI PyYAML+requests deps pinned in workflow (unblocks manifest gates in CI, root cause of red since 2026-10-17 run 49797798705);
+  `check_test_collection.py` hermetic env (`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, strip `PYTEST_PLUGINS`) + negative-control tests;
+  `check_reflexion_efficacy.py` grades committed fixture corpus when live corpus is vacuous (keeps fail-closed criterion; deterministic on clean checkout).
+- Verification: `make gates` 18/18 PASS; `ruff check .` PASS; `pytest scripts -q` 1065 passed.

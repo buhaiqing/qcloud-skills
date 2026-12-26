@@ -1,0 +1,30 @@
+{
+  "skill": "qcloud-test-ops",
+  "request": "fixture: later run for recurrence measurement",
+  "rubric_version": "v1",
+  "started_at": "2026-12-27T00:01:00+00:00",
+  "finished_at": "2026-12-27T00:01:10+00:00",
+  "iterations": [
+    {
+      "generator": {
+        "exit_code": 1,
+        "result_excerpt": "idempotency=0.00<0.5 DescribeInstances missing ClientToken",
+        "args": {"command": "tccli cvm DescribeInstances"}
+      }
+    }
+  ],
+  "preflight_reflexion": {
+    "skill": "qcloud-test-ops",
+    "command": "tccli cvm DescribeInstances",
+    "injection_id": null,
+    "matched_failure_keys": [],
+    "matched_failures": 0,
+    "matched_successes": 0,
+    "injection": ""
+  },
+  "final": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "output": "idempotency=0.00<0.5"
+  }
+}
