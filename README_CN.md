@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+> 快照：2026-12-27 · 本 README 是仓库中已发布 skill 的快照索引。各 skill 的版本权威来源是每个 `qcloud-*/SKILL.md` 的 frontmatter（`metadata.version` / `metadata.last_updated`），见下方技能清单。若此处与对应 `SKILL.md` 不一致，以 `SKILL.md` 为准，本 README 即为过期。
+
 腾讯云 Agent Skill 集合，遵循 [Agent Skill OpenSpec](https://agentskills.io/specification) 规范，为 AI Agent（如 Claude Code、Cursor、Harness AI Agent 等）提供腾讯云产品运维 runbook。
 
 这些 skill 是给 Agent 读取的指令文档，不是可执行程序。实际云资源操作在运行时通过 `tccli`（主路径）或 `tencentcloud-sdk-python`（备用路径）完成。
@@ -62,6 +64,9 @@ Canonical 技能清单以仓库中的 `qcloud-*` 目录和 `AGENTS.md` 为准。
 | `qcloud-service-mesh-ops` | 服务网格 TCM | Istio 服务网格、Sidecar 注入、流量治理、灰度发布、mTLS、链路追踪 |
 | `qcloud-tcop-ops` | 优化平台 TCOP | 成本优化、资源优化（规格调整/闲置）、架构审查、预留实例/ Savings Plan 覆盖率、优化报告 |
 | `qcloud-cloudbase-ops` | 云开发 CloudBase (TCB) | 环境生命周期、云数据库、云存储、云函数、静态托管、鉴权域名、API 密钥 |
+| `qcloud-apigw-ops` | API 网关 | 服务生命周期、API 定义、发布与环境管理、使用计划、自定义域名、IP 策略、插件 |
+| `qcloud-tdmq-ops` | 分布式消息队列 TDMQ | RocketMQ/Pulsar/RabbitMQ/CMQ 集群、主题、订阅、位点重置、消息回溯、死信队列 |
+| `qcloud-vpn-ops` | VPN（IPSec / SSL VPN） | VPN 网关、VPN 通道、客户网关、SSL VPN 服务端/客户端、混合云连接 |
 | `qcloud-test-ops` | 验收验证 stub | 零代码路由/委派验证、SkillRegistry 发现校验；cli-only，委派 qcloud-monitor-ops |
 
 ### 跨产品与元技能
@@ -70,6 +75,7 @@ Canonical 技能清单以仓库中的 `qcloud-*` 目录和 `AGENTS.md` 为准。
 |---|---|---|
 | `qcloud-aiops-diagnosis` | 跨产品诊断 | 多指标关联、日志模式识别、告警风暴处理、诊断决策树 |
 | `qcloud-proactive-inspection` | 跨产品巡检 | 发现 → 采集 → 检测 → 诊断 → 报告的五步闭环巡检 |
+| `qcloud-copilot` | 跨产品 AIOps 编排 | 自然语言请求接入、结构化执行计划、路由到 `qcloud-*-ops` 与 `qcloud-proactive-inspection`、面向双受众的巡检报告 |
 | `qcloud-well-architected-review` | 跨产品架构审查 | 可靠性、安全、成本、效率四支柱评估；编排产品 worker |
 | `qcloud-skill-generator` | 元技能 | 生成/更新其他 skill，执行模板、治理、自检与对抗审查流程 |
 
@@ -113,10 +119,18 @@ GitHub Actions workflow `.github/workflows/validate-skills.yml` 会在每个 PR 
 
 ## 快速开始
 
-1. 安装前置工具：
+1. 安装前置工具（`tccli` 与 SDK 的 pin 为 2026-12-27 的当前稳定版本；Ruff 的 pin 与 CI/`ruff.toml` 保持一致）：
+
+   ```bash
+   pip install tccli==3.1.229.1
+   pip install ruff==0.11.8
+   ```
+
    - [tccli](https://cloud.tencent.com/document/product/440)
    - Python 3.11（CI 基准；运行 skill 的最低要求为 Python 3.8+）
    - Ruff 0.11.8（用于本地 lint）
+
+   SDK 兜底路径（可选）：完整 SDK 为 `pip install tencentcloud-sdk-python==3.1.234`，也可只安装单个产品模块 `pip install tencentcloud-sdk-python-<product>`（同一 3.1.x 发布线，例如 `tencentcloud-sdk-python-cvm==3.1.224`）。`tccli` 与 SDK 的 pin 即 2026-12-27 的当前稳定版本——升级时请在本节内一并更新这两个 pin。
 2. 配置腾讯云凭据：
 
 ```bash
@@ -127,6 +141,18 @@ export TENCENTCLOUD_REGION=ap-guangzhou
 
 3. 在支持 Agent Skill 的 AI Agent 中引用对应 skill 的 `SKILL.md`。
 4. 对高风险云操作，按对应 skill 的 GCL/确认/回滚要求执行，不要绕过安全门禁。
+
+### CLI 退出码
+
+`tccli` 通过退出码报告失败：
+
+| 退出码 | 含义 |
+|---|---|
+| `0` | 成功（`--version` 与 `help` 同样返回 0） |
+| `252` | 非法 action 或非法 choice（argparse "Invalid choice"、未知 action） |
+| `255` | 未知选项、凭据缺失或无效、region 无效、配置错误、SDK 异常 |
+
+仓库脚本在各自 `--help` 中已声明时遵循同一约定：`0` 成功、`1` 失败、`2` 配置或用法错误（例如 `scripts/run_gates.py`）。
 
 ## 关键文档
 

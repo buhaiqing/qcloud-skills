@@ -73,13 +73,13 @@ CLI covers the majority of TKE API operations. Gaps or partial coverage:
 
 ```bash
 # List all clusters in region
-tccli tke DescribeClusters --Region ap-guangzhou
+tccli tke DescribeClusters --region ap-guangzhou
 
 # Get specific cluster detail
-tccli tke DescribeClusters --Region ap-guangzhou --ClusterId "cls-xxxxxxxx"
+tccli tke DescribeClusters --region ap-guangzhou --ClusterId "cls-xxxxxxxx"
 
 # Extract just the cluster status
-tccli tke DescribeClusters --Region ap-guangzhou --ClusterId "cls-xxxxxxxx" | jq -r '.Response.Clusters[0].ClusterStatus'
+tccli tke DescribeClusters --region ap-guangzhou --ClusterId "cls-xxxxxxxx" | jq -r '.Response.Clusters[0].ClusterStatus'
 ```
 
 ### JSON Output (Default)
@@ -88,10 +88,10 @@ CLI outputs JSON by default. Parse with jq:
 
 ```bash
 # List clusters with name and status
-tccli tke DescribeClusters --Region ap-guangzhou | jq -r '.Response.Clusters[] | "\(.ClusterName) \(.ClusterStatus)"'
+tccli tke DescribeClusters --region ap-guangzhou | jq -r '.Response.Clusters[] | "\(.ClusterName) \(.ClusterStatus)"'
 
 # Count total clusters
-tccli tke DescribeClusters --Region ap-guangzhou | jq '.Response.TotalCount'
+tccli tke DescribeClusters --region ap-guangzhou | jq '.Response.TotalCount'
 ```
 
 ### Help System
@@ -113,6 +113,6 @@ tccli tke help CreateCluster --param ClusterType
 # Delete multiple clusters
 for CLUS_ID in "cls-111" "cls-222"; do
   echo "Deleting $CLUS_ID..."
-  tccli tke DeleteCluster --ClusterId "$CLUS_ID" --Region ap-guangzhou
+  tccli tke DeleteCluster --ClusterId "$CLUS_ID" --region ap-guangzhou
 done
 ```

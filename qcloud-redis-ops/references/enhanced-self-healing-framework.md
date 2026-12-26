@@ -88,7 +88,7 @@ calculate_health_score() {
 
 ```bash
 verify_redis_connectivity() {
-  tccli redis DescribeInstanceList --Region "$TENCENTCLOUD_REGION" --Offset 0 --Limit 1 &> /dev/null
+  tccli redis DescribeInstanceList --region "$TENCENTCLOUD_REGION" --Offset 0 --Limit 1 &> /dev/null
   if [ $? -eq 0 ]; then
     echo "✅ Redis API connectivity verified"
     return 0

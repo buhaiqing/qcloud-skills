@@ -5,7 +5,7 @@
 AGS Registry operations should be audited via `DescribeRegistryAuditLogList`.
 
 ```bash
-tccli ags DescribeRegistryAuditLogList --Region ap-guangzhou \
+tccli ags DescribeRegistryAuditLogList --region ap-guangzhou \
   --RegistryId "reg-xxx" --Limit 20 --Offset 0 \
   --ActionFilter "ApproveRegistryRecord"
 ```

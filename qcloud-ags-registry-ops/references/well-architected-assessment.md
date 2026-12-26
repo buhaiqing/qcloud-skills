@@ -173,7 +173,7 @@ For each pillar, score 0-3 (0=missing, 1=partial, 2=mostly, 3=fully). Total / 75
   ],
   "trace": {
     "commands": [
-      "tccli ags DescribeRegistryList --Region ap-guangzhou --Limit 20 (SecretKey=<masked>)",
+      "tccli ags DescribeRegistryList --region ap-guangzhou --Limit 20 (SecretKey=<masked>)",
       "tccli ags DescribeRegistryAuditLogList --RegistryId reg-xxx --Limit 20 (SecretKey=<masked>)"
     ],
     "request_ids": [

@@ -26,7 +26,7 @@
 ```bash
 # Basic create (required params)
 tccli es CreateInstance \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Zone "{{user.zone}}" \
   --NodeType "ES.S1.MEDIUM4" \
   --NodeNum 3 \
@@ -40,7 +40,7 @@ tccli es CreateInstance \
 
 # With dedicated master node and Kibana
 tccli es CreateInstance \
-  --Region "ap-guangzhou" \
+  --region "ap-guangzhou" \
   --Zone "ap-guangzhou-3" \
   --NodeType "ES.S1.MEDIUM4" \
   --NodeNum 3 \
@@ -104,7 +104,7 @@ if __name__ == "__main__":
 ```bash
 # CLI polling
 for i in $(seq 1 60); do
-  STATUS=$(tccli es DescribeInstances --InstanceIds '["{{output.instance_id}}"]' --Region {{env.TENCENTCLOUD_REGION}} | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['Response']['InstanceList'][0]['HealthStatus'])")
+  STATUS=$(tccli es DescribeInstances --InstanceIds '["{{output.instance_id}}"]' --region {{env.TENCENTCLOUD_REGION}} | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['Response']['InstanceList'][0]['HealthStatus'])")
   [ "$STATUS" = "0" ] || [ "$STATUS" = "1" ] && break
   sleep 10
 done
@@ -132,13 +132,13 @@ for i in range(60):
 
 ```bash
 # List all clusters (paginated)
-tccli es DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 20
+tccli es DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 20
 
 # Filter by specific instance IDs
-tccli es DescribeInstances --InstanceIds '["es-xxxxxx"]' --Region {{env.TENCENTCLOUD_REGION}}
+tccli es DescribeInstances --InstanceIds '["es-xxxxxx"]' --region {{env.TENCENTCLOUD_REGION}}
 
 # Filter by health status (0=green, 1=yellow, 2=red)
-tccli es DescribeInstances --HealthStatus "[0]" --Region {{env.TENCENTCLOUD_REGION}}
+tccli es DescribeInstances --HealthStatus "[0]" --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -158,7 +158,7 @@ print(resp.to_json_string())
 ### CLI
 
 ```bash
-tccli es DeleteInstance --InstanceId "{{user.instance_id}}" --Region {{env.TENCENTCLOUD_REGION}}
+tccli es DeleteInstance --InstanceId "{{user.instance_id}}" --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -174,7 +174,7 @@ print(resp.to_json_string())
 
 ```bash
 # Verify deletion
-tccli es DescribeInstances --InstanceIds '["{{user.instance_id}}"]' --Region {{env.TENCENTCLOUD_REGION}}
+tccli es DescribeInstances --InstanceIds '["{{user.instance_id}}"]' --region {{env.TENCENTCLOUD_REGION}}
 # Expected: ResourceNotFound or empty result
 ```
 
@@ -191,7 +191,7 @@ tccli es UpdateInstance \
   --NodeType "ES.S1.LARGE8" \
   --NodeNum 5 \
   --DiskSize 500 \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -213,7 +213,7 @@ print(resp.to_json_string())
 ### CLI
 
 ```bash
-tccli es RestartInstance --InstanceId "{{user.instance_id}}" --Region {{env.TENCENTCLOUD_REGION}}
+tccli es RestartInstance --InstanceId "{{user.instance_id}}" --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -233,7 +233,7 @@ print(resp.to_json_string())
 
 ```bash
 # Restart specific nodes
-tccli es RestartNodes --InstanceId "{{user.instance_id}}" --NodeNames '["node1","node2"]' --Region {{env.TENCENTCLOUD_REGION}}
+tccli es RestartNodes --InstanceId "{{user.instance_id}}" --NodeNames '["node1","node2"]' --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -256,7 +256,7 @@ print(resp.to_json_string())
 tccli es CreateClusterSnapshot \
   --InstanceId "{{user.instance_id}}" \
   --SnapshotName "auto-snapshot-$(date +%Y%m%d-%H%M%S)" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -279,7 +279,7 @@ print(resp.to_json_string())
 tccli es RestoreClusterSnapshot \
   --InstanceId "{{user.instance_id}}" \
   --SnapshotId "{{user.snapshot_id}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK
@@ -300,10 +300,10 @@ print(resp.to_json_string())
 
 ```bash
 # Run diagnostics
-tccli es DiagnoseInstance --InstanceId "{{user.instance_id}}" --Region {{env.TENCENTCLOUD_REGION}}
+tccli es DiagnoseInstance --InstanceId "{{user.instance_id}}" --region {{env.TENCENTCLOUD_REGION}}
 
 # Get diagnosis settings
-tccli es DescribeDiagnose --InstanceId "{{user.instance_id}}" --Region {{env.TENCENTCLOUD_REGION}}
+tccli es DescribeDiagnose --InstanceId "{{user.instance_id}}" --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### SDK

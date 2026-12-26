@@ -15,16 +15,16 @@
 
 ```bash
 # Create deployment
-tccli ags CreateDeployment --Region ap-guangzhou \
+tccli ags CreateDeployment --region ap-guangzhou \
   --DeploymentName "prod-deploy" --ToolId "stool-xxx" \
   --ScalingConfiguration '{"MinInstanceCount":1,"MaxInstanceCount":5}' \
   --LifecycleConfiguration '{"IdleTimeoutSeconds":300,"IdleAction":"STOP"}'
 
 # Verify
-tccli ags DescribeDeployment --Region ap-guangzhou --DeploymentId "dep-xxx"
+tccli ags DescribeDeployment --region ap-guangzhou --DeploymentId "dep-xxx"
 
 # Modify with confirmation (before/after diff required)
-tccli ags ModifyDeployment --Region ap-guangzhou --DeploymentId "dep-xxx" \
+tccli ags ModifyDeployment --region ap-guangzhou --DeploymentId "dep-xxx" \
   --LifecycleConfiguration '{"IdleTimeoutSeconds":600,"IdleAction":"STOP"}'
 ```
 
@@ -32,19 +32,19 @@ tccli ags ModifyDeployment --Region ap-guangzhou --DeploymentId "dep-xxx" \
 
 ```bash
 # Create space
-tccli ags CreateSessionSpace --Region ap-guangzhou --Name "prod-space"
+tccli ags CreateSessionSpace --region ap-guangzhou --Name "prod-space"
 
 # Create session
-tccli ags CreateSession --Region ap-guangzhou \
+tccli ags CreateSession --region ap-guangzhou \
   --SpaceId "sp-xxx" --UserId "user-1" --Title "demo"
 
 # Append event (EventId must be unique)
-tccli ags AppendEvent --Region ap-guangzhou \
+tccli ags AppendEvent --region ap-guangzhou \
   --SpaceId "sp-xxx" --UserId "user-1" --SessionId "sess-xxx" \
   --Event '{"EventId":"evt-001","Type":"message","Content":"hello"}'
 
 # Read events
-tccli ags DescribeEvents --Region ap-guangzhou \
+tccli ags DescribeEvents --region ap-guangzhou \
   --SpaceId "sp-xxx" --UserId "user-1" --SessionId "sess-xxx" --Limit 20
 ```
 
@@ -52,7 +52,7 @@ tccli ags DescribeEvents --Region ap-guangzhou \
 
 ```bash
 # Acquire token (mask output!)
-RESP=$(tccli ags AcquireDeploymentToken --Region ap-guangzhou --DeploymentId "dep-xxx")
+RESP=$(tccli ags AcquireDeploymentToken --region ap-guangzhou --DeploymentId "dep-xxx")
 echo "$RESP" | jq '{RequestId:.Response.RequestId,ExpiresAt:.Response.ExpiresAt,Token:"<masked>"}'
 ```
 

@@ -20,7 +20,7 @@ Both paths share the same credential configuration via environment variables.
 
 ```bash
 # Install via pip (Python 3.8+ required)
-pip install tccli
+pip install tccli==3.1.229.1
 
 # Verify installation
 tccli version
@@ -49,16 +49,16 @@ tccli version
 tccli <product> <Action> [--Param1 value1] [--Param2 value2]
 
 # Examples
-tccli cvm DescribeInstances --Region ap-guangzhou
-tccli cbs DescribeDisks --Region ap-guangzhou
-tccli mysql DescribeDBInstances --Region ap-guangzhou
+tccli cvm DescribeInstances --region ap-guangzhou
+tccli cbs DescribeDisks --region ap-guangzhou
+tccli mysql DescribeDBInstances --region ap-guangzhou
 ```
 
 ### 1.3 CLI Features
 
 - **JSON output by default:** No `--output json` flag needed
 - **Environment credentials:** Uses `TENCENTCLOUD_SECRET_ID` and `TENCENTCLOUD_SECRET_KEY`
-- **Region parameter:** Use `--Region` (lowercase R)
+- **Region parameter:** Use `--region` (all lowercase)
 - **Help system:** `tccli <product> help <Action>`
 
 ---
@@ -69,22 +69,23 @@ tccli mysql DescribeDBInstances --Region ap-guangzhou
 
 ```bash
 # Install full SDK
-pip install tencentcloud-sdk-python
+pip install tencentcloud-sdk-python==3.1.234
 
 # Or install product-specific module
-pip install tencentcloud-sdk-python-cvm
-pip install tencentcloud-sdk-python-cbs
-pip install tencentcloud-sdk-python-mysql
+pip install tencentcloud-sdk-python-cvm==3.1.224
+pip install tencentcloud-sdk-python-cbs==3.1.233
+pip install tencentcloud-sdk-python-cdb==3.1.234
 ```
 
 ### 2.2 SDK Version Requirements
 
 - **Minimum:** Python 3.8+
-- **SDK version:** Latest stable from pip
+- **SDK version:** Latest stable from pip (install pin in §2.1: `3.1.234`)
 
 ### 2.3 SDK Structure
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException
 from tencentcloud.cvm import cvm_client, models  # Product-specific import
@@ -181,7 +182,7 @@ test -n "$TENCENTCLOUD_SECRET_ID" && echo "✅ SecretId is set"
 test -n "$TENCENTCLOUD_SECRET_KEY" && echo "✅ SecretKey is set"
 
 # Quick API test (validates credentials)
-tccli cvm DescribeZones --Region ap-guangzhou
+tccli cvm DescribeZones --region ap-guangzhou
 ```
 
 ```python
@@ -227,7 +228,7 @@ Tencent Cloud region codes:
 export TENCENTCLOUD_REGION="ap-guangzhou"
 
 # Override in CLI command
-tccli cvm DescribeInstances --Region ap-shanghai
+tccli cvm DescribeInstances --region ap-shanghai
 ```
 
 ```python
@@ -257,13 +258,13 @@ pip --version || {
 # Check tccli
 tccli version || {
   echo "⚠️ tccli not installed"
-  pip install tccli
+  pip install tccli==3.1.229.1
 }
 
 # Check SDK
 python3 -c "import tencentcloud" || {
   echo "⚠️ SDK not installed"
-  pip install tencentcloud-sdk-python
+  pip install tencentcloud-sdk-python==3.1.234
 }
 ```
 
@@ -284,7 +285,7 @@ python3 -c "import tencentcloud" || {
 
 ```bash
 # Test CLI connectivity
-tccli cvm DescribeZones --Region ap-guangzhou | jq '.Response.TotalCount'
+tccli cvm DescribeZones --region ap-guangzhou | jq '.Response.TotalCount'
 # Expected: number of zones
 
 # Test SDK connectivity
@@ -338,7 +339,7 @@ test -n "$TENCENTCLOUD_SECRET_KEY" && echo "✅ SECRET_KEY set" || echo "❌ SEC
 test -n "$TENCENTCLOUD_REGION" && echo "✅ REGION set: $TENCENTCLOUD_REGION" || echo "⚠️ REGION not set"
 
 # Test API call
-if tccli cvm DescribeZones --Region ap-guangzhou 2>/dev/null | jq -e '.Response.ZoneSet' > /dev/null; then
+if tccli cvm DescribeZones --region ap-guangzhou 2>/dev/null | jq -e '.Response.ZoneSet' > /dev/null; then
   echo "✅ API connectivity verified"
 else
   echo "❌ API connectivity failed"
@@ -365,7 +366,7 @@ python3 -m venv ~/.qcloud-venv
 source ~/.qcloud-venv/bin/activate
 
 # Install dependencies
-pip install tccli tencentcloud-sdk-python
+pip install tccli==3.1.229.1 tencentcloud-sdk-python==3.1.234
 ```
 
 ### 8.2 Agent Integration
@@ -373,7 +374,7 @@ pip install tccli tencentcloud-sdk-python
 ```bash
 # In agent script, activate before execution
 source ~/.qcloud-venv/bin/activate 2>/dev/null || true
-tccli cvm DescribeInstances --Region ap-guangzhou
+tccli cvm DescribeInstances --region ap-guangzhou
 ```
 
 ---
@@ -384,8 +385,8 @@ tccli cvm DescribeInstances --Region ap-guangzhou
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| `command not found: tccli` | Not installed | `pip install tccli` |
-| `ModuleNotFoundError: tencentcloud` | SDK not installed | `pip install tencentcloud-sdk-python` |
+| `command not found: tccli` | Not installed | `pip install tccli==3.1.229.1` |
+| `ModuleNotFoundError: tencentcloud` | SDK not installed | `pip install tencentcloud-sdk-python==3.1.234` |
 | `InvalidSecretKey` | Wrong credential | Verify env vars or config |
 | `RequestLimitExceeded` | Rate limit | Reduce request frequency |
 | `Network timeout` | Connectivity | Check network or use mirror |
@@ -394,7 +395,7 @@ tccli cvm DescribeInstances --Region ap-guangzhou
 
 ```bash
 # CLI debug (be careful with credential exposure)
-tccli cvm DescribeInstances --Region ap-guangzhou --debug 2>&1 | grep -v "SecretKey"
+tccli cvm DescribeInstances --region ap-guangzhou --debug 2>&1 | grep -v "SecretKey"
 
 # SDK debug
 import logging

@@ -77,7 +77,7 @@ def calculate_clb_monthly_cost(lb_type: str, bandwidth_mbps: int, hours: int = 7
 
 ```bash
 # Find idle load balancers
-tccli clb DescribeIdleLoadBalancers --Region ap-guangzhou
+tccli clb DescribeIdleLoadBalancers --region ap-guangzhou
 
 # Check traffic patterns
 tccli clb DescribeLoadBalancers --LoadBalancerIds "[\"lb-xxx\"]" | jq '.Response.LoadBalancerSet[0]'

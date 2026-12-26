@@ -28,7 +28,7 @@
 
 ```bash
 tccli cdb CreateDBInstance \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Memory 1000 \
   --Volume 50 \
   --Period 1 \
@@ -77,7 +77,7 @@ print(resp.to_json_string())
 
 ```bash
 # List all instances
-tccli cdb DescribeDBInstances --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 20
+tccli cdb DescribeDBInstances --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 20
 
 # Filter by instance ID
 tccli cdb DescribeDBInstances --InstanceIds '["cdb-xxxxxx"]'

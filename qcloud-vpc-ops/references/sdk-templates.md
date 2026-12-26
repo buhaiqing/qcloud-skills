@@ -18,6 +18,7 @@ from tencentcloud.vpc import vpc_client, models
 ## Client Initialization
 
 ```python
+import os
 def init_vpc_client():
     """Initialize VPC client with environment credentials."""
     cred = credential.Credential(

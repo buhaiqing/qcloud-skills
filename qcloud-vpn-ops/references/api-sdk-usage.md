@@ -75,6 +75,7 @@ resp = client.CreateCustomerGateway(req)
 > PSK MUST be read from env var; never inline or echo.
 
 ```python
+import os
 req = models.CreateVpnConnectionRequest()
 req.VpnGatewayId = "vpngw-xxx"
 req.CustomerGatewayId = "cgw-xxx"

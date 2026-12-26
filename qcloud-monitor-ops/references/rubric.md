@@ -108,7 +108,7 @@ This dimension audits the **Safety Gates** chapter of `SKILL.md` and the per-ope
 
 | Check | Score 1 | Score 0.5 | Score 0 |
 |---|---|---|---|
-| Region in request matches `{{env.TENCENTCLOUD_REGION}}` (or region was explicitly overridden with rationale — note: `tccli monitor` requires `--Region` for most ops even though Monitor is conceptually global, since each `QCE/*` namespace is per-region) | ✓ | region mismatched but override documented | silently wrong region |
+| Region in request matches `{{env.TENCENTCLOUD_REGION}}` (or region was explicitly overridden with rationale — note: `tccli monitor` requires `--region` for most ops even though Monitor is conceptually global, since each `QCE/*` namespace is per-region) | ✓ | region mismatched but override documented | silently wrong region |
 | `Namespace` is one of the documented `QCE/*` namespaces per `core-concepts.md` (e.g. `QCE/CVM`, `QCE/LB_PUBLIC`, `QCE/CDB`, `QCE/REDIS`, `QCE/VPC`); invalid namespaces return `InvalidParameterValue` | ✓ | — | invalid namespace submitted |
 | `MetricName` is one of the documented metrics for the chosen namespace (cross-checked via `DescribeAlarmMetrics` or `core-concepts.md`) | ✓ | — | invalid metric name for the namespace |
 | For `ModifyAlarmPolicy` (condition): `CalcType` (comparison operator) is one of the documented enum values; `CalcValue` is a number; `ContinuePeriod` is a positive integer; `Period` is one of the supported enum values (10s / 60s / 300s / 3600s) | ✓ | — | unrecognised `CalcType`, non-numeric `CalcValue`, or invalid `Period` |

@@ -512,7 +512,7 @@ jq -r '.Response.VpcSet[] | select(.VpcName == "prod") | .VpcId' /tmp/vpc-cache.
   ],
   "trace": {
     "commands": [
-      "tccli vpc DescribeSecurityGroups --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli vpc DescribeSecurityGroups --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

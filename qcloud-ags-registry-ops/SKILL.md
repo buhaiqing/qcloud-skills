@@ -220,7 +220,7 @@ python3 -c "from tencentcloud.ags.v20250920 import ags_client; print('SDK OK')"
 ### Your First Command
 ```bash
 # CLI (primary)
-tccli ags DescribeRegistryList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
+tccli ags DescribeRegistryList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
 ```
 -> SDK fallback: see [references/sdk-code-examples.md](references/sdk-code-examples.md). CLI reference: see [references/cli-usage.md](references/cli-usage.md).
 

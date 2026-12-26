@@ -9,6 +9,7 @@ pip install tencentcloud-sdk-python-tdmq
 ## Client Init
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.tdmq import tdmq_client, models
 

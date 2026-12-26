@@ -182,10 +182,10 @@ CLS (Cloud Log Service) is Tencent Cloud's fully managed log service providing l
 
 ```bash
 # Verify (Cloud Shell or local)
-tccli cls DescribeLogsets --Region "{{env.TENCENTCLOUD_REGION}}" && python3 -c "from tencentcloud.cls import cls_client"
+tccli cls DescribeLogsets --region "{{env.TENCENTCLOUD_REGION}}" && python3 -c "from tencentcloud.cls import cls_client"
 
 # First command
-tccli cls DescribeLogsets --Region {{env.TENCENTCLOUD_REGION}}
+tccli cls DescribeLogsets --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ## Capabilities at a Glance
@@ -228,7 +228,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 |-------|--------|----------|------------|
 | CLI install | `tccli cls help CreateLogset` | Exit 0 | Install: `pip install tccli` |
 | Credentials | Check `TENCENTCLOUD_SECRET_ID/KEY` env | Non-empty | HALT; configure env |
-| Region | `tccli cls DescribeLogsets --Region {{env.TENCENTCLOUD_REGION}}` | Valid response | HALT; set valid region |
+| Region | `tccli cls DescribeLogsets --region {{env.TENCENTCLOUD_REGION}}` | Valid response | HALT; set valid region |
 | Quota | `tccli cls DescribeLogsets` | Check quota usage | HALT; raise quota if full |
 
 #### Execution — CLI (`tccli`) (Primary Path)
@@ -236,7 +236,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 ```bash
 # Create logset
 tccli cls CreateLogset \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LogsetName "{{user.logset_name}}" \
   --ClientToken "$(date +%s%N)" > /tmp/response.json
 
@@ -256,7 +256,7 @@ echo "Created Logset ID: $LOGSET_ID"
 ```bash
 # Verify logset exists
 tccli cls DescribeLogsets \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --LogsetId "{{output.logset_id}}"
 ```
 
@@ -282,7 +282,7 @@ tccli cls DescribeLogsets \
 ```bash
 # Create topic
 tccli cls CreateTopic \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LogsetId "{{user.logset_id}}" \
   --TopicName "{{user.topic_name}}" \
   --PartitionCount 1 \
@@ -305,7 +305,7 @@ echo "Created Topic ID: $TOPIC_ID"
 
 ```bash
 tccli cls DescribeTopics \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --LogsetId "{{user.logset_id}}"
 ```
 
@@ -331,14 +331,14 @@ tccli cls DescribeTopics \
 ```bash
 # Create index with field configuration
 tccli cls CreateIndex \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --Rule '{"FullText":{"CaseSensitive":false,"Tokenizer":"@&()='\''%$"}}' \
   --Status true > /tmp/response.json
 
 # Alternative: Create with key-value index fields
 tccli cls CreateIndex \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --Rule '{
     "FullText": {"CaseSensitive": false, "Tokenizer": "@&()='\''%$"},
@@ -363,7 +363,7 @@ tccli cls CreateIndex \
 
 ```bash
 tccli cls DescribeIndex \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --TopicId "{{user.topic_id}}"
 ```
 
@@ -390,7 +390,7 @@ tccli cls DescribeIndex \
 ```bash
 # Search logs with SQL-like query
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '1 hour ago' +%s) \
   --To $(date +%s) \
@@ -434,14 +434,14 @@ tccli cls SearchLog \
 ```bash
 # Create machine group with CVM IPs
 tccli cls CreateMachineGroup \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --GroupName "{{user.machine_group_name}}" \
   --MachineGroupType '{"Type": "ip", "Values": ["10.0.1.10", "10.0.1.11"]}' \
   --ClientToken "$(date +%s%N)"
 
 # Alternative: Use CVM instance IDs
 tccli cls CreateMachineGroup \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --GroupName "{{user.machine_group_name}}" \
   --MachineGroupType '{"Type": "label", "Values": ["app:nginx", "env:prod"]}'
 ```
@@ -456,7 +456,7 @@ tccli cls CreateMachineGroup \
 
 ```bash
 tccli cls DescribeMachineGroups \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --GroupId "{{output.group_id}}"
 ```
 
@@ -481,7 +481,7 @@ tccli cls DescribeMachineGroups \
 ```bash
 # Create collection config for application logs
 tccli cls CreateConfig \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Name "{{user.config_name}}" \
   --TopicId "{{user.topic_id}}" \
   --Output '{"TopicId": "{{user.topic_id}}"}' \
@@ -509,7 +509,7 @@ tccli cls CreateConfig \
 
 ```bash
 tccli cls DescribeConfigs \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --Filters '[{"Key": "topicId", "Values": ["{{user.topic_id}}"]}]'
 ```
 
@@ -541,7 +541,7 @@ Import COS access logs into CLS for search and analysis. COS must have access lo
 ```bash
 # Preview COS import information before creating the task
 tccli cls SearchCosRechargeInfo \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --Bucket "{{user.cos_bucket}}" \
   --BucketRegion "{{user.cos_region}}" \
@@ -550,7 +550,7 @@ tccli cls SearchCosRechargeInfo \
 
 # Create COS import task
 tccli cls CreateCosRecharge \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --Bucket "{{user.cos_bucket}}" \
   --BucketRegion "{{user.cos_region}}" \
@@ -574,7 +574,7 @@ echo "Created COS import task: $RECHARGE_ID"
 
 ```bash
 tccli cls DescribeCosRecharges \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --TopicId "{{user.topic_id}}"
 ```
 
@@ -583,7 +583,7 @@ tccli cls DescribeCosRecharges \
 
 ```bash
 tccli cls SearchLog \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '10 minutes ago' +%s) \
   --To $(date +%s) \

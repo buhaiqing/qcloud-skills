@@ -209,14 +209,14 @@ This skill enables you to deploy, configure, troubleshoot, and monitor SCF (Serv
 
 ```bash
 # Check CLI and credentials
-tccli scf ListFunctions --Region {{env.TENCENTCLOUD_REGION}} --Namespace default --Limit 1
+tccli scf ListFunctions --region {{env.TENCENTCLOUD_REGION}} --Namespace default --Limit 1
 ```
 
 ### Your First Command
 
 ```bash
 # List all SCF functions
-tccli scf ListFunctions --Region {{env.TENCENTCLOUD_REGION}} --Namespace default
+tccli scf ListFunctions --region {{env.TENCENTCLOUD_REGION}} --Namespace default
 ```
 
 ### Next Steps
@@ -256,13 +256,13 @@ tccli scf ListFunctions --Region {{env.TENCENTCLOUD_REGION}} --Namespace default
 
 | Operation | Quick Command | Key Notes |
 |-----------|---------------|-----------|
-| **CreateFunction** | `tccli scf CreateFunction --FunctionName "..." --Handler "..." --Runtime "..." --MemorySize 512 --Timeout 30 --Code.ZipFile "..." --Region {{env.TENCENTCLOUD_REGION}}` | Pre-flight: check zip size <500MB; poll for Active status |
-| **UpdateFunctionCode** | `tccli scf UpdateFunctionCode --FunctionName "..." --Handler "..." --Code.ZipFile "..." --Region {{env.TENCENTCLOUD_REGION}}` | Verify CodeSize changed; test invoke |
-| **DeleteFunction** | `tccli scf DeleteFunction --FunctionName "..." --Namespace "..." --Region {{env.TENCENTCLOUD_REGION}}` | **SAFETY GATE**: Confirm; check aliases/triggers |
-| **PublishVersion** | `tccli scf PublishVersion --FunctionName "..." --Description "..." --Region {{env.TENCENTCLOUD_REGION}}` | Version auto-increments |
-| **CreateAlias** | `tccli scf CreateAlias --FunctionName "..." --Name "..." --FunctionVersion "..." --Region {{env.TENCENTCLOUD_REGION}}` | Alias → version mapping |
-| **CreateTrigger** | `tccli scf CreateTrigger --FunctionName "..." --TriggerName "..." --Type timer --TriggerDesc '{"cron":"..."}' --Enable OPEN --Region {{env.TENCENTCLOUD_REGION}}` | Timer/COS triggers |
-| **GetFunctionLogs** | `tccli scf GetFunctionLogs --FunctionName "..." --Limit 100 --Order DESC --Region {{env.TENCENTCLOUD_REGION}}` | Filter by request ID |
+| **CreateFunction** | `tccli scf CreateFunction --FunctionName "..." --Handler "..." --Runtime "..." --MemorySize 512 --Timeout 30 --Code.ZipFile "..." --region {{env.TENCENTCLOUD_REGION}}` | Pre-flight: check zip size <500MB; poll for Active status |
+| **UpdateFunctionCode** | `tccli scf UpdateFunctionCode --FunctionName "..." --Handler "..." --Code.ZipFile "..." --region {{env.TENCENTCLOUD_REGION}}` | Verify CodeSize changed; test invoke |
+| **DeleteFunction** | `tccli scf DeleteFunction --FunctionName "..." --Namespace "..." --region {{env.TENCENTCLOUD_REGION}}` | **SAFETY GATE**: Confirm; check aliases/triggers |
+| **PublishVersion** | `tccli scf PublishVersion --FunctionName "..." --Description "..." --region {{env.TENCENTCLOUD_REGION}}` | Version auto-increments |
+| **CreateAlias** | `tccli scf CreateAlias --FunctionName "..." --Name "..." --FunctionVersion "..." --region {{env.TENCENTCLOUD_REGION}}` | Alias → version mapping |
+| **CreateTrigger** | `tccli scf CreateTrigger --FunctionName "..." --TriggerName "..." --Type timer --TriggerDesc '{"cron":"..."}' --Enable OPEN --region {{env.TENCENTCLOUD_REGION}}` | Timer/COS triggers |
+| **GetFunctionLogs** | `tccli scf GetFunctionLogs --FunctionName "..." --Limit 100 --Order DESC --region {{env.TENCENTCLOUD_REGION}}` | Filter by request ID |
 
 ### Failure Recovery (Key Patterns)
 

@@ -15,15 +15,15 @@
 
 ```bash
 # List all migration tasks
-tccli msp ListMigrationTask --Region ap-guangzhou
+tccli msp ListMigrationTask --region ap-guangzhou
 
 # Get task details
 tccli msp DescribeMigrationTask \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TaskId "task-xxx"
 
 # List migration projects
-tccli msp ListMigrationProject --Region ap-guangzhou
+tccli msp ListMigrationProject --region ap-guangzhou
 ```
 
 ## Filtering Examples
@@ -31,6 +31,6 @@ tccli msp ListMigrationProject --Region ap-guangzhou
 ```bash
 # Filter by project
 tccli msp ListMigrationTask \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --ProjectId "project-xxx"
 ```

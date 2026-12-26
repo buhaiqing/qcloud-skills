@@ -20,7 +20,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 |-------|--------|----------|------------|
 | CLI install | `tccli version` | Exit 0 | Install: `pip install tccli` |
 | Credentials | Check `TENCENTCLOUD_SECRET_ID/KEY` env | Non-empty | HALT; configure env |
-| Region | `tccli cvm DescribeZones --Region {{env.TENCENTCLOUD_REGION}}` | Valid zone set | HALT; set valid region |
+| Region | `tccli cvm DescribeZones --region {{env.TENCENTCLOUD_REGION}}` | Valid zone set | HALT; set valid region |
 | ClientToken | Inspect the request | Non-empty unique token | HALT; generate one (`$(date +%s%N)`) — prevents duplicate provisioning on retry |
 | Zone/type matrix | `tccli cvm DescribeZoneInstanceConfigInfos` | Requested type available in target zone | HALT; pick a supported zone/type pair |
 | VPC exists | Delegate to `qcloud-vpc-ops` DescribeVpcs | VPC in region | HALT; create VPC first |
@@ -39,7 +39,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 #   {{user.instance_type}}   -> {{derived.default_instance_type}} (DescribeZoneInstanceConfigInfos)
 #   {{user.image_id}}        -> {{derived.default_image_id}}      (DescribeImages, ImageType=PUBLIC)
 tccli cvm RunInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Placement '{"Zone":"{{user.zone or derived.default_zone}}"}' \
   --InstanceType "{{user.instance_type or derived.default_instance_type}}" \
   --ImageId "{{user.image_id or derived.default_image_id}}" \
@@ -68,7 +68,7 @@ INSTANCE_ID=$(jq -r '.Response.InstanceIdSet[0]' /tmp/response.json)
 
 ```bash
 for i in $(seq 1 60); do
-  STATUS=$(tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --InstanceIds "[\"{{output.instance_id}}\"]" | jq -r '.Response.InstanceSet[0].Status')
+  STATUS=$(tccli cvm DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --InstanceIds "[\"{{output.instance_id}}\"]" | jq -r '.Response.InstanceSet[0].Status')
   [ "$STATUS" = "RUNNING" ] && echo "✅ Instance running" && break
   sleep 5
 done
@@ -95,12 +95,12 @@ done
 ```bash
 # Describe single instance
 tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]"
 
 # Describe all instances (paginated)
 tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Offset 0 --Limit 100
 ```
 
@@ -136,7 +136,7 @@ tccli cvm DescribeInstances \
 
 ```bash
 tccli cvm StartInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]"
 ```
 
@@ -160,7 +160,7 @@ Poll until `RUNNING` (5s interval, 120s max).
 
 ```bash
 tccli cvm StopInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]" \
   --StopType "SOFT"  # or "HARD" for forced stop
 ```
@@ -178,7 +178,7 @@ Poll until `STOPPED`.
 
 ```bash
 tccli cvm RebootInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]" \
   --RebootType "SOFT"  # or "HARD"
 ```
@@ -203,12 +203,12 @@ tccli cvm RebootInstances \
 ```bash
 # Pre-flight: verify instance state and image
 tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]" | jq -r '.Response.InstanceSet[0].Status, .Response.InstanceSet[0].OsPublicIdsSet[0]'
 
 # Commit re-image (API: ResetInstance, singular)
 tccli cvm ResetInstance \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --ImageId "{{user.image_id}}"
 ```
@@ -236,13 +236,13 @@ Poll DescribeInstances until `RUNNING`, then confirm new OS matches `{{user.imag
 ```bash
 # DryRun sanity check (run before any commit)
 tccli cvm TerminateInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]" \
   --DryRun
 
 # Commit only after DryRun passes and user confirmed
 tccli cvm TerminateInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceIds "[\"{{user.instance_id}}\"]"
 ```
 
@@ -263,13 +263,13 @@ tccli cvm TerminateInstances \
 ```bash
 # Modify instance name
 tccli cvm ModifyInstanceAttribute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --InstanceName "{{user.new_instance_name}}"
 
 # Modify security groups
 tccli cvm ModifyInstanceAttribute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --SecurityGroupIds "[\"sg-new1\",\"sg-new2\"]"
 ```
@@ -291,7 +291,7 @@ tccli cvm ModifyInstanceAttribute \
 
 ```bash
 tccli cvm ModifyInstanceSpec \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --InstanceType "{{user.new_instance_type}}"
 ```
@@ -330,7 +330,7 @@ Poll DescribeInstances until `STOPPED` (spec change completes while stopped), th
 
 ```bash
 tccli cvm ResizeInstanceDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --DataDisks "[{\"DiskId\":\"{{user.disk_id}}\",\"DiskSize\":{{user.new_disk_size}}}]"
 ```
@@ -352,7 +352,7 @@ tccli cvm ResizeInstanceDisks \
 
 ```bash
 tccli cbs CreateSnapshot \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DiskId "{{user.disk_id}}" \
   --SnapshotName "backup-{{user.instance_id}}-$(date +%Y%m%d-%H%M%S)"
 ```
@@ -377,7 +377,7 @@ Poll DescribeSnapshots until `SUCCESS` status.
 
 ```bash
 tccli cvm CreateImage \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --ImageName "{{user.image_name}}" \
   --ImageDescription "Custom image created at $(date +%Y%m%d)"
@@ -402,7 +402,7 @@ tccli cvm CreateImage \
 
 ```bash
 tccli cbs AttachDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --DiskIds "[\"{{user.disk_id}}\"]"
 ```
@@ -441,7 +441,7 @@ Poll DescribeDisks until disk `Attached` status and `InstanceId` matches `{{user
 
 ```bash
 tccli cbs DetachDisk \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --InstanceId "{{user.instance_id}}" \
   --DiskId "{{user.disk_id}}"
 ```

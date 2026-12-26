@@ -53,7 +53,7 @@ CKafka-specific error codes, diagnostic steps, and recovery patterns for Tencent
 ### Step 1: Check Instance Exists and Status
 
 ```bash
-tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --Region ap-guangzhou
+tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --region ap-guangzhou
 ```
 
 - If `TotalCount: 0` → Instance not found or wrong InstanceId
@@ -62,7 +62,7 @@ tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --Region ap-
 ### Step 2: Check Instance State
 
 ```bash
-STATUS=$(tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --Region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['Response']['InstanceList'][0]['Status'])")
+STATUS=$(tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['Response']['InstanceList'][0]['Status'])")
 echo "Instance state: $STATUS"
 # 0=creating, 1=running, 2=isolating, 3=isolated, 4=upgrading, 5=restarting
 ```
@@ -90,7 +90,7 @@ tccli ckafka DescribeGroup --InstanceId "ckafka-xxxxxx" --GroupName "consumer-gr
 
 ```bash
 # List instances to check count
-tccli ckafka DescribeInstances --Region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Total instances: {d[\"Response\"][\"TotalCount\"]}')"
+tccli ckafka DescribeInstances --region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Total instances: {d[\"Response\"][\"TotalCount\"]}')"
 
 # Check topic count for instance
 tccli ckafka DescribeTopic --InstanceId "ckafka-xxxxxx" --Limit 1 | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Topic count: {d[\"Response\"][\"Result\"][\"TotalCount\"]}')"
@@ -113,7 +113,7 @@ tccli ckafka DescribeTaskStatus --InstanceId "ckafka-xxxxxx" --FlowId 12345
 **Diagnosis:**
 ```bash
 # Check instance status and endpoint
-tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --Region ap-guangzhou | python3 -c "
+tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --region ap-guangzhou | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 i=d['Response']['InstanceList'][0]
@@ -400,7 +400,7 @@ print(f'RetentionMs: {d[\"Response\"][\"Result\"].get(\"RetentionMsConfig\", \"N
 **Diagnosis:**
 ```bash
 # Check current version and status
-tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --Region ap-guangzhou | python3 -c "
+tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --region ap-guangzhou | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 i=d['Response']['InstanceList'][0]
@@ -468,7 +468,7 @@ echo "Region: $REGION"
 # 1. Basic info and status
 echo ""
 echo "--- Instance Info ---"
-tccli ckafka DescribeInstances --InstanceIdList "[\"$INSTANCE_ID\"]" --Region $REGION | python3 -c "
+tccli ckafka DescribeInstances --InstanceIdList "[\"$INSTANCE_ID\"]" --region $REGION | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 if d['Response']['InstanceList']:

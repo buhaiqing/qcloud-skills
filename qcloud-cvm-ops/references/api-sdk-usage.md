@@ -15,6 +15,7 @@ pip install tencentcloud-sdk-python-cvm
 ## 2. Client Setup
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException
 from tencentcloud.cvm import cvm_client, models

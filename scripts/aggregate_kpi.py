@@ -16,6 +16,56 @@ from typing import Any
 TARGETS = {"leak": 0, "destructive_coverage": 1.0, "provenance": 1.0, "mixing": 0.0}
 
 
+def _p95(values: list[float]) -> float | None:
+    """p95 of a non-empty list, or None when there is nothing to measure."""
+    if not values:
+        return None
+    return sorted(values)[max(0, int(0.95 * len(values)) - 1)]
+
+
+def _task_cost(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Task-cost 4-tuple: tokens / requests / wall_clock_ms / human_interventions.
+
+    Only real fields are aggregated — a missing field stays ``null`` instead of
+    being fabricated as 0, so "not measured" never reads as "free". Each sum
+    carries the record count it covered (``*_records``) so a partial sum over a
+    mixed-vintage set is never mistaken for a total.
+    """
+    def _num(value: Any) -> float | None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        return value
+
+    buckets: dict[str, list[float]] = {
+        "tokens": [], "requests": [], "wall_clock_ms": [], "human_interventions": [],
+    }
+    total = 0
+    for r in records:
+        if not isinstance(r, dict):
+            continue
+        total += 1
+        cost = r.get("cost")
+        if not isinstance(cost, dict):
+            continue
+        for key, bucket in buckets.items():
+            value = _num(cost.get(key))
+            if value is not None:
+                bucket.append(value)
+    return {
+        "records": total,
+        "tokens": sum(buckets["tokens"]) if buckets["tokens"] else None,
+        "requests": sum(buckets["requests"]) if buckets["requests"] else None,
+        "wall_clock_ms": sum(buckets["wall_clock_ms"]) if buckets["wall_clock_ms"] else None,
+        "wall_clock_ms_p95": _p95(buckets["wall_clock_ms"]),
+        "human_interventions": (
+            sum(buckets["human_interventions"]) if buckets["human_interventions"] else None
+        ),
+        "requests_records": len(buckets["requests"]),
+        "wall_clock_ms_records": len(buckets["wall_clock_ms"]),
+        "human_interventions_records": len(buckets["human_interventions"]),
+    }
+
+
 def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
     n = len(records)
     if n == 0:
@@ -28,6 +78,7 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "p95_ms": 0,
             },
             "records": 0,
+            "task_cost": _task_cost(records),
         }
     # Malformed records (missing required keys) must not crash the whole gate,
     # but they must still FAIL it — count them as leakers with no provenance.
@@ -66,6 +117,7 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
             "p95_ms": p95,
         },
         "records": n,
+        "task_cost": _task_cost(records),
     }
 
 

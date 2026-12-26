@@ -35,7 +35,7 @@ Tencent Cloud Well-Architected Framework defines four pillars for cloud resource
 
 ```bash
 # Check instance zone distribution
-tccli cvm DescribeInstances --Region ap-guangzhou | jq '.Response.InstanceSet[].Zone' | sort | uniq -c
+tccli cvm DescribeInstances --region ap-guangzhou | jq '.Response.InstanceSet[].Zone' | sort | uniq -c
 
 # Expected: ≥ 2 zones for production
 ```
@@ -51,7 +51,7 @@ tccli cvm DescribeInstances --Region ap-guangzhou | jq '.Response.InstanceSet[].
 
 ```bash
 # Check existing snapshots
-tccli cbs DescribeSnapshots --Region ap-guangzhou | jq '.Response.SnapshotSet[].CreatedTime'
+tccli cbs DescribeSnapshots --region ap-guangzhou | jq '.Response.SnapshotSet[].CreatedTime'
 
 # Recommended: Daily snapshots for production instances
 # Retention: 7-30 days based on RPO requirement
@@ -63,11 +63,11 @@ tccli cbs DescribeSnapshots --Region ap-guangzhou | jq '.Response.SnapshotSet[].
 
 ```bash
 # 1. Identify failed instance
-tccli cvm DescribeInstances --Region ap-guangzhou --Filters '[{"Name":"instance-status","Values":["SHUTDOWN","TERMINATED"]}]'
+tccli cvm DescribeInstances --region ap-guangzhou --Filters '[{"Name":"instance-status","Values":["SHUTDOWN","TERMINATED"]}]'
 
 # 2. Launch replacement from image
 tccli cvm RunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --InstanceType S5.LARGE4 \
   --ImageId "{{user.backup_image_id}}" \
@@ -80,14 +80,14 @@ tccli cvm RunInstances \
 ```bash
 # 1. Create disk from snapshot
 tccli cbs CreateDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotId "{{user.snapshot_id}}" \
   --DiskType CLOUD_PREMIUM \
   --DiskSize 100
 
 # 2. Attach disk to new instance
 tccli cbs AttachDisk \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId "{{output.disk_id}}" \
   --InstanceId "{{output.instance_id}}"
 ```
@@ -103,7 +103,7 @@ tccli cbs AttachDisk \
 ```bash
 # Enable auto-recovery on instance creation
 tccli cvm RunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DisableMonitorService false \
   --DisableSecurityService false
 ```
@@ -156,7 +156,7 @@ tccli cam DescribePolicyList --TargetUin "{{user.account_id}}" | jq '.Response.P
 
 ```bash
 # Create and attach SSH key pair
-tccli cvm CreateKeyPair --Region ap-guangzhou --KeyName "prod-key"
+tccli cvm CreateKeyPair --region ap-guangzhou --KeyName "prod-key"
 
 # Disable password login (via image config or UserData)
 # UserData script:
@@ -175,7 +175,7 @@ tccli cvm CreateKeyPair --Region ap-guangzhou --KeyName "prod-key"
 
 ```bash
 # Check security group rules
-tccli vpc DescribeSecurityGroupPolicies --Region ap-guangzhou --SecurityGroupId sg-xxx
+tccli vpc DescribeSecurityGroupPolicies --region ap-guangzhou --SecurityGroupId sg-xxx
 
 # Risk: SSH (22) open to 0.0.0.0/0
 # Fix: Restrict to known IP ranges or VPN
@@ -205,12 +205,12 @@ tccli vpc DescribeSecurityGroupPolicies --Region ap-guangzhou --SecurityGroupId 
 ```bash
 # Price inquiry
 tccli cvm InquiryPriceRunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceType S5.LARGE4 \
   --InstanceChargeType POSTPAID_BY_HOUR
 
 tccli cvm InquiryPriceRunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceType S5.LARGE4 \
   --InstanceChargeType PREPAID \
   --InstanceChargePrepaid '{"Period":12}'
@@ -243,7 +243,7 @@ def assess_right_sizing(client, instance_id):
 
 ```bash
 # Find stopped instances (idle > 24h)
-tccli cvm DescribeInstances --Region ap-guangzhou --Filters '[{"Name":"instance-status","Values":["STOPPED"]}]'
+tccli cvm DescribeInstances --region ap-guangzhou --Filters '[{"Name":"instance-status","Values":["STOPPED"]}]'
 
 # Check CreatedTime for duration
 # Recommendation: Delete instances stopped > 7 days
@@ -302,11 +302,11 @@ def batch_stop(client, instance_ids):
 # Stop all instances with tag Environment=Dev at 22:00
 
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"tag-value","Values":["Dev"]}]' \
   | jq '.Response.InstanceSet[].InstanceId' \
   | while read id; do
-      tccli cvm StopInstances --Region ap-guangzhou --InstanceIds "[\"$id\"]"
+      tccli cvm StopInstances --region ap-guangzhou --InstanceIds "[\"$id\"]"
     done
 ```
 
@@ -479,7 +479,7 @@ Total: 24.9 + 30.0 + 13.4 + 10.0 = 78.3 / 100
   ],
   "trace": {
     "commands": [
-      "tccli cvm DescribeInstances --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli cvm DescribeInstances --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

@@ -37,7 +37,7 @@ Tencent Cloud Well-Architected Framework defines four pillars for cloud resource
 
 ```bash
 # Check cluster zone placement
-tccli es DescribeInstances --Region ap-guangzhou | python3 -c "
+tccli es DescribeInstances --region ap-guangzhou | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 for i in d['Response']['InstanceList']:
@@ -161,7 +161,7 @@ tccli es RestoreClusterSnapshot \
 
 # 2. Or create a new cluster from snapshot in another region
 tccli es CreateInstance \
-  --Region ap-shanghai \
+  --region ap-shanghai \
   --Zone ap-shanghai-4 \
   --NodeType "ES.S1.LARGE8" \
   --NodeNum 3 \
@@ -371,7 +371,7 @@ Stopped or underutilized ES clusters still incur storage costs:
 
 ```bash
 # Find clusters with stopped status (-1)
-tccli es DescribeInstances --Region ap-guangzhou | python3 -c "
+tccli es DescribeInstances --region ap-guangzhou | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 for i in d['Response']['InstanceList']:
@@ -700,7 +700,7 @@ echo "Typical growth rate: 5-15% per month for production clusters"
   ],
   "trace": {
     "commands": [
-      "tccli es DescribeInstances --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli es DescribeInstances --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

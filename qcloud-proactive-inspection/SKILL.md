@@ -177,14 +177,14 @@ Pass `{{user.mode}}=inspection-readonly` (implicit); product skills MUST NOT mut
 **Fallback path** (product skill unavailable): direct `tccli Describe*` with pagination:
 ```bash
 # Discover CVM instances
-tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 100
+tccli cvm DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 100
 
 # Discover Redis instances
-tccli redis DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 100
+tccli redis DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 100
 
 # Tag-based discovery
 tccli cvm DescribeInstances \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --Filters '[{"Name":"tag:Environment","Values":["Production"]}]'
 ```
 
@@ -264,18 +264,18 @@ Default thresholds (override via `{{user.thresholds}}`):
 ```bash
 # 1. 查询未恢复告警
 tccli monitor DescribeAlarmHistory \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --StartTime "$(date -d '-24 hours' -u +%Y-%m-%dT%H:%M:%S+08:00)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+08:00)"
 
 # 2. 查询证书到期
 tccli ssl DescribeCertificates \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ExpireTimeRange '["30"]'
 
 # 3. 查询账户余额
 tccli billing DescribeAccountBalance \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 #### Post-execution Validation

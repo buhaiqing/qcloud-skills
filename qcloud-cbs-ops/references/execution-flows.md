@@ -6,12 +6,12 @@ This file contains detailed CLI and SDK command blocks for CBS operations. SKILL
 
 | Section | Operation | CLI Command | SDK Command |
 |---------|-----------|-------------|-------------|
-| §1 | CreateDisks | `tccli cbs CreateDisks --Region ... --Placement ... --DiskSize ... --DiskType ...` | `client.CreateDisks(req)` |
-| §2 | AttachDisks | `tccli cbs AttachDisks --Region ... --DiskIds ... --InstanceId ...` | `client.AttachDisks(req)` |
-| §3 | DetachDisks | `tccli cbs DetachDisks --Region ... --DiskIds ...` | `client.DetachDisks(req)` |
-| §4 | ResizeDisk | `tccli cbs ResizeDisk --Region ... --DiskId ... --DiskSize ...` | `client.ResizeDisk(req)` |
-| §5 | CreateSnapshot | `tccli cbs CreateSnapshot --Region ... --DiskId ... --SnapshotName ...` | `client.CreateSnapshot(req)` |
-| §6 | DeleteSnapshots | `tccli cbs DeleteSnapshots --Region ... --SnapshotIds ...` | `client.DeleteSnapshots(req)` |
+| §1 | CreateDisks | `tccli cbs CreateDisks --region ... --Placement ... --DiskSize ... --DiskType ...` | `client.CreateDisks(req)` |
+| §2 | AttachDisks | `tccli cbs AttachDisks --region ... --DiskIds ... --InstanceId ...` | `client.AttachDisks(req)` |
+| §3 | DetachDisks | `tccli cbs DetachDisks --region ... --DiskIds ...` | `client.DetachDisks(req)` |
+| §4 | ResizeDisk | `tccli cbs ResizeDisk --region ... --DiskId ... --DiskSize ...` | `client.ResizeDisk(req)` |
+| §5 | CreateSnapshot | `tccli cbs CreateSnapshot --region ... --DiskId ... --SnapshotName ...` | `client.CreateSnapshot(req)` |
+| §6 | DeleteSnapshots | `tccli cbs DeleteSnapshots --region ... --SnapshotIds ...` | `client.DeleteSnapshots(req)` |
 
 ---
 
@@ -21,7 +21,7 @@ This file contains detailed CLI and SDK command blocks for CBS operations. SKILL
 
 ```bash
 tccli cbs CreateDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Placement '{"Zone":"{{user.zone}}"}' \
   --DiskSize {{user.disk_size}} \
   --DiskType "{{user.disk_type}}" \
@@ -64,7 +64,7 @@ print(json.dumps(result, indent=2))
 
 ```bash
 for i in $(seq 1 24); do
-  STATE=$(tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{output.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
+  STATE=$(tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{output.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
   [ "$STATE" = "UNATTACHED" ] && echo "✅ Disk ready (UNATTACHED)" && break
   echo "⏳ Waiting for disk... current state: $STATE"
   sleep 5
@@ -79,7 +79,7 @@ done
 
 ```bash
 tccli cbs AttachDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DiskIds '["{{user.disk_id}}"]' \
   --InstanceId "{{user.instance_id}}" > /tmp/response.json
 
@@ -111,8 +111,8 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 
 ```bash
 for i in $(seq 1 24); do
-  STATE=$(tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
-  INSTANCE=$(tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].InstanceId')
+  STATE=$(tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
+  INSTANCE=$(tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].InstanceId')
   [ "$STATE" = "ATTACHED" ] && [ "$INSTANCE" = "{{user.instance_id}}" ] && echo "✅ Disk attached to {{user.instance_id}}" && break
   echo "⏳ Attaching disk... current state: $STATE"
   sleep 5
@@ -127,7 +127,7 @@ done
 
 ```bash
 tccli cbs DetachDisks \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DiskIds '["{{user.disk_id}}"]' > /tmp/response.json
 
 echo "Detach request submitted: $(jq -r '.Response.RequestId' /tmp/response.json)"
@@ -157,7 +157,7 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 
 ```bash
 for i in $(seq 1 24); do
-  STATE=$(tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
+  STATE=$(tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
   [ "$STATE" = "UNATTACHED" ] && echo "✅ Disk detached (UNATTACHED)" && break
   echo "⏳ Detaching disk... current state: $STATE"
   sleep 5
@@ -172,7 +172,7 @@ done
 
 ```bash
 tccli cbs ResizeDisk \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DiskId "{{user.disk_id}}" \
   --DiskSize {{user.new_disk_size}} > /tmp/response.json
 
@@ -204,8 +204,8 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 
 ```bash
 for i in $(seq 1 60); do
-  SIZE=$(tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskSize')
-  STATE=$(tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
+  SIZE=$(tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskSize')
+  STATE=$(tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --DiskIds "[\"{{user.disk_id}}\"]" | jq -r '.Response.DiskSet[0].DiskState')
   [ "$SIZE" = "{{user.new_disk_size}}" ] && [ "$STATE" != "EXPANDING" ] && echo "✅ Disk resized to ${SIZE}GB" && break
   echo "⏳ Resizing disk... current size: ${SIZE}GB, state: $STATE"
   sleep 5
@@ -220,7 +220,7 @@ done
 
 ```bash
 tccli cbs CreateSnapshot \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DiskId "{{user.disk_id}}" \
   --SnapshotName "{{user.snapshot_name}}" > /tmp/response.json
 
@@ -254,7 +254,7 @@ print(json.dumps(result, indent=2))
 
 ```bash
 for i in $(seq 1 120); do
-  STATE=$(tccli cbs DescribeSnapshots --Region {{env.TENCENTCLOUD_REGION}} --SnapshotIds "[\"{{output.snapshot_id}}\"]" | jq -r '.Response.SnapshotSet[0].SnapshotState')
+  STATE=$(tccli cbs DescribeSnapshots --region {{env.TENCENTCLOUD_REGION}} --SnapshotIds "[\"{{output.snapshot_id}}\"]" | jq -r '.Response.SnapshotSet[0].SnapshotState')
   [ "$STATE" = "NORMAL" ] && echo "✅ Snapshot created successfully" && break
   echo "⏳ Creating snapshot... current state: $STATE"
   sleep 5
@@ -269,7 +269,7 @@ done
 
 ```bash
 tccli cbs DeleteSnapshots \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --SnapshotIds '["{{user.snapshot_id}}"]' > /tmp/response.json
 
 echo "Delete request submitted: $(jq -r '.Response.RequestId' /tmp/response.json)"
@@ -299,7 +299,7 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 
 ```bash
 for i in $(seq 1 24); do
-  COUNT=$(tccli cbs DescribeSnapshots --Region {{env.TENCENTCLOUD_REGION}} --SnapshotIds "[\"{{user.snapshot_id}}\"]" | jq -r '.Response.SnapshotSet | length')
+  COUNT=$(tccli cbs DescribeSnapshots --region {{env.TENCENTCLOUD_REGION}} --SnapshotIds "[\"{{user.snapshot_id}}\"]" | jq -r '.Response.SnapshotSet | length')
   [ "$COUNT" = "0" ] && echo "✅ Snapshot deleted" && break
   echo "⏳ Deleting snapshot..."
   sleep 5

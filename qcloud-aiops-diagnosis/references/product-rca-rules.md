@@ -173,7 +173,7 @@ tccli monitor GetMonitorData --Namespace QCE/CES --MetricName ClusterStatus \
 ### Verification (read-only)
 
 ```bash
-tccli cos ListBuckets --Region {{env.TENCENTCLOUD_REGION}}
+tccli cos ListBuckets --region {{env.TENCENTCLOUD_REGION}}
 # Use API for latest metric names:
 tccli monitor DescribeBaseMetrics --Namespace QCE/COS
 tccli monitor GetMonitorData --Namespace QCE/COS --MetricName 5xxResponse \
@@ -215,7 +215,7 @@ If `{{user.app_log_topic_id}}` or COS access-log CLS topic configured, search 40
 ### Verification (read-only)
 
 ```bash
-tccli ckafka DescribeInstances --InstanceIdList '["{{user.resource_id}}"]' --Region {{env.TENCENTCLOUD_REGION}}
+tccli ckafka DescribeInstances --InstanceIdList '["{{user.resource_id}}"]' --region {{env.TENCENTCLOUD_REGION}}
 tccli monitor GetMonitorData --Namespace QCE/CKAFKA --MetricName ConsumerGroupOffsetLag \
   --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"{{user.resource_id}}"}]}]' \
   --StartTime "{{user.time_start}}" --EndTime "{{user.time_end}}" --Period 300

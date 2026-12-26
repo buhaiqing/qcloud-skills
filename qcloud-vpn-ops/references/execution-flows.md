@@ -31,7 +31,7 @@
 
 ```bash
 tccli vpc CreateVpnGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "{{user.vpc_id}}" \
   --VpnGatewayName "{{user.vpn_gateway_name}}" \
   --Bandwidth {{user.bandwidth}} \
@@ -85,7 +85,7 @@ done
 
 ```bash
 tccli vpc DescribeVpnGateways \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayIds "[\"{{output.vpn_gateway_id}}\"]"
 ```
 
@@ -93,7 +93,7 @@ tccli vpc DescribeVpnGateways \
 
 ```bash
 tccli vpc DescribeVpnGateways \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpc-id,Values={{user.vpc_id}}"
 ```
 
@@ -114,7 +114,7 @@ print(resp.to_json_string())
 
 ```bash
 tccli vpc CreateCustomerGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CustomerGatewayName "{{user.customer_gateway_name}}" \
   --IpAddress "{{user.peer_public_ip}}" \
   --ClientToken "$(date +%s%N)"
@@ -138,7 +138,7 @@ print(resp.to_json_string())
 
 ```bash
 tccli vpc CreateVpnConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayId "{{output.vpn_gateway_id}}" \
   --CustomerGatewayId "{{output.customer_gateway_id}}" \
   --VpnConnectionName "{{user.vpn_connection_name}}" \
@@ -199,7 +199,7 @@ done
 
 ```bash
 tccli vpc DescribeVpnConnections \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnConnectionIds "[\"{{output.vpn_connection_id}}\"]"
 ```
 
@@ -207,7 +207,7 @@ tccli vpc DescribeVpnConnections \
 
 ```bash
 tccli vpc DescribeVpnConnections \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpn-gateway-id,Values={{output.vpn_gateway_id}}"
 ```
 
@@ -228,7 +228,7 @@ print(resp.to_json_string())
 
 ```bash
 tccli vpc DeleteVpnConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnConnectionId "{{output.vpn_connection_id}}"
 ```
 
@@ -258,7 +258,7 @@ Poll `DescribeVpnConnections`; expect absent within 60s.
 
 ```bash
 tccli vpc DeleteVpnGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayId "{{output.vpn_gateway_id}}"
 ```
 
@@ -288,7 +288,7 @@ Poll `DescribeVpnGateways`; expect absent within 120s.
 
 ```bash
 tccli vpc CreateVpnGatewaySslServer \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayId "{{output.vpn_gateway_id}}" \
   --SslVpnServerName "{{user.ssl_vpn_server_name}}" \
   --LocalAddress "{{user.ssl_local_cidr}}" \
@@ -323,7 +323,7 @@ Poll `DescribeVpnGatewaySslServers` until visible (max 30s).
 
 ```bash
 tccli vpc CreateVpnGatewaySslClient \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --SslVpnServerId "{{output.ssl_server_id}}" \
   --SslVpnClientName "{{user.ssl_client_name}}"
 ```
@@ -350,7 +350,7 @@ Capture the cert payload from the response; warn user it is shown only once.
 
 ```bash
 tccli vpc DeleteVpnGatewaySslClient \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --SslVpnClientId "{{output.ssl_client_id}}"
 ```
 
@@ -374,7 +374,7 @@ Poll `DescribeVpnGatewaySslClients`; expect absent within 30s.
 
 ```bash
 tccli vpc DeleteCustomerGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CustomerGatewayId "{{output.customer_gateway_id}}"
 ```
 
@@ -410,14 +410,14 @@ Deploy a Hub-Spoke topology with a single VPN Gateway in the VPC (Hub) and multi
 ```bash
 # Branch 1
 tccli vpc CreateCustomerGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CustomerGatewayName "branch1-cgw" \
   --IpAddress "{{user.branch1_public_ip}}" \
   --ClientToken "$(date +%s%N)1"
 
 # Branch 2
 tccli vpc CreateCustomerGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CustomerGatewayName "branch2-cgw" \
   --IpAddress "{{user.branch2_public_ip}}" \
   --ClientToken "$(date +%s%N)2"
@@ -430,7 +430,7 @@ tccli vpc CreateCustomerGateway \
 ```bash
 # Tunnel to Branch 1
 tccli vpc CreateVpnConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayId "{{output.vpn_gateway_id}}" \
   --CustomerGatewayId "{{output.branch1_cgw_id}}" \
   --VpnConnectionName "tunnel-to-branch1" \
@@ -442,7 +442,7 @@ tccli vpc CreateVpnConnection \
 
 # Tunnel to Branch 2
 tccli vpc CreateVpnConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayId "{{output.vpn_gateway_id}}" \
   --CustomerGatewayId "{{output.branch2_cgw_id}}" \
   --VpnConnectionName "tunnel-to-branch2" \
@@ -501,7 +501,7 @@ for b in branches:
 ```bash
 # Verify all tunnels are AVAILABLE
 tccli vpc DescribeVpnConnections \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpn-gateway-id,Values={{output.vpn_gateway_id}}" | \
   jq -r '.Response.VpnConnectionSet[] | "\(.VpnConnectionName): \(.State)"'
 
@@ -527,7 +527,7 @@ tccli vpc DescribeVpnConnections \
 
 ```bash
 tccli vpc ModifyVpnGatewayAttribute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnGatewayId "{{output.vpn_gateway_id}}" \
   --VpnGatewayName "{{user.new_vpn_gateway_name}}" \
   --Bandwidth {{user.new_bandwidth}}
@@ -559,7 +559,7 @@ tccli vpc DescribeVpnGateways \
 
 ```bash
 tccli vpc ModifyVpnConnectionAttribute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpnConnectionId "{{output.vpn_connection_id}}" \
   --VpnConnectionName "{{user.new_vpn_connection_name}}"
 ```
@@ -583,7 +583,7 @@ client.ModifyVpnConnectionAttribute(req)
 
 ```bash
 tccli vpc DeleteVpnGatewaySslServers \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --SslVpnServerIds "[\"{{output.ssl_server_id}}\"]"
 ```
 

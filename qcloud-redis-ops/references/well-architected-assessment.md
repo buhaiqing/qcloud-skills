@@ -112,7 +112,7 @@ tccli redis CreateInstance --Memory 2048 --Zone "100001" --Type 2  # master-repl
 
 ```bash
 # List all instances with key metrics
-tccli redis DescribeInstanceList --Region ap-guangzhou --Limit 100 \
+tccli redis DescribeInstanceList --region ap-guangzhou --Limit 100 \
   | jq '.Response.InstanceSet[] | {
       id: .InstanceId,
       name: .Name,
@@ -128,10 +128,10 @@ tccli redis DescribeInstanceList --Region ap-guangzhou --Limit 100 \
 
 ```bash
 # Auto-renew all prepaid instances
-for INST_ID in $(tccli redis DescribeInstanceList --Region ap-guangzhou \
+for INST_ID in $(tccli redis DescribeInstanceList --region ap-guangzhou \
   | jq -r '.Response.InstanceSet[] | select(.AutoRenewFlag == 0) | .InstanceId'); do
   echo "Enabling auto-renew for $INST_ID"
-  tccli redis AutoRenewInstance --InstanceId "$INST_ID" --Region ap-guangzhou
+  tccli redis AutoRenewInstance --InstanceId "$INST_ID" --region ap-guangzhou
 done
 ```
 
@@ -223,7 +223,7 @@ done
   ],
   "trace": {
     "commands": [
-      "tccli redis DescribeInstances --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli redis DescribeInstances --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

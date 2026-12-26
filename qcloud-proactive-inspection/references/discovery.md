@@ -33,23 +33,23 @@
 ### CVM Discovery
 ```bash
 # All instances in region
-tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 100
+tccli cvm DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 100
 # By tag
-tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} \
+tccli cvm DescribeInstances --region {{env.TENCENTCLOUD_REGION}} \
   --Filters '[{"Name":"tag:Environment","Values":["Production"]}]'
 # By status
-tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} \
+tccli cvm DescribeInstances --region {{env.TENCENTCLOUD_REGION}} \
   --Filters '[{"Name":"instance-state","Values":["RUNNING"]}]'
 ```
 
 ### Redis Discovery
 ```bash
-tccli redis DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 100
+tccli redis DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 100
 ```
 
 ### CDB Discovery
 ```bash
-tccli cdb DescribeDBInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 100
+tccli cdb DescribeDBInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 100
 ```
 
 ### Paginated Discovery (Python)

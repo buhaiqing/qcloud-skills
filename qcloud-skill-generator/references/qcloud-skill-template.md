@@ -165,7 +165,7 @@ tccli cvm DescribeRegions
 ### Your First Command
 ```bash
 # Example: List resources
-tccli [product] Describe[Resources] --Region {{env.TENCENTCLOUD_REGION}}
+tccli [product] Describe[Resources] --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Next Steps
@@ -236,7 +236,7 @@ Error handling per operation: [`references/error-reference.md`](references/error
 
 For complete Prerequisites: `tccli` install, Python runtime setup, credential configuration, and verification — see [execution-environment.md](execution-environment.md). All credentials use `{{env.*}}` placeholders; never commit `.env` to version control.
 
-**One-line verify**: `tccli cvm DescribeZones --Region ap-guangzhou` returns JSON ⇒ environment ready.
+**One-line verify**: `tccli cvm DescribeZones --region ap-guangzhou` returns JSON ⇒ environment ready.
 
 ## Reference Directory
 

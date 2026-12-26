@@ -43,11 +43,11 @@ sudo tail -f /var/log/loglistener/loglistener.log
 **Step 2: Verify Machine Group Health**
 ```bash
 # Check agent status in console
-tccli cls DescribeMachineGroups --Region ap-guangzhou
+tccli cls DescribeMachineGroups --region ap-guangzhou
 
 # Verify IP is in machine group
 MACHINES=$(tccli cls DescribeMachineGroups \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Key":"groupName","Value":"my-group"}]' | \
   jq -r '.Response.MachineGroups[0].MachineGroupType.Values[]')
 echo "$MACHINES"
@@ -57,7 +57,7 @@ echo "$MACHINES"
 ```bash
 # Check if config is applied to machine group
 tccli cls DescribeConfigs \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Key":"machineGroupId","Value":"group-xxx"}]'
 ```
 
@@ -97,7 +97,7 @@ tail -1 /var/log/app.log | jq . >/dev/null 2>&1 && echo "Valid JSON" || echo "In
 ```bash
 # Check if logs exist in time range
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" \
   --From $(date -v-1d +%s)000 \
   --To $(date +%s)000 \
@@ -111,7 +111,7 @@ tccli cls SearchLog \
 ```bash
 # Check index exists
 tccli cls DescribeIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx"
 ```
 
@@ -121,7 +121,7 @@ tccli cls DescribeIndex \
 ```bash
 # Test with simple wildcard query
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" \
   --From $(date -v-1H +%s)000 \
   --To $(date +%s)000 \
@@ -130,7 +130,7 @@ tccli cls SearchLog \
 
 # Test field query (if key-value index exists)
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" \
   --From $(date -v-1H +%s)000 \
   --To $(date +%s)000 \
@@ -142,7 +142,7 @@ tccli cls SearchLog \
 ```bash
 # Index may not be ready
 tccli cls DescribeIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" | \
   jq -r '.Response.Status'
 ```
@@ -180,7 +180,7 @@ cat index-rule.json | jq . >/dev/null 2>&1 && echo "Valid JSON" || echo "Invalid
 ```bash
 # Modify index (update triggers reindex)
 tccli cls ModifyIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" \
   --Rule file://index-rule.json
 
@@ -216,14 +216,14 @@ curl -I https://cls.tencentcloudapi.com
 cat /etc/loglistener.conf | grep -i secret
 
 # Test credential validity
-tccli cls DescribeLogsets --Region ap-guangzhou
+tccli cls DescribeLogsets --region ap-guangzhou
 ```
 
 **Step 3: Check Resource Quotas**
 ```bash
 # Check machine group count
 GROUP_COUNT=$(tccli cls DescribeMachineGroups \
-  --Region ap-guangzhou | \
+  --region ap-guangzhou | \
   jq -r '.Response.MachineGroups | length')
 echo "Machine groups: $GROUP_COUNT / 100"
 ```
@@ -244,7 +244,7 @@ fi
 **Step 2: Check Topic Exists**
 ```bash
 tccli cls DescribeTopics \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicIds '["topic-xxx"]' | \
   jq -r '.Response.Topics | length'
 ```
@@ -255,7 +255,7 @@ tccli cls DescribeTopics \
 ```bash
 # Verify credentials have CLS write permission
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" \
   --From $(date -v-1m +%s)000 \
   --To $(date +%s)000 \
@@ -271,7 +271,7 @@ tccli cls SearchLog \
 ```bash
 # Verify topic partition count
 tccli cls DescribeTopics \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicIds '["topic-xxx"]' | \
   jq -r '.Response.Topics[0].PartitionCount'
 ```
@@ -282,7 +282,7 @@ tccli cls DescribeTopics \
 ```bash
 # Simple query should be fast
 time tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-xxx" \
   --From $(date -v-1H +%s)000 \
   --To $(date +%s)000 \
@@ -308,7 +308,7 @@ echo "=== Round 1: Basic Connectivity ==="
 sudo systemctl is-active loglistener || echo "LogListener not running"
 
 # 2. Check API access
-tccli cls DescribeLogsets --Region ap-guangzhou > /dev/null && echo "API OK" || echo "API Error"
+tccli cls DescribeLogsets --region ap-guangzhou > /dev/null && echo "API OK" || echo "API Error"
 
 # 3. Check network
 ping -c 3 cls.tencentcloudapi.com > /dev/null && echo "Network OK" || echo "Network Issue"
@@ -324,19 +324,19 @@ GROUP_ID="your-group-id"
 
 # 1. Verify topic exists
 tccli cls DescribeTopics \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicIds "[\"$TOPIC_ID\"]" | \
   jq -r ".Response.Topics[0].TopicName // \"Topic not found\""
 
 # 2. Verify machine group
 tccli cls DescribeMachineGroups \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters "[{\"Key\":\"groupId\",\"Value\":\"$GROUP_ID\"}]" | \
   jq -r ".Response.MachineGroups | length"
 
 # 3. Check index status
 tccli cls DescribeIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "$TOPIC_ID" | \
   jq -r '.Response.Status // "No index"'
 ```
@@ -348,7 +348,7 @@ echo "=== Round 3: Data Flow Verification ==="
 
 # 1. Check recent logs
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "$TOPIC_ID" \
   --From $(date -v-5M +%s)000 \
   --To $(date +%s)000 \
@@ -370,7 +370,7 @@ echo "=== Round 4: Performance Analysis ==="
 
 # 1. Measure search latency
 time tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "$TOPIC_ID" \
   --From $(date -v-1H +%s)000 \
   --To $(date +%s)000 \
@@ -379,7 +379,7 @@ time tccli cls SearchLog \
 
 # 2. Check partition utilization
 tccli cls DescribeTopics \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicIds "[\"$TOPIC_ID\"]" | \
   jq -r '.Response.Topics[0] | {PartitionCount, AutoSplit, MaxSplitPartitions}'
 ```
@@ -407,15 +407,15 @@ echo "Generated: $(date)" >> "$REPORT_FILE"
 echo "" >> "$REPORT_FILE"
 
 echo "1. Logsets:" >> "$REPORT_FILE"
-tccli cls DescribeLogsets --Region ap-guangzhou 2>/dev/null | jq '.Response.Logsets | length' >> "$REPORT_FILE"
+tccli cls DescribeLogsets --region ap-guangzhou 2>/dev/null | jq '.Response.Logsets | length' >> "$REPORT_FILE"
 
 echo "" >> "$REPORT_FILE"
 echo "2. Topics:" >> "$REPORT_FILE"
-tccli cls DescribeTopics --Region ap-guangzhou 2>/dev/null | jq '.Response.Topics | length' >> "$REPORT_FILE"
+tccli cls DescribeTopics --region ap-guangzhou 2>/dev/null | jq '.Response.Topics | length' >> "$REPORT_FILE"
 
 echo "" >> "$REPORT_FILE"
 echo "3. Machine Groups:" >> "$REPORT_FILE"
-tccli cls DescribeMachineGroups --Region ap-guangzhou 2>/dev/null | jq '.Response.MachineGroups | length' >> "$REPORT_FILE"
+tccli cls DescribeMachineGroups --region ap-guangzhou 2>/dev/null | jq '.Response.MachineGroups | length' >> "$REPORT_FILE"
 
 echo "" >> "$REPORT_FILE"
 echo "4. LogListener Status:" >> "$REPORT_FILE"
@@ -431,8 +431,8 @@ echo "Report saved to: $REPORT_FILE"
 # All-in-one health check
 TOPIC_ID="your-topic-id"
 echo "Topic: $TOPIC_ID"
-echo "Index: $(tccli cls DescribeIndex --Region ap-guangzhou --TopicId "$TOPIC_ID" 2>/dev/null | jq -r '.Response.Status // "None"')"
-echo "Recent logs: $(tccli cls SearchLog --Region ap-guangzhou --TopicId "$TOPIC_ID" --From $(date -v-1H +%s)000 --To $(date +%s)000 --Query '*' --Limit 1 2>/dev/null | jq -r '.Response.Results | length')"
+echo "Index: $(tccli cls DescribeIndex --region ap-guangzhou --TopicId "$TOPIC_ID" 2>/dev/null | jq -r '.Response.Status // "None"')"
+echo "Recent logs: $(tccli cls SearchLog --region ap-guangzhou --TopicId "$TOPIC_ID" --From $(date -v-1H +%s)000 --To $(date +%s)000 --Query '*' --Limit 1 2>/dev/null | jq -r '.Response.Results | length')"
 ```
 
 ### Verify Complete Pipeline
@@ -441,9 +441,9 @@ echo "Recent logs: $(tccli cls SearchLog --Region ap-guangzhou --TopicId "$TOPIC
 LOGSET_ID="your-logset-id"
 TOPIC_ID="your-topic-id"
 
-echo "Logset: $(tccli cls DescribeLogsets --Region ap-guangzhou 2>/dev/null | jq -r ".Response.Logsets[] | select(.LogsetId==\"$LOGSET_ID\") | .LogsetName // \"Not found\"")"
-echo "Topic: $(tccli cls DescribeTopics --Region ap-guangzhou 2>/dev/null | jq -r ".Response.Topics[] | select(.TopicId==\"$TOPIC_ID\") | .TopicName // \"Not found\"")"
-echo "Index: $(tccli cls DescribeIndex --Region ap-guangzhou --TopicId "$TOPIC_ID" 2>/dev/null | jq -r '.Response.Rule.FullText.Tokenizer // "Not configured"')"
+echo "Logset: $(tccli cls DescribeLogsets --region ap-guangzhou 2>/dev/null | jq -r ".Response.Logsets[] | select(.LogsetId==\"$LOGSET_ID\") | .LogsetName // \"Not found\"")"
+echo "Topic: $(tccli cls DescribeTopics --region ap-guangzhou 2>/dev/null | jq -r ".Response.Topics[] | select(.TopicId==\"$TOPIC_ID\") | .TopicName // \"Not found\"")"
+echo "Index: $(tccli cls DescribeIndex --region ap-guangzhou --TopicId "$TOPIC_ID" 2>/dev/null | jq -r '.Response.Rule.FullText.Tokenizer // "Not configured"')"
 ```
 
 ## References

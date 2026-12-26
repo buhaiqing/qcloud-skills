@@ -39,7 +39,7 @@
 1. **创建 CCN 实例**:
    ```bash
    tccli vpc CreateCCN \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnName "sdwan-hub-spoke" \
      --CcnDescription "SD-WAN Hub-Spoke拓扑" \
      --ClientToken "$(date +%s%N)"
@@ -49,13 +49,13 @@
    ```bash
    # 关联总部 VPC (Hub)
    tccli vpc AttachCcnInstances \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnId "{{output.ccn_id}}" \
      --Instances '[{"InstanceId":"{{user.hub_vpc_id}}","InstanceType":"VPC","InstanceRegion":"{{env.TENCENTCLOUD_REGION}}"}]'
    
    # 关联分支 VPCs (Spokes)
    tccli vpc AttachCcnInstances \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnId "{{output.ccn_id}}" \
      --Instances '[{"InstanceId":"{{user.branch1_vpc_id}}","InstanceType":"VPC","InstanceRegion":"{{user.branch1_region}}"}]'
    ```
@@ -88,7 +88,7 @@
 ```bash
 # 配置带宽限制（跨区域）
 tccli vpc SetCcnRegionBandwidthLimits \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --CcnBandwidthLimitSet '[{"SrcRegion":"{{env.TENCENTCLOUD_REGION}}","DestRegion":"{{user.remote_region}}","BandwidthLimit":500}]'
 ```
@@ -137,7 +137,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 1. **创建 VPN 网关**（关联到 CCN）:
    ```bash
    tccli vpc CreateVpnGateway \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --VpcId "{{user.vpc_id}}" \
      --VpnGatewayName "hybrid-vpn-gw" \
      --InternetMaxBandwidthOut 100 \
@@ -147,7 +147,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 2. **关联 VPN 网关到 CCN**:
    ```bash
    tccli vpc AttachCcnInstances \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnId "{{output.ccn_id}}" \
      --Instances '[{"InstanceId":"{{output.vpn_gw_id}}","InstanceType":"VPNGW","InstanceRegion":"{{env.TENCENTCLOUD_REGION}}"}]'
    ```
@@ -155,7 +155,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 3. **配置 IPSec 隧道**:
    ```bash
    tccli vpc CreateVpnConnection \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --VpnGatewayId "{{output.vpn_gw_id}}" \
      --CustomerGatewayId "{{output.customer_gw_id}}" \
      --VpnConnectionName "dc-to-cloud" \
@@ -242,7 +242,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 1. **创建 VPN 网关**（关联到 CCN）:
    ```bash
    tccli vpc CreateVpnGateway \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --VpcId "{{user.vpc_id}}" \
      --VpnGatewayName "branch-vpn-gw" \
      --InternetMaxBandwidthOut 100 \
@@ -252,7 +252,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 2. **关联 VPN 网关到 CCN**:
    ```bash
    tccli vpc AttachCcnInstances \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnId "{{output.ccn_id}}" \
      --Instances '[{"InstanceId":"{{output.vpn_gw_id}}","InstanceType":"VPNGW","InstanceRegion":"{{env.TENCENTCLOUD_REGION}}"}]'
    ```
@@ -260,7 +260,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 3. **配置分支 VPN 隧道**:
    ```bash
    tccli vpc CreateVpnConnection \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --VpnGatewayId "{{output.vpn_gw_id}}" \
      --CustomerGatewayId "{{output.customer_gw_id}}" \
      --VpnConnectionName "branch-vpn" \
@@ -302,7 +302,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 1. **检测主 CCN 故障**:
    ```bash
    tccli vpc DescribeCcnAttachedInstances \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --Filters "Name=ccn-id,Values={{user.primary_ccn_id}}"
    ```
 
@@ -360,7 +360,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 ```bash
 # 为不同应用配置不同带宽限制
 tccli vpc SetCcnRegionBandwidthLimits \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --CcnBandwidthLimitSet '[{"SrcRegion":"{{env.TENCENTCLOUD_REGION}}","DestRegion":"{{user.remote_region}}","BandwidthLimit":100}]'
 ```
@@ -381,12 +381,12 @@ tccli vpc SetCcnRegionBandwidthLimits \
 ```bash
 # 查看 CCN 路由表
 tccli vpc DescribeCcnRoutes \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}"
 
 # 查看 CCN 关联实例
 tccli vpc DescribeCcnAttachedInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=ccn-id,Values={{output.ccn_id}}"
 ```
 
@@ -395,28 +395,28 @@ tccli vpc DescribeCcnAttachedInstances \
 1. **检查 CCN 状态**:
    ```bash
    tccli vpc DescribeCCNs \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnIds '["{{output.ccn_id}}"]'
    ```
 
 2. **检查关联实例状态**:
    ```bash
    tccli vpc DescribeCcnAttachedInstances \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --Filters "Name=ccn-id,Values={{output.ccn_id}}"
    ```
 
 3. **检查路由表**:
    ```bash
    tccli vpc DescribeCcnRoutes \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnId "{{output.ccn_id}}"
    ```
 
 4. **检查带宽限制**:
    ```bash
    tccli vpc DescribeCcnRegionBandwidthLimits \
-     --Region "{{env.TENCENTCLOUD_REGION}}" \
+     --region "{{env.TENCENTCLOUD_REGION}}" \
      --CcnId "{{output.ccn_id}}"
    ```
 
@@ -427,7 +427,7 @@ tccli vpc DescribeCcnAttachedInstances \
 ```bash
 # 添加静态路由（覆盖自动学习路径）
 tccli vpc CreateCcnRoute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --RouteTableId "{{output.route_table_id}}" \
   --DestinationCidrBlock "{{user.destination_cidr}}" \

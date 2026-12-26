@@ -115,7 +115,7 @@ Use pod anti-affinity and topology spread constraints in Kubernetes manifests to
 
 ```bash
 # Batch describe clusters with jq filter
-tccli tke DescribeClusters --Region ap-guangzhou --Limit 100 \
+tccli tke DescribeClusters --region ap-guangzhou --Limit 100 \
   | jq '[.Response.Clusters[] | {id: .ClusterId, name: .ClusterName, status: .ClusterStatus, nodes: .TotalNodeNum}]'
 ```
 
@@ -229,7 +229,7 @@ tccli tke CreateClusterAsGroup --ClusterId "$CLUSTER_ID" \
   ],
   "trace": {
     "commands": [
-      "tccli tke DescribeClusters --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli tke DescribeClusters --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

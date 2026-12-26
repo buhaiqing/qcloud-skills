@@ -185,7 +185,7 @@ clb_security_group:
 
 ```bash
 # Find idle load balancers
-tccli clb DescribeIdleLoadBalancers --Region ap-guangzhou
+tccli clb DescribeIdleLoadBalancers --region ap-guangzhou
 ```
 
 ### 3.3 Right-Sizing Recommendations
@@ -334,7 +334,7 @@ tccli clb DescribeIdleLoadBalancers --Region ap-guangzhou
   ],
   "trace": {
     "commands": [
-      "tccli clb DescribeLoadBalancers --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli clb DescribeLoadBalancers --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

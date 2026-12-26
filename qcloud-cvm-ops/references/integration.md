@@ -25,7 +25,7 @@ Cloud Shell is a browser-based shell environment provided by Tencent Cloud:
 - **Pre-installed**: `tccli`, `tencentcloud-sdk-python`, common tools
 - **Pre-authenticated**: Uses console login credentials automatically
 - **Persistent storage**: 10GB persistent disk for scripts
-- **Multi-region**: Switch regions with `--Region` flag
+- **Multi-region**: Switch regions with `--region` flag
 - **Free**: No additional cost (within quota)
 
 ### Access Cloud Shell
@@ -42,7 +42,7 @@ Cloud Shell is a browser-based shell environment provided by Tencent Cloud:
 │  ┌─────────────────────────────────────────────────────────────┐│
 │  │  Cloud Shell Terminal                                        ││
 │  │  ┌───────────────────────────────────────────────────────┐  ││
-│  │  │ $ tccli cvm DescribeInstances --Region ap-guangzhou    │  ││
+│  │  │ $ tccli cvm DescribeInstances --region ap-guangzhou    │  ││
 │  │  │ Response: {...}                                        │  ││
 │  │  │                                                        │  ││
 │  │  │ Features:                                              │  ││
@@ -69,7 +69,7 @@ python3 -c "import tencentcloud.cvm; print('SDK OK')"
 # Output: SDK OK
 
 # Switch region (no credential setup needed)
-tccli cvm DescribeInstances --Region ap-shanghai
+tccli cvm DescribeInstances --region ap-shanghai
 
 # Save scripts to persistent storage
 mkdir -p /data/scripts
@@ -89,7 +89,7 @@ vim /data/scripts/my_script.py
 |----------|-------------|
 | Use `/data/` | Persistent storage location |
 | Save scripts | Keep frequently used scripts in `/data/scripts/` |
-| Region switch | Always specify `--Region` explicitly |
+| Region switch | Always specify `--region` explicitly |
 | Session limit | Max 10 concurrent sessions |
 | Timeout | Sessions timeout after 30 min idle |
 

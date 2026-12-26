@@ -163,7 +163,7 @@
   ],
   "trace": {
     "commands": [
-      "tccli postgres DescribeDBInstances --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli postgres DescribeDBInstances --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

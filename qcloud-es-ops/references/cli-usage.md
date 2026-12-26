@@ -67,7 +67,7 @@ tccli es DescribeInstances | python3 -c "import sys,json;d=json.load(sys.stdin);
 ```bash
 # Minimal create
 tccli es CreateInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Zone ap-guangzhou-3 \
   --NodeType "ES.S1.MEDIUM4" \
   --NodeNum 3 \
@@ -81,7 +81,7 @@ tccli es CreateInstance \
 
 # With dedicated master nodes
 tccli es CreateInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Zone ap-guangzhou-3 \
   --NodeType "ES.S1.LARGE8" \
   --NodeNum 5 \
@@ -99,7 +99,7 @@ tccli es CreateInstance \
 
 # With Kibana public access disabled
 tccli es CreateInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Zone ap-guangzhou-3 \
   --NodeType "ES.S1.MEDIUM4" \
   --NodeNum 3 \
@@ -119,7 +119,7 @@ tccli es CreateInstance \
 
 ```bash
 # List all clusters
-tccli es DescribeInstances --Region ap-guangzhou --Offset 0 --Limit 20
+tccli es DescribeInstances --region ap-guangzhou --Offset 0 --Limit 20
 
 # Filter by instance IDs
 tccli es DescribeInstances --InstanceIds '["es-xxxxxx"]'

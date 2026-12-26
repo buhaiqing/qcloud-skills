@@ -17,7 +17,7 @@
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '{{user.time_range}}' +%s) \
   --To $(date +%s) \
@@ -30,7 +30,7 @@ tccli cls SearchLog \
 ```bash
 # Delete events on a specific path
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '{{user.time_range}}' +%s) \
   --To $(date +%s) \
@@ -39,7 +39,7 @@ tccli cls SearchLog \
 
 # All delete events in a bucket
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '{{user.time_range}}' +%s) \
   --To $(date +%s) \
@@ -52,7 +52,7 @@ tccli cls SearchLog \
 ```bash
 # Top requesting IPs with errors
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '{{user.time_range}}' +%s) \
   --To $(date +%s) \
@@ -61,7 +61,7 @@ tccli cls SearchLog \
 
 # Anonymous access attempts
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '{{user.time_range}}' +%s) \
   --To $(date +%s) \
@@ -74,7 +74,7 @@ tccli cls SearchLog \
 ```bash
 # Slow requests (resTotalTime > 1000ms)
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '{{user.time_range}}' +%s) \
   --To $(date +%s) \

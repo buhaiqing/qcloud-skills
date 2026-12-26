@@ -148,13 +148,13 @@ dead-letter queues using `tccli tdmq` (primary) or `tencentcloud-sdk-python` (fa
 
 ### Verify Setup
 ```bash
-tccli tdmq DescribeRocketMQClusters --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tdmq DescribeRocketMQClusters --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # List RocketMQ clusters
-tccli tdmq DescribeRocketMQClusters --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tdmq DescribeRocketMQClusters --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Next Steps
@@ -202,7 +202,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 
 ```bash
 tccli tdmq CreateRocketMQCluster \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterName "{{user.cluster_name}}" \
   --Remark "{{user.remark}}"
 ```
@@ -230,7 +230,7 @@ tccli tdmq CreateRocketMQCluster \
 
 ```bash
 tccli tdmq CreateRocketMQNamespace \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --NamespaceName "{{user.namespace}}"
 ```
@@ -252,7 +252,7 @@ tccli tdmq CreateRocketMQNamespace \
 
 ```bash
 tccli tdmq CreateRocketMQTopic \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --Namespace "{{user.namespace}}" \
   --Topic "{{user.topic_name}}"
@@ -281,7 +281,7 @@ tccli tdmq CreateRocketMQTopic \
 
 ```bash
 tccli tdmq CreateRocketMQGroup \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --Namespace "{{user.namespace}}" \
   --Group "{{user.group_name}}"
@@ -297,7 +297,7 @@ tccli tdmq CreateRocketMQGroup \
 
 ```bash
 tccli tdmq SendRocketMQMessage \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --Namespace "{{user.namespace}}" \
   --Topic "{{user.topic_name}}" \
@@ -319,7 +319,7 @@ tccli tdmq SendRocketMQMessage \
 
 ```bash
 tccli tdmq ReceiveMessage \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --Namespace "{{user.namespace}}" \
   --Topic "{{user.topic_name}}" \
@@ -337,7 +337,7 @@ tccli tdmq ReceiveMessage \
 
 ```bash
 tccli tdmq ResetRocketMQConsumerOffSet \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --Namespace "{{user.namespace}}" \
   --Topic "{{user.topic_name}}" \
@@ -356,7 +356,7 @@ tccli tdmq ResetRocketMQConsumerOffSet \
 
 ```bash
 tccli tdmq DeleteRocketMQTopic \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}" \
   --Namespace "{{user.namespace}}" \
   --Topic "{{user.topic_name}}"
@@ -385,7 +385,7 @@ Poll `DescribeRocketMQTopics`; expect topic absent.
 
 ```bash
 tccli tdmq DeleteRocketMQCluster \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "{{user.cluster_id}}"
 ```
 
@@ -406,7 +406,7 @@ Poll `DescribeRocketMQClusters`; expect cluster absent.
 
 ```bash
 tccli tdmq RewindCmqQueue \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --QueueName "{{user.queue_name}}" \
   --StartConsumeTime "{{user.rewind_timestamp}}"
 ```
@@ -493,7 +493,7 @@ export TENCENTCLOUD_REGION="{{env.TENCENTCLOUD_REGION}}"
 
 3. **Verify:**
 ```bash
-tccli tdmq DescribeRocketMQClusters --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tdmq DescribeRocketMQClusters --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ## Reference Directory

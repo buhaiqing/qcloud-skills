@@ -182,11 +182,11 @@ Your API SecretKey will expire soon:
 ```bash
 # Describe all security groups
 tccli vpc DescribeSecurityGroups \
-  --Region ap-guangzhou
+  --region ap-guangzhou
 
 # Describe security group rules
 tccli vpc DescribeSecurityGroupPolicies \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SecurityGroupId sg-xxx
 ```
 
@@ -301,7 +301,7 @@ def audit_security_group(sg: SecurityGroup) -> List[SecurityIssue]:
 ```bash
 # Verify instance is in VPC (not Basic Network)
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   | jq '.Response.InstanceSet[0].VirtualPrivateCloud'
 

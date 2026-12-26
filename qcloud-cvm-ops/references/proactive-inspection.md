@@ -35,11 +35,11 @@ Proactive inspection follows the **Discovery → Collection → Detection → Di
 
 ```bash
 # Discover all CVM instances in region
-tccli cvm DescribeInstances --Region ap-guangzhou --Limit 100
+tccli cvm DescribeInstances --region ap-guangzhou --Limit 100
 
 # Discover instances by tag (Environment=Production)
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"tag-value","Values":["Production"]}]'
 ```
 
@@ -591,7 +591,7 @@ OUTPUT_DIR="/data/reports"
 
 # Step 1: Discovery
 echo "Step 1: Discovering resources..."
-tccli cvm DescribeInstances --Region $REGION --Limit 100 > /tmp/instances.json
+tccli cvm DescribeInstances --region $REGION --Limit 100 > /tmp/instances.json
 
 # Step 2: Collection
 echo "Step 2: Collecting metrics..."

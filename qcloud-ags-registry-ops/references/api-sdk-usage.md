@@ -72,7 +72,7 @@ See [error-reference.md](error-reference.md). Relevant codes include: `AuthFailu
 
 CLI:
 ```bash
-tccli ags ApproveRegistryRecord --Region ap-guangzhou \
+tccli ags ApproveRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx" \
   --VersionId "ver-xxx" \
@@ -90,7 +90,7 @@ resp = client.ApproveRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags CancelRegistryRecord --Region ap-guangzhou \
+tccli ags CancelRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx" \
   --VersionId "ver-xxx" \
@@ -108,7 +108,7 @@ resp = client.CancelRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags CreateRegistry --Region ap-guangzhou \
+tccli ags CreateRegistry --region ap-guangzhou \
   --Name "my-name"
 ```
 
@@ -123,7 +123,7 @@ resp = client.CreateRegistry(req)
 
 CLI:
 ```bash
-tccli ags CreateRegistryRecord --Region ap-guangzhou \
+tccli ags CreateRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --Name "my-name" \
   --DescriptorType "SKILL"
@@ -141,7 +141,7 @@ resp = client.CreateRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags DeleteRegistry --Region ap-guangzhou \
+tccli ags DeleteRegistry --region ap-guangzhou \
   --RegistryId "reg-xxx"
 ```
 
@@ -156,7 +156,7 @@ resp = client.DeleteRegistry(req)
 
 CLI:
 ```bash
-tccli ags DeleteRegistryRecord --Region ap-guangzhou \
+tccli ags DeleteRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx"
 ```
@@ -172,7 +172,7 @@ resp = client.DeleteRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags DescribeRegistry --Region ap-guangzhou \
+tccli ags DescribeRegistry --region ap-guangzhou \
   --RegistryId "reg-xxx"
 ```
 
@@ -187,7 +187,7 @@ resp = client.DescribeRegistry(req)
 
 CLI:
 ```bash
-tccli ags DescribeRegistryAuditLogList --Region ap-guangzhou \
+tccli ags DescribeRegistryAuditLogList --region ap-guangzhou \
   --RegistryId "reg-xxx"
 ```
 
@@ -202,7 +202,7 @@ resp = client.DescribeRegistryAuditLogList(req)
 
 CLI:
 ```bash
-tccli ags DescribeRegistryList --Region ap-guangzhou
+tccli ags DescribeRegistryList --region ap-guangzhou
 ```
 
 SDK:
@@ -216,7 +216,7 @@ resp = client.DescribeRegistryList(req)
 
 CLI:
 ```bash
-tccli ags DescribeRegistryRecord --Region ap-guangzhou \
+tccli ags DescribeRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx"
 ```
@@ -232,7 +232,7 @@ resp = client.DescribeRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags DescribeRegistryRecordList --Region ap-guangzhou \
+tccli ags DescribeRegistryRecordList --region ap-guangzhou \
   --RegistryId "reg-xxx"
 ```
 
@@ -247,7 +247,7 @@ resp = client.DescribeRegistryRecordList(req)
 
 CLI:
 ```bash
-tccli ags DescribeRegistryRecordVersionList --Region ap-guangzhou \
+tccli ags DescribeRegistryRecordVersionList --region ap-guangzhou \
   --RegistryId "reg-xxx"
 ```
 
@@ -262,7 +262,7 @@ resp = client.DescribeRegistryRecordVersionList(req)
 
 CLI:
 ```bash
-tccli ags GetSkillPackageDownloadURL --Region ap-guangzhou \
+tccli ags GetSkillPackageDownloadURL --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx"
 ```
@@ -279,7 +279,7 @@ resp = client.GetSkillPackageDownloadURL(req)
 
 CLI:
 ```bash
-tccli ags GetSkillPackageUploadURL --Region ap-guangzhou \
+tccli ags GetSkillPackageUploadURL --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx" \
   --VersionId "ver-xxx"
@@ -297,7 +297,7 @@ resp = client.GetSkillPackageUploadURL(req)
 
 CLI:
 ```bash
-tccli ags PreviewRegistryRecord --Region ap-guangzhou \
+tccli ags PreviewRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx"
 ```
@@ -313,7 +313,7 @@ resp = client.PreviewRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags RejectRegistryRecord --Region ap-guangzhou \
+tccli ags RejectRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx" \
   --VersionId "ver-xxx" \
@@ -331,7 +331,7 @@ resp = client.RejectRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags SyncRegistryRecord --Region ap-guangzhou \
+tccli ags SyncRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx"
 ```
@@ -348,7 +348,7 @@ resp = client.SyncRegistryRecord(req)
 
 CLI:
 ```bash
-tccli ags UpdateRegistry --Region ap-guangzhou \
+tccli ags UpdateRegistry --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --Description "updated desc"
 ```
@@ -364,7 +364,7 @@ resp = client.UpdateRegistry(req)
 
 CLI:
 ```bash
-tccli ags UpdateRegistryRecord --Region ap-guangzhou \
+tccli ags UpdateRegistryRecord --region ap-guangzhou \
   --RegistryId "reg-xxx" \
   --RecordId "rec-xxx"
 ```

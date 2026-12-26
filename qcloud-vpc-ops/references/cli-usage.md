@@ -48,7 +48,7 @@ tccli vpc <Action> [--Param1 value1] [--Param2 value2] ...
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| --Region | Target region | `ap-guangzhou` |
+| --region | Target region | `ap-guangzhou` |
 | --VpcId | VPC ID | `vpc-abcdefgh` |
 | --SubnetId | Subnet ID | `subnet-xxx` |
 
@@ -58,7 +58,7 @@ tccli vpc <Action> [--Param1 value1] [--Param2 value2] ...
 
 ```bash
 tccli vpc CreateVpc \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcName "my-vpc" \
   --CidrBlock "10.0.0.0/16"
 ```
@@ -80,7 +80,7 @@ tccli vpc CreateVpc \
 
 **Parse VpcId:**
 ```bash
-VPC_ID=$(tccli vpc CreateVpc --Region ap-guangzhou --VpcName "test" --CidrBlock "10.0.0.0/16" | jq -r '.Response.Vpc.VpcId')
+VPC_ID=$(tccli vpc CreateVpc --region ap-guangzhou --VpcName "test" --CidrBlock "10.0.0.0/16" | jq -r '.Response.Vpc.VpcId')
 echo "Created VPC: $VPC_ID"
 ```
 
@@ -88,22 +88,22 @@ echo "Created VPC: $VPC_ID"
 
 ```bash
 # List all VPCs
-tccli vpc DescribeVpcs --Region ap-guangzhou
+tccli vpc DescribeVpcs --region ap-guangzhou
 
 # Describe specific VPC
-tccli vpc DescribeVpcs --Region ap-guangzhou --VpcIds "[\"vpc-xxx\"]"
+tccli vpc DescribeVpcs --region ap-guangzhou --VpcIds "[\"vpc-xxx\"]"
 
 # Paginated query
-tccli vpc DescribeVpcs --Region ap-guangzhou --Offset 0 --Limit 50
+tccli vpc DescribeVpcs --region ap-guangzhou --Offset 0 --Limit 50
 ```
 
 **Parse fields:**
 ```bash
 # Get VPC count
-COUNT=$(tccli vpc DescribeVpcs --Region ap-guangzhou | jq -r '.Response.TotalCount')
+COUNT=$(tccli vpc DescribeVpcs --region ap-guangzhou | jq -r '.Response.TotalCount')
 
 # List VPC IDs
-tccli vpc DescribeVpcs --Region ap-guangzhou | jq -r '.Response.VpcSet[].VpcId'
+tccli vpc DescribeVpcs --region ap-guangzhou | jq -r '.Response.VpcSet[].VpcId'
 
 # Get specific VPC state
 tccli vpc DescribeVpcs --VpcIds "[\"vpc-xxx\"]" | jq -r '.Response.VpcSet[0].State'
@@ -113,7 +113,7 @@ tccli vpc DescribeVpcs --VpcIds "[\"vpc-xxx\"]" | jq -r '.Response.VpcSet[0].Sta
 
 ```bash
 tccli vpc ModifyVpcAttribute \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcId "vpc-xxx" \
   --VpcName "renamed-vpc"
 ```
@@ -122,7 +122,7 @@ tccli vpc ModifyVpcAttribute \
 
 ```bash
 tccli vpc DeleteVpc \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcId "vpc-xxx"
 ```
 
@@ -144,7 +144,7 @@ fi
 
 ```bash
 tccli vpc CreateSubnet \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcId "vpc-xxx" \
   --SubnetName "web-subnet" \
   --CidrBlock "10.0.1.0/24" \
@@ -164,10 +164,10 @@ SUBNET_ID=$(tccli vpc CreateSubnet \
 
 ```bash
 # List all subnets in region
-tccli vpc DescribeSubnets --Region ap-guangzhou
+tccli vpc DescribeSubnets --region ap-guangzhou
 
 # List subnets in specific VPC
-tccli vpc DescribeSubnets --Region ap-guangzhou --Filters "[{\"Name\":\"vpc-id\",\"Values\":[\"vpc-xxx\"]}]"
+tccli vpc DescribeSubnets --region ap-guangzhou --Filters "[{\"Name\":\"vpc-id\",\"Values\":[\"vpc-xxx\"]}]"
 
 # Describe specific subnet
 tccli vpc DescribeSubnets --SubnetIds "[\"subnet-xxx\"]"
@@ -177,7 +177,7 @@ tccli vpc DescribeSubnets --SubnetIds "[\"subnet-xxx\"]"
 
 ```bash
 tccli vpc DeleteSubnet \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SubnetId "subnet-xxx"
 ```
 
@@ -187,7 +187,7 @@ tccli vpc DeleteSubnet \
 
 ```bash
 tccli vpc CreateRouteTable \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcId "vpc-xxx" \
   --RouteTableName "custom-route"
 ```
@@ -196,7 +196,7 @@ tccli vpc CreateRouteTable \
 
 ```bash
 tccli vpc DescribeRouteTables \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters "[{\"Name\":\"vpc-id\",\"Values\":[\"vpc-xxx\"]}]"
 ```
 
@@ -204,7 +204,7 @@ tccli vpc DescribeRouteTables \
 
 ```bash
 tccli vpc DeleteRouteTable \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --RouteTableId "rtb-xxx"
 ```
 
@@ -214,7 +214,7 @@ tccli vpc DeleteRouteTable \
 
 ```bash
 tccli vpc CreateNetworkAcl \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcId "vpc-xxx"
 ```
 
@@ -222,7 +222,7 @@ tccli vpc CreateNetworkAcl \
 
 ```bash
 tccli vpc DescribeNetworkAcls \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters "[{\"Name\":\"vpc-id\",\"Values\":[\"vpc-xxx\"]}]"
 ```
 

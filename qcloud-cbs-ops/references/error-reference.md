@@ -1,7 +1,7 @@
 # CBS Error Code Reference
 
 <!-- Use API for latest error codes: `tccli cbs help` → per-operation error docs at https://cloud.tencent.com/document/api/362/ -->
-<!-- Query quotas via `tccli cbs DescribeDiskConfigQuota --Region {{env.TENCENTCLOUD_REGION}} --InquiryType INQUIRY_CBS_CONFIG` and `tccli cbs DescribeSnapshotQuota --Region {{env.TENCENTCLOUD_REGION}}` -->
+<!-- Query quotas via `tccli cbs DescribeDiskConfigQuota --region {{env.TENCENTCLOUD_REGION}} --InquiryType INQUIRY_CBS_CONFIG` and `tccli cbs DescribeSnapshotQuota --region {{env.TENCENTCLOUD_REGION}}` -->
 
 ## 1. CBS Error Taxonomy
 

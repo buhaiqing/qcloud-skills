@@ -21,14 +21,14 @@
 ### List all meshes
 
 ```bash
-tccli tcm DescribeMeshList --Region ap-guangzhou
+tccli tcm DescribeMeshList --region ap-guangzhou
 ```
 
 ### Get mesh details
 
 ```bash
 tccli tcm DescribeMesh \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --MeshId mesh-xxx
 ```
 
@@ -36,7 +36,7 @@ tccli tcm DescribeMesh \
 
 ```bash
 tccli tcm CreateMesh \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --MeshName "my-mesh" \
   --MeshVersion "1.18.1-istio" \
   --TracingConfig '{"Enable":true,"Sampling":1.0}'
@@ -46,7 +46,7 @@ tccli tcm CreateMesh \
 
 ```bash
 tccli tcm LinkClusterList \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --MeshId mesh-xxx \
   --ClusterList '["cls-xxx"]'
 ```
@@ -55,7 +55,7 @@ tccli tcm LinkClusterList \
 
 ```bash
 tccli tcm UnlinkCluster \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --MeshId mesh-xxx \
   --ClusterId cls-xxx
 ```
@@ -64,7 +64,7 @@ tccli tcm UnlinkCluster \
 
 ```bash
 tccli tcm DeleteMesh \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --MeshId mesh-xxx
 ```
 

@@ -132,13 +132,13 @@ Enables you to create and manage Tencent Cloud Direct Connect — establish dedi
 
 ### Verify Setup
 ```bash
-tccli dc DescribeDirectConnects --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli dc DescribeDirectConnects --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # List available access points
-tccli dc DescribeAccessPoints --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli dc DescribeAccessPoints --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Next Steps
@@ -189,7 +189,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 
 ```bash
 tccli dc CreateDirectConnect \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectName "{{user.dc_name}}" \
   --AccessPointId "{{user.access_point}}" \
   --LineOperator "{{user.operator}}" \
@@ -227,7 +227,7 @@ tccli dc CreateDirectConnect \
 
 ```bash
 tccli dc CreateDirectConnectTunnel \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectId "{{output.dc_id}}" \
   --DirectConnectTunnelName "{{user.tunnel_name}}" \
   --DirectConnectGatewayId "{{user.gateway_id}}" \
@@ -257,14 +257,14 @@ Poll `DescribeDirectConnectTunnels` until `State = AVAILABLE`.
 
 ```bash
 tccli dc DescribeDirectConnects \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 Filter by name:
 
 ```bash
 tccli dc DescribeDirectConnects \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=direct-connect-name,Values={{user.dc_name}}"
 ```
 
@@ -292,7 +292,7 @@ done
 
 # 2. Delete DC
 tccli dc DeleteDirectConnect \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectId "{{output.dc_id}}"
 ```
 
@@ -329,7 +329,7 @@ same DC) so traffic can fail over when the primary fails.
 
 ```bash
 tccli dc CreateDirectConnectTunnel \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectId "{{user.backup_dc_id}}" \
   --DirectConnectTunnelName "{{user.backup_tunnel_name}}" \
   --DirectConnectGatewayId "{{user.gateway_id}}" \
@@ -356,7 +356,7 @@ Enables sub-second failure detection so failover is automatic.
 
 ```bash
 tccli dc ModifyDirectConnectTunnelExtra \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectTunnelId "{{output.tunnel_id}}" \
   --BfdEnable 1 \
   --BfdInfo '{"ProbeInterval":1000,"ProbeThreshold":3,"ProbeTimeout":200}' \
@@ -383,12 +383,12 @@ Verify via `DescribeDirectConnectTunnelExtra --DirectConnectTunnelId "{{output.t
 ```bash
 # 1. Verify backup tunnel health
 tccli dc DescribeDirectConnectTunnelExtra \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectTunnelId "{{user.backup_tunnel_id}}"
 
 # 2. Withdraw primary routes (manual switch) — reroute to backup
 tccli dc ModifyDirectConnectTunnelExtra \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectTunnelId "{{user.primary_tunnel_id}}" \
   --ImportDirectRoute false
 
@@ -426,7 +426,7 @@ reaches multiple VPCs and regions. CCN routing configuration is delegated to `qc
 
 ```bash
 tccli dc CreateCloudAttachService \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Data '{"CcasType":"CCN","ProviderName":"tencent","DirectConnectGatewayId":"{{user.gateway_id}}","CcnId":"{{user.ccn_id}}"}'
 ```
 
@@ -537,7 +537,7 @@ export TENCENTCLOUD_REGION="{{env.TENCENTCLOUD_REGION}}"
 3. **Verify:**
 
 ```bash
-tccli dc DescribeDirectConnects --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli dc DescribeDirectConnects --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ## Reference Directory

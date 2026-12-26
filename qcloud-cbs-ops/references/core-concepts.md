@@ -83,7 +83,7 @@ CVM Instance
 
 ## 2. Disk Types
 
-<!-- Use API for latest: `tccli cbs DescribeDiskConfigQuota --Region {{env.TENCENTCLOUD_REGION}} --InquiryType INQUIRY_CBS_CONFIG` -->
+<!-- Use API for latest: `tccli cbs DescribeDiskConfigQuota --region {{env.TENCENTCLOUD_REGION}} --InquiryType INQUIRY_CBS_CONFIG` -->
 
 ### Type Comparison
 
@@ -295,7 +295,7 @@ tccli monitor GetMonitorData \
 
 ## 6. Billing Models
 
-<!-- Use API for latest pricing: `tccli cbs InquiryPriceCreateDisks --Region {{env.TENCENTCLOUD_REGION}} --DiskType CLOUD_SSD --DiskSize 500 --DiskChargeType POSTPAID_BY_HOUR` -->
+<!-- Use API for latest pricing: `tccli cbs InquiryPriceCreateDisks --region {{env.TENCENTCLOUD_REGION}} --DiskType CLOUD_SSD --DiskSize 500 --DiskChargeType POSTPAID_BY_HOUR` -->
 
 ### Charge Types
 

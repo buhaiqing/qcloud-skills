@@ -39,6 +39,7 @@ if __name__ == "__main__":
 ## Describe Instances
 
 ```python
+import os
 # SDK
 req = models.DescribeInstancesRequest()
 req.InstanceId = os.environ.get("INSTANCE_ID")

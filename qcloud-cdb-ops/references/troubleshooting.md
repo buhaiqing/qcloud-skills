@@ -74,7 +74,7 @@ tccli cdb DescribeDBInstanceAttribute \
 ### Step 1: Check Instance Exists
 
 ```bash
-tccli cdb DescribeDBInstances --InstanceIds '["cdb-xxxxxx"]' --Region ap-guangzhou
+tccli cdb DescribeDBInstances --InstanceIds '["cdb-xxxxxx"]' --region ap-guangzhou
 ```
 
 - If `TotalCount: 0` → Instance not found or wrong InstanceId
@@ -119,7 +119,7 @@ mysql -h 10.0.0.10 -P 3306 -u dbuser -p -e "SELECT 1"
 
 ```bash
 # Describe quotas
-tccli cdb DescribeDBInstances --Region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Total instances: {d[\"Response\"][\"TotalCount\"]}')"
+tccli cdb DescribeDBInstances --region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Total instances: {d[\"Response\"][\"TotalCount\"]}')"
 ```
 
 ### Step 5: Check Recent Tasks

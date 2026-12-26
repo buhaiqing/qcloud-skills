@@ -76,7 +76,7 @@ For CAM-side requirements, delegate to `qcloud-cam-ops` if the user asks about t
 | Inter-region bandwidth limits per CCN | Yes |
 
 ```bash
-tccli vpc DescribeCCNs --Region ap-guangzhou | jq '.Response.TotalCount'
+tccli vpc DescribeCCNs --region ap-guangzhou | jq '.Response.TotalCount'
 ```
 
 ## References

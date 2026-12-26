@@ -2,6 +2,8 @@
 
 English | [中文](README_CN.md)
 
+> Snapshot: 2026-12-27 · This README is a snapshot index of the skills shipped in this repository. The per-skill version authority is each `qcloud-*/SKILL.md` frontmatter (`metadata.version` / `metadata.last_updated`) — see the Skill inventory below. If a row here disagrees with its own `SKILL.md`, the `SKILL.md` is correct and this README is stale.
+
 Tencent Cloud Agent Skill collection following the [Agent Skill OpenSpec](https://agentskills.io/specification). It provides operational runbooks for AI agents such as Claude Code, Cursor, Harness AI Agent, and other OpenSpec-compatible agents.
 
 These skills are instruction documents for agents, not executable programs. Live cloud operations are executed at runtime through `tccli` as the primary path or `tencentcloud-sdk-python` as the fallback path.
@@ -62,6 +64,9 @@ The canonical skill inventory is the set of `qcloud-*` directories in this repos
 | `qcloud-service-mesh-ops` | Service Mesh (TCM) | Istio-based service mesh, sidecar injection, traffic governance, canary deployments, mTLS, distributed tracing |
 | `qcloud-tcop-ops` | Optimization Platform (TCOP) | Cost optimization, resource optimization (right-sizing/idle), architecture review, savings plan/RI coverage, optimization reports |
 | `qcloud-cloudbase-ops` | CloudBase (TCB) | Environment lifecycle, cloud database, cloud storage, cloud functions, static hosting, auth domains, API keys |
+| `qcloud-apigw-ops` | API Gateway | Service lifecycle, API definition, release/environment management, usage plans, custom domains, IP strategies, plugins |
+| `qcloud-tdmq-ops` | Distributed Message Queue (TDMQ) | RocketMQ/Pulsar/RabbitMQ/CMQ clusters, topics, subscriptions, offset reset, message rewind, dead-letter queues |
+| `qcloud-vpn-ops` | VPN (IPSec / SSL VPN) | VPN gateway, VPN tunnels, customer gateway, SSL VPN server/client, hybrid connectivity |
 | `qcloud-test-ops` | Acceptance validation stub | Zero-code routing/delegate verification, SkillRegistry discovery validation; cli-only, delegates to qcloud-monitor-ops |
 
 ### Cross-product and meta skills
@@ -70,6 +75,7 @@ The canonical skill inventory is the set of `qcloud-*` directories in this repos
 |---|---|---|
 | `qcloud-aiops-diagnosis` | Cross-product diagnosis | Multi-metric correlation, log pattern recognition, alarm storm handling, diagnostic decision trees |
 | `qcloud-proactive-inspection` | Cross-product inspection | Five-step loop: discovery → collection → detection → diagnosis → report |
+| `qcloud-copilot` | Cross-product AIOps orchestration | Natural-language request intake, structured execution plans, routing to `qcloud-*-ops` and `qcloud-proactive-inspection`, dual-audience inspection reports |
 | `qcloud-well-architected-review` | Cross-product architecture review | Reliability, security, cost, and efficiency assessment; orchestrates product workers |
 | `qcloud-skill-generator` | Meta-skill | Generates/updates other skills and enforces templates, governance, self-review, and adversarial review |
 
@@ -113,10 +119,18 @@ The GitHub Actions workflow `.github/workflows/validate-skills.yml` runs the sam
 
 ## Quick start
 
-1. Install prerequisites:
+1. Install prerequisites (the `tccli` and SDK pins are the current stable releases as of 2026-12-27; the Ruff pin matches the CI/`ruff.toml` pin):
+
+   ```bash
+   pip install tccli==3.1.229.1
+   pip install ruff==0.11.8
+   ```
+
    - [tccli](https://cloud.tencent.com/document/product/440)
    - Python 3.11 for CI parity; runtime skills require at least Python 3.8+
    - Ruff 0.11.8 for local linting
+
+   SDK fallback path (optional): the full SDK is `pip install tencentcloud-sdk-python==3.1.234`, or install one product module `pip install tencentcloud-sdk-python-<product>` from the same 3.1.x release line (e.g. `tencentcloud-sdk-python-cvm==3.1.224`). The `tccli` and SDK pins are the current stable versions as of 2026-12-27 — bump them together in this section when upgrading.
 2. Configure Tencent Cloud credentials:
 
 ```bash
@@ -127,6 +141,18 @@ export TENCENTCLOUD_REGION=ap-guangzhou
 
 3. Reference the relevant skill's `SKILL.md` from an Agent Skill-compatible AI agent.
 4. For high-risk cloud operations, follow the skill-specific GCL, confirmation, and rollback requirements. Do not bypass safety gates.
+
+### CLI exit codes
+
+`tccli` reports failures through its exit code:
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Success (also `--version` and `help`) |
+| `252` | Invalid action or invalid choice (argparse "Invalid choice", unknown action) |
+| `255` | Unknown option, missing or invalid credentials, invalid region, configuration error, SDK exception |
+
+Repository scripts follow the same convention where their `--help` documents it: `0` success, `1` failure, `2` configuration or usage error (for example `scripts/run_gates.py`).
 
 ## Key documents
 

@@ -52,7 +52,7 @@ CVM (Cloud Virtual Machine) provides scalable virtual servers on Tencent Cloud i
 ### Instance Type Families
 
 > **TE-1:** Family codes (S5, C5, M6, etc.) are stable but new generations launch quarterly.
-> Query for latest: `tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangzhou-3 | jq '.Response.InstanceTypeQuotaSet[].InstanceFamily' | sort -u`
+> Query for latest: `tccli cvm DescribeZoneInstanceConfigInfos --region ap-guangzhou --Zone ap-guangzhou-3 | jq '.Response.InstanceTypeQuotaSet[].InstanceFamily' | sort -u`
 
 | Family | Code | Use Case | Examples |
 |--------|------|----------|----------|
@@ -89,7 +89,7 @@ Check available instance types via API:
 
 ```bash
 # Query all S5 types available in a zone
-tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangzhou-3 | jq '.Response.InstanceTypeQuotaSet[] | select(.Status=="AVAILABLE" and (.InstanceFamily|test("S5"))) | {InstanceType, Cpu, Memory}'
+tccli cvm DescribeZoneInstanceConfigInfos --region ap-guangzhou --Zone ap-guangzhou-3 | jq '.Response.InstanceTypeQuotaSet[] | select(.Status=="AVAILABLE" and (.InstanceFamily|test("S5"))) | {InstanceType, Cpu, Memory}'
 ```
 
 ---
@@ -109,7 +109,7 @@ tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangz
 ### CBS Limits
 
 > **TE-1:** Max values come from the `DescribeDiskConfigQuota` / `InquiryPriceCreateDisks` API — query per zone for confirmation:
-> `tccli cbs InquiryPriceCreateDisks --Region ap-guangzhou --Zone ap-guangzhou-3 --DiskType CLOUD_SSD --DiskCount 1 --DiskSize 100`
+> `tccli cbs InquiryPriceCreateDisks --region ap-guangzhou --Zone ap-guangzhou-3 --DiskType CLOUD_SSD --DiskCount 1 --DiskSize 100`
 
 | Limit | Value |
 |-------|-------|
@@ -156,13 +156,13 @@ Same API returns international regions — filter where needed.
 Query actual account quotas via API:
 
 ```bash
-tccli cvm DescribeAccountQuota --Region ap-guangzhou
+tccli cvm DescribeAccountQuota --region ap-guangzhou
 ```
 
 ### Check Quota
 
 ```bash
-tccli cvm DescribeAccountQuota --Region ap-guangzhou
+tccli cvm DescribeAccountQuota --region ap-guangzhou
 ```
 
 ### CBS Quotas (defaults)

@@ -72,7 +72,7 @@ During GCL Pre-flight, the Orchestrator MAY load `docs/success-patterns.md` (laz
 
 ```text
 Known success patterns for this skill + operation:
-tccli cvm DescribeInstances --Region {{user.region}}  # WORKS — standard pagination pattern
+tccli cvm DescribeInstances --region {{user.region}}  # WORKS — standard pagination pattern
 ```
 
 **Source:** `scripts/success_pattern_mine.py` writes pending entries; `scripts/success_pattern_retrieve.py` reads and filters. The combined `REFLEXION_PATTERNS` env var is built in `gcl_runner.py` pre-flight: `success_block` first, then `fail_block` via `success_pattern_retrieve` and `reflexion_retrieve` respectively.

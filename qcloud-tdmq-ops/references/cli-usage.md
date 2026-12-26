@@ -6,14 +6,14 @@ Verified `tccli tdmq` commands (API version 2020-02-17).
 
 ```bash
 # List RocketMQ clusters
-tccli tdmq DescribeRocketMQClusters --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tdmq DescribeRocketMQClusters --region "{{env.TENCENTCLOUD_REGION}}"
 
 # Create cluster
-tccli tdmq CreateRocketMQCluster --Region "{{env.TENCENTCLOUD_REGION}}" \
+tccli tdmq CreateRocketMQCluster --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterName "my-cluster" --Remark "prod"
 
 # Delete cluster
-tccli tdmq DeleteRocketMQCluster --Region "{{env.TENCENTCLOUD_REGION}}" \
+tccli tdmq DeleteRocketMQCluster --region "{{env.TENCENTCLOUD_REGION}}" \
   --ClusterId "rocketmq-xxx"
 ```
 
@@ -43,4 +43,4 @@ tccli tdmq ResetRocketMQConsumerOffSet --ClusterId "rocketmq-xxx" --Namespace "n
 tccli tdmq RewindCmqQueue --QueueName "my-queue" --StartConsumeTime "2026-07-09T10:00:00+08:00"
 ```
 
-> All commands use `--Region` from `{{env.TENCENTCLOUD_REGION}}`. Output is JSON by default.
+> All commands use `--region` from `{{env.TENCENTCLOUD_REGION}}`. Output is JSON by default.

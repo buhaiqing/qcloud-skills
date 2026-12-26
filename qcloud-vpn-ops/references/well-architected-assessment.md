@@ -85,10 +85,10 @@ The worker MUST return `{{output.product_assessment}}` with `product: vpn`, `sco
   ],
   "trace": {
     "commands": [
-      "tccli vpc DescribeVpnGateways --Region ap-guangzhou",
-      "tccli vpc DescribeVpnConnections --Region ap-guangzhou",
-      "tccli vpc DescribeCustomerGateways --Region ap-guangzhou",
-      "tccli vpc DescribeVpnGatewaySslClients --Region ap-guangzhou"
+      "tccli vpc DescribeVpnGateways --region ap-guangzhou",
+      "tccli vpc DescribeVpnConnections --region ap-guangzhou",
+      "tccli vpc DescribeCustomerGateways --region ap-guangzhou",
+      "tccli vpc DescribeVpnGatewaySslClients --region ap-guangzhou"
     ]
   },
   "errors": []

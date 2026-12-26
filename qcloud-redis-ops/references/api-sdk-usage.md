@@ -69,6 +69,7 @@
 ### Initialization
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.redis import redis_client, models
 
@@ -82,6 +83,7 @@ client = redis_client.RedisClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
 ### CreateInstance Request
 
 ```python
+import os
 req = models.CreateInstanceRequest()
 req.Memory = 1024                        # Required: memory in MB
 req.Period = 1                           # Required: billing period (months)
@@ -132,7 +134,7 @@ print(json.dumps(resp.to_json_string(), indent=2))
 OFFSET=0
 LIMIT=100
 while true; do
-  DATA=$(tccli redis DescribeInstanceList --Offset $OFFSET --Limit $LIMIT --Region {{env.TENCENTCLOUD_REGION}})
+  DATA=$(tccli redis DescribeInstanceList --Offset $OFFSET --Limit $LIMIT --region {{env.TENCENTCLOUD_REGION}})
   COUNT=$(echo "$DATA" | jq '.Response.InstanceSet | length')
   echo "$DATA" | jq '.Response.InstanceSet[]'
   [ "$COUNT" -lt "$LIMIT" ] && break

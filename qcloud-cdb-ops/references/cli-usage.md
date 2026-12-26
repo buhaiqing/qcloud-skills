@@ -67,7 +67,7 @@ tccli cdb CreateBackup \
 
 ```bash
 # List all instances
-tccli cdb DescribeDBInstances --Region ap-guangzhou --Offset 0 --Limit 20
+tccli cdb DescribeDBInstances --region ap-guangzhou --Offset 0 --Limit 20
 
 # Filter by instance ID
 tccli cdb DescribeDBInstances --InstanceIds '["cdb-xxxxxx"]'
@@ -108,7 +108,7 @@ tccli cdb DescribeDBInstances --ProjectId 0
 ```bash
 # Minimal create
 tccli cdb CreateDBInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Memory 1000 \
   --Volume 50 \
   --Period 1 \
@@ -119,7 +119,7 @@ tccli cdb CreateDBInstance \
 
 # With VPC and custom port
 tccli cdb CreateDBInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Memory 4000 \
   --Volume 200 \
   --Period 12 \
@@ -148,7 +148,7 @@ tccli cdb DescribeDBPrice \
 
 ```bash
 tccli cdb CreateDBInstanceHour \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Memory 4000 \
   --Volume 200 \
   --GoodsNum 1 \

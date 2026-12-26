@@ -149,7 +149,7 @@ import os, json, subprocess
 def collect_cos_buckets(region: str) -> list:
     # 采集所有 COS 桶的元数据
     result = subprocess.run(
-        ["tccli", "cos", "DescribeBuckets", "--Region", region],
+        ["tccli", "cos", "DescribeBuckets", "--region", region],
         capture_output=True, text=True
     )
     buckets = json.loads(result.stdout).get("Response", {}).get("Buckets", [])
@@ -170,17 +170,17 @@ def collect_cos_buckets(region: str) -> list:
 
 def get_bucket_logging(bucket: str, region: str) -> dict:
     r = subprocess.run(["tccli", "cos", "GetBucketLogging",
-        "--Bucket", bucket, "--Region", region], capture_output=True, text=True)
+        "--Bucket", bucket, "--region", region], capture_output=True, text=True)
     return json.loads(r.stdout) if r.returncode == 0 else {}
 
 def get_bucket_lifecycle(bucket: str, region: str) -> list:
     r = subprocess.run(["tccli", "cos", "GetBucketLifecycle",
-        "--Bucket", bucket, "--Region", region], capture_output=True, text=True)
+        "--Bucket", bucket, "--region", region], capture_output=True, text=True)
     return json.loads(r.stdout).get("Response", {}).get("Rules", []) if r.returncode == 0 else []
 
 def get_bucket_tags(bucket: str, region: str) -> list:
     r = subprocess.run(["tccli", "cos", "GetBucketTagging",
-        "--Bucket", bucket, "--Region", region], capture_output=True, text=True)
+        "--Bucket", bucket, "--region", region], capture_output=True, text=True)
     return json.loads(r.stdout).get("Response", {}).get("TagSet", []) if r.returncode == 0 else []
 
 if __name__ == "__main__":
@@ -208,7 +208,7 @@ COS 访问日志已导入 CLS（参见 `qcloud-cls-ops` 的 `ImportCOSAccessLogs
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -220,7 +220,7 @@ tccli cls SearchLog \
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -284,7 +284,7 @@ def query_storage_distribution(topic_id: str, region: str) -> list:
 
     r = subprocess.run([
         "tccli", "cls", "SearchLog",
-        "--Region", region,
+        "--region", region,
         "--TopicId", topic_id,
         "--From", str(from_ts),
         "--To", str(to_ts),
@@ -338,7 +338,7 @@ COS 对不同类型的请求（PUT、GET、DELETE 等）按次数计费。
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -363,7 +363,7 @@ tccli cls SearchLog \
 ```bash
 # 查询 PUT 类请求量
 PUT_COUNT=$(tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -372,7 +372,7 @@ PUT_COUNT=$(tccli cls SearchLog \
 
 # 查询 GET 类请求量
 GET_COUNT=$(tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -405,7 +405,7 @@ def query_request_count(topic_id: str, region: str, query: str) -> int:
     to_ts = int(datetime.now().timestamp()) * 1000
     r = subprocess.run([
         "tccli", "cls", "SearchLog",
-        "--Region", region,
+        "--region", region,
         "--TopicId", topic_id,
         "--From", str(from_ts),
         "--To", str(to_ts),
@@ -455,7 +455,7 @@ COS 流量分为外网下行流量、CDN 回源流量、内网流量、跨区域
 ```bash
 # 按来源 IP 聚合下载流量 TOP 10
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -467,7 +467,7 @@ tccli cls SearchLog \
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -486,7 +486,7 @@ tccli cls SearchLog \
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -513,7 +513,7 @@ def query_traffic_data(topic_id: str, region: str, query: str) -> list:
     to_ts = int(datetime.now().timestamp()) * 1000
     r = subprocess.run([
         "tccli", "cls", "SearchLog",
-        "--Region", region,
+        "--region", region,
         "--TopicId", topic_id,
         "--From", str(from_ts),
         "--To", str(to_ts),
@@ -576,7 +576,7 @@ if __name__ == "__main__":
 ```bash
 # 低频存储上的所有操作
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -589,7 +589,7 @@ tccli cls SearchLog \
 ```bash
 # 低频存储中访问量 TOP 20 的路径
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -617,12 +617,12 @@ TOPIC_ID="{{user.topic_id}}"
 REGION="{{env.TENCENTCLOUD_REGION}}"
 
 # 低频存储总请求量
-IA_COUNT=$(tccli cls SearchLog --Region $REGION --TopicId $TOPIC_ID \
+IA_COUNT=$(tccli cls SearchLog --region $REGION --TopicId $TOPIC_ID \
   --From $(date -d '30 days ago' +%s)000 --To $(date +%s)000 \
   --Query 'storageClass:STANDARD_IA' --Limit 1 | jq -r '.Response.Count // "0"')
 
 # 低频存储总存储量
-IA_GB=$(tccli cls SearchLog --Region $REGION --TopicId $TOPIC_ID \
+IA_GB=$(tccli cls SearchLog --region $REGION --TopicId $TOPIC_ID \
   --From $(date -d '30 days ago' +%s)000 --To $(date +%s)000 \
   --Query '* | where storageClass=STANDARD_IA group by storageClass | select sum(objectSize)/1073741824 as totalGB' \
   --Limit 1 | ... )
@@ -676,7 +676,7 @@ PY
 ```bash
 # 检查指定桶是否有 GET 请求
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -689,7 +689,7 @@ tccli cls SearchLog \
 ```bash
 # 查询 > 100MB 的文件的最近访问时间
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '90 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -713,7 +713,7 @@ def detect_idle_resources(topic_id: str, region: str) -> dict:
         name = b["Name"]
         # 空桶检测
         r = subprocess.run(["tccli", "cos", "GetBucket",
-            "--Bucket", name, "--Region", region, "--MaxKeys", "1"],
+            "--Bucket", name, "--region", region, "--MaxKeys", "1"],
             capture_output=True, text=True)
         obj_count = len(json.loads(r.stdout).get("Response", {}).get("Contents", []))
         if obj_count == 0:
@@ -723,7 +723,7 @@ def detect_idle_resources(topic_id: str, region: str) -> dict:
         from_ts = int((datetime.now() - timedelta(days=30)).timestamp()) * 1000
         to_ts = int(datetime.now().timestamp()) * 1000
         r2 = subprocess.run(["tccli", "cls", "SearchLog",
-            "--Region", region, "--TopicId", topic_id,
+            "--region", region, "--TopicId", topic_id,
             "--From", str(from_ts), "--To", str(to_ts),
             "--Query", f'eventName:GetObject AND bucketName:"{name}"', "--Limit", "1"],
             capture_output=True, text=True)
@@ -734,7 +734,7 @@ def detect_idle_resources(topic_id: str, region: str) -> dict:
     return idle
 
 def get_all_buckets(region: str) -> list:
-    r = subprocess.run(["tccli", "cos", "DescribeBuckets", "--Region", region],
+    r = subprocess.run(["tccli", "cos", "DescribeBuckets", "--region", region],
         capture_output=True, text=True)
     return json.loads(r.stdout).get("Response", {}).get("Buckets", [])
 
@@ -763,7 +763,7 @@ if __name__ == "__main__":
 ```bash
 # 按天聚合存储增量
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -776,7 +776,7 @@ tccli cls SearchLog \
 ```bash
 # 按天聚合请求量，识别突增
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '7 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -798,7 +798,7 @@ def detect_cost_anomalies(topic_id: str, region: str) -> list:
 
     r = subprocess.run([
         "tccli", "cls", "SearchLog",
-        "--Region", region,
+        "--region", region,
         "--TopicId", topic_id,
         "--From", str(from_ts),
         "--To", str(to_ts),
@@ -857,7 +857,7 @@ if __name__ == "__main__":
 ```bash
 # 按周聚合存储增量
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '90 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -880,7 +880,7 @@ def project_cos_cost(topic_id: str, region: str) -> dict:
 
     r = subprocess.run([
         "tccli", "cls", "SearchLog",
-        "--Region", region, "--TopicId", topic_id,
+        "--region", region, "--TopicId", topic_id,
         "--From", str(from_ts), "--To", str(to_ts),
         "--Query", "* | select date_trunc('day', eventTime) as day, "
                   "sum(deltaDataSize)/1073741824 as totalGB group by day order by day",
@@ -1194,7 +1194,7 @@ echo "  发现 $BUCKET_COUNT 个存储桶"
 # === Phase 2: 检查 CLS 连接 ===
 echo "📊 Phase 2: 检查 CLS 日志..."
 if [ -n "$TOPIC_ID" ]; then
-  tccli cls DescribeTopics --TopicIds "[\"$TOPIC_ID\"]" --Region "$REGION" > /dev/null 2>&1 \
+  tccli cls DescribeTopics --TopicIds "[\"$TOPIC_ID\"]" --region "$REGION" > /dev/null 2>&1 \
     && echo "  ✅ CLS Topic 可用" \
     || echo "  ⚠️  CLS Topic 不可用，部分分析将跳过"
 else

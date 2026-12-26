@@ -153,14 +153,14 @@ attach usage plans and secret keys, bind custom domains, and decommission — us
 ### Verify Setup
 
 ```bash
-tccli apigateway DescribeServicesStatus --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli apigateway DescribeServicesStatus --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 
 ```bash
 # List existing services
-tccli apigateway DescribeServicesStatus --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli apigateway DescribeServicesStatus --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Next Steps
@@ -210,7 +210,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 
 ```bash
 tccli apigateway CreateService \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceName "{{user.service_name}}" \
   --Protocol "http&https" \
   --ServiceDesc "{{user.service_desc}}"
@@ -246,7 +246,7 @@ tccli apigateway CreateService \
 
 ```bash
 tccli apigateway CreateApi \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceId "{{output.service_id}}" \
   --ServiceType "http" \
   --ServiceTimeout 15 \
@@ -286,7 +286,7 @@ tccli apigateway CreateApi \
 
 ```bash
 tccli apigateway ReleaseService \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceId "{{output.service_id}}" \
   --EnvironmentName "{{user.environment}}" \
   --ReleaseDesc "{{user.release_desc}}"
@@ -312,20 +312,20 @@ tccli apigateway ReleaseService \
 ```bash
 # Create usage plan (rate limit / quota)
 tccli apigateway CreateUsagePlan \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --UsagePlanName "{{user.usage_plan_name}}" \
   --MaxRequestNum 1000000 \
   --MaxRequestNumPreSec 100
 
 # Bind secret keys (AccessKeyIds from CreateApiKey / DescribeApiKeysStatus)
 tccli apigateway BindSecretIds \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --UsagePlanId "{{output.usage_plan_id}}" \
   --AccessKeyIds '["{{user.access_key_id}}"]'
 
 # Bind the plan to an environment of the service
 tccli apigateway BindEnvironment \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --UsagePlanIds '["{{output.usage_plan_id}}"]' \
   --BindType "SERVICE" \
   --Environment "{{user.environment}}" \
@@ -338,7 +338,7 @@ tccli apigateway BindEnvironment \
 
 ```bash
 tccli apigateway BindSubDomain \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceId "{{output.service_id}}" \
   --SubDomain "{{user.sub_domain}}" \
   --Protocol "https" \
@@ -361,7 +361,7 @@ tccli apigateway BindSubDomain \
 
 ```bash
 tccli apigateway ModifyApi \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceId "{{output.service_id}}" \
   --ApiId "{{output.api_id}}" \
   --ServiceType "http" \
@@ -379,7 +379,7 @@ tccli apigateway ModifyApi \
 
 ```bash
 tccli apigateway DeleteApi \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceId "{{output.service_id}}" \
   --ApiId "{{output.api_id}}"
 ```
@@ -408,7 +408,7 @@ Poll `DescribeApisStatus --ServiceId "{{output.service_id}}"`; expect API absent
 
 ```bash
 tccli apigateway DeleteService \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ServiceId "{{output.service_id}}" \
   --SkipVerification 0
 ```
@@ -506,7 +506,7 @@ export TENCENTCLOUD_REGION="{{env.TENCENTCLOUD_REGION}}"
 
 3. **Verify:**
 ```bash
-tccli apigateway DescribeServicesStatus --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli apigateway DescribeServicesStatus --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ## Reference Directory

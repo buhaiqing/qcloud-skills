@@ -175,6 +175,7 @@ import os
 ### Create VPC Example
 
 ```python
+import os
 def create_vpc():
     # Credential from environment
     cred = credential.Credential(

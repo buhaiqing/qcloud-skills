@@ -85,10 +85,10 @@ The worker MUST return `{{output.product_assessment}}` with `product: ccn`, `sco
   ],
   "trace": {
     "commands": [
-      "tccli vpc DescribeCCNs --Region ap-guangzhou",
-      "tccli vpc DescribeCcnAttachedInstances --Region ap-guangzhou --Filters Name=ccn-id,Values=ccn-xxx",
-      "tccli vpc DescribeCcnRegionBandwidthLimits --Region ap-guangzhou --CcnId ccn-xxx",
-      "tccli vpc DescribeCcnRoutes --Region ap-guangzhou --CcnId ccn-xxx"
+      "tccli vpc DescribeCCNs --region ap-guangzhou",
+      "tccli vpc DescribeCcnAttachedInstances --region ap-guangzhou --Filters Name=ccn-id,Values=ccn-xxx",
+      "tccli vpc DescribeCcnRegionBandwidthLimits --region ap-guangzhou --CcnId ccn-xxx",
+      "tccli vpc DescribeCcnRoutes --region ap-guangzhou --CcnId ccn-xxx"
     ]
   },
   "errors": []

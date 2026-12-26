@@ -39,13 +39,13 @@ Every generated `qcloud-[product]-ops` skill MUST comply with this UX specificat
 
 ### Verify Setup (10s)
 ```bash
-tccli cvm DescribeZones --Region ap-guangzhou
+tccli cvm DescribeZones --region ap-guangzhou
 ```
 
 ### Your First Command (30s)
 ```bash
 # List resources
-tccli [product] Describe[Resources] --Region {{env.TENCENTCLOUD_REGION}}
+tccli [product] Describe[Resources] --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Next Steps
@@ -199,7 +199,7 @@ Would you like to create a backup before proceeding?
 What happened: The specified InstanceType "S5.XXXXX" is not valid or not available in this region.
 
 How to fix: 
-1. Check available instance types: `tccli cvm DescribeInstanceTypeConfigs --Region ap-guangzhou`
+1. Check available instance types: `tccli cvm DescribeInstanceTypeConfigs --region ap-guangzhou`
 2. Choose a valid type from the list
 3. Retry with correct InstanceType
 

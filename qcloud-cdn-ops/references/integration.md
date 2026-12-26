@@ -7,6 +7,7 @@ pip install tencentcloud-sdk-python-cdn
 ```
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.cdn.v20180606 import cdn_client, models
 

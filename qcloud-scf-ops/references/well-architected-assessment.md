@@ -126,7 +126,7 @@ Four-pillar read-only assessment for **Serverless functions — triggers, concur
     }
   ],
   "trace": {
-    "commands": ["tccli scf ListFunctions --Region ap-guangzhou (SecretKey=<masked>)"],
+    "commands": ["tccli scf ListFunctions --region ap-guangzhou (SecretKey=<masked>)"],
     "request_ids": ["a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
   },
   "errors": []

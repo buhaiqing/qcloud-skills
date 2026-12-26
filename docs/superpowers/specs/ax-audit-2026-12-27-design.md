@@ -111,3 +111,16 @@ assert not errors, errors
 | AX audit input | `docs/superpowers/audits/2026-12-27-ax-audit.json` |
 | AX report (10 sections) | `docs/superpowers/audits/2026-12-27-ax-audit-report.md` |
 | Principle 0a retro | `docs/superpowers/retros/2026-12-27-ax-audit-retro.md` |
+
+## 2026-12-27 Round-2 (all static AX failures fixed)
+
+- [x] P3.1/P3.2 — README.md/README_CN.md snapshot banner + 4 missing skills (source: code, files, commands, outputs — nothing to fabricate)
+- [x] E1 — README quickstart pinned install commands + tccli exit-code contract
+- [x] E2.3/E2.5 — tccli exit codes 0/252/255 documented; gcl_runner `--max-iter`/`--timeout` defaults in `--help`
+- [x] E5.1/E5.2 — pinned tccli/sdk install commands; deprecated-selection guard gate + tests + manifest wiring
+- [x] C2 — `--Region`→`--region` sweep (151 files, 0 remaining non-agsx) + `import os` in 71 SDK fences; gates enforce both (`check_doc_cli_flags.py`, `check_markdown_python.py` check 5)
+- [x] K2 — task-cost 4-tuple (tokens/requests/wall_clock_ms/human_interventions) in evidence schema + gcl_runner emit + aggregate_kpi task_cost
+- [x] P4 — canonical docs URL in `--help` epilog (run_gates/validate_local/gcl_runner)
+- [x] P6 — KPI#7 router top1_accuracy named as propensity/selection-rate gate (kpi-pattern.md + KPI#7 runbook + Makefile comment); no duplicate gate
+- [x] Rescore: `ax_score.py --audit docs/superpowers/audits/2026-12-27-ax-audit.json --format md` → P L2, C L2, A L2, E/K raw 100 provisional; floor still L0 from 15 dynamic checks (`unknown`, static mode)
+- [x] Verification: `run_gates.py --set make` 20/20 PASS; `ruff check .` PASS; `pytest scripts -q` 1081 passed; new tests: check_deprecated_selection_test (4), check_doc_cli_flags_test (7), check_markdown_python_test (2), gcl_runner_test (+3), evidence_kernel_test (+1), aggregate_kpi_test (+1)

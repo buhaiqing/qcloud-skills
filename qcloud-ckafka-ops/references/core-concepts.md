@@ -281,7 +281,7 @@ tccli ckafka CreateTopic \
 
 ```bash
 # List instances to check count
-tccli ckafka DescribeInstances --Region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Instance count: {d[\"Response\"][\"TotalCount\"]}')"
+tccli ckafka DescribeInstances --region ap-guangzhou | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Instance count: {d[\"Response\"][\"TotalCount\"]}')"
 ```
 
 ---

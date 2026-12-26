@@ -198,7 +198,7 @@ tccli monitor DescribeStatisticData \
 
 ```bash
 # 1. 拉 COS bucket
-tccli cos GetBucket --Bucket "my-bucket" --Region "ap-guangzhou"
+tccli cos GetBucket --Bucket "my-bucket" --region "ap-guangzhou"
 
 # 2. 拉 bucket 用量
 tccli cos GetBucketInventory --Bucket "my-bucket"

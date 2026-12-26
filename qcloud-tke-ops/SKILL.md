@@ -186,14 +186,14 @@ This skill enables you to deploy, configure, troubleshoot, and monitor TKE (Tenc
 
 ```bash
 # Check CLI and credentials
-tccli tke DescribeClusters --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 1
+tccli tke DescribeClusters --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 1
 ```
 
 ### Your First Command
 
 ```bash
 # List all TKE clusters
-tccli tke DescribeClusters --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 100
+tccli tke DescribeClusters --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 100
 ```
 
 ### Next Steps
@@ -238,7 +238,7 @@ tccli tke DescribeClusters --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Lim
 
 ### Operation: DescribeClusters
 
-**CLI**: `tccli tke DescribeClusters --Region {{env.TENCENTCLOUD_REGION}} [--ClusterId {{user.cluster_id}}]`
+**CLI**: `tccli tke DescribeClusters --region {{env.TENCENTCLOUD_REGION}} [--ClusterId {{user.cluster_id}}]`
 **SDK**: equivalent command in [references/api-sdk-usage.md](references/api-sdk-usage.md) §DescribeClusters.
 **Output fields**: see [Response Field Table](#response-field-table).
 

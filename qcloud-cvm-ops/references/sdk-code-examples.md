@@ -5,6 +5,7 @@ This file contains all Python SDK code examples extracted from the main SKILL.md
 ## RunInstances (Create CVM)
 
 ```python
+import os
 req = models.RunInstancesRequest()
 req.Placement = models.Placement()
 req.Placement.Zone = os.environ.get("ZONE", "ap-guangzhou-3")
@@ -30,6 +31,7 @@ print(json.loads(resp.to_json_string()))
 ## DescribeInstances
 
 ```python
+import os
 req = models.DescribeInstancesRequest()
 req.InstanceIds = [os.environ.get("INSTANCE_ID", "ins-xxx")]
 req.Offset = 0

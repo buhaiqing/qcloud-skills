@@ -53,7 +53,7 @@ if [ $COUNT -ge 5 ]; then
 fi
 
 # Step 3: Verify credentials
-tccli vpc DescribeZones --Region ap-guangzhou || echo "Credential error"
+tccli vpc DescribeZones --region ap-guangzhou || echo "Credential error"
 ```
 
 ### Issue 2: Subnet CIDR Conflict
@@ -179,7 +179,7 @@ tccli vpc DescribeRouteTables --RouteTableIds "[\"rtb-xxx\"]" | jq '.Response.Ro
 ```bash
 # Implement exponential backoff
 for i in 1 2 3; do
-  RESULT=$(tccli vpc DescribeVpcs --Region ap-guangzhou)
+  RESULT=$(tccli vpc DescribeVpcs --region ap-guangzhou)
   if echo "$RESULT" | jq -e '.Response.Error.Code == "RequestLimitExceeded"'; then
     sleep $((2**i))
     continue

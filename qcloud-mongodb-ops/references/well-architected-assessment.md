@@ -274,7 +274,7 @@ tccli mongodb InquirePriceCreateDBInstances --Zone ap-guangzhou-3 --NodeNum 3 --
   ],
   "trace": {
     "commands": [
-      "tccli mongodb DescribeDBInstances --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli mongodb DescribeDBInstances --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

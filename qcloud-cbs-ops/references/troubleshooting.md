@@ -58,7 +58,7 @@ CBS-specific error codes, diagnostic steps, and recovery patterns.
 ### Step 1: Check Disk Exists
 
 ```bash
-tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
+tccli cbs DescribeDisks --region ap-guangzhou --DiskIds '["disk-xxx"]'
 ```
 
 - If `TotalCount: 0` → Disk not found
@@ -67,7 +67,7 @@ tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
 ### Step 2: Check Disk State
 
 ```bash
-STATE=$(tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskState')
+STATE=$(tccli cbs DescribeDisks --region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskState')
 echo "Disk state: $STATE"
 ```
 
@@ -82,7 +82,7 @@ Valid states for operations:
 
 ```bash
 # Delegate to CVM skill
-tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds '["ins-xxx"]'
+tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds '["ins-xxx"]'
 ```
 
 - Instance must exist
@@ -92,8 +92,8 @@ tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds '["ins-xxx"]'
 ### Step 4: Check Zone Match
 
 ```bash
-DISK_ZONE=$(tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].Zone')
-CVM_ZONE=$(tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds '["ins-xxx"]' | jq -r '.Response.InstanceSet[0].Zone')
+DISK_ZONE=$(tccli cbs DescribeDisks --region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].Zone')
+CVM_ZONE=$(tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds '["ins-xxx"]' | jq -r '.Response.InstanceSet[0].Zone')
 [ "$DISK_ZONE" = "$CVM_ZONE" ] && echo "✅ Zones match" || echo "❌ Zone mismatch"
 ```
 
@@ -101,16 +101,16 @@ CVM_ZONE=$(tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds '["in
 
 ```bash
 # Check disk quota
-tccli cbs DescribeDiskConfigQuota --Region ap-guangzhou --InquiryType INQUIRY_CBS_CONFIG
+tccli cbs DescribeDiskConfigQuota --region ap-guangzhou --InquiryType INQUIRY_CBS_CONFIG
 
 # Check snapshot quota
-tccli cbs DescribeSnapshotQuota --Region ap-guangzhou
+tccli cbs DescribeSnapshotQuota --region ap-guangzhou
 ```
 
 ### Step 6: Check Disk Type Compatibility
 
 ```bash
-DISK_TYPE=$(tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskType')
+DISK_TYPE=$(tccli cbs DescribeDisks --region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskType')
 echo "Disk type: $DISK_TYPE"
 ```
 
@@ -133,7 +133,7 @@ Local disk types (`LOCAL_BASIC`, `LOCAL_SSD`) cannot:
 ```bash
 # Check available disk types in zone
 tccli cbs DescribeDiskConfigQuota \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InquiryType INQUIRY_CBS_CONFIG \
   --Filters '[{"Name":"zone","Values":["ap-guangzhou-3"]}]'
 ```
@@ -155,12 +155,12 @@ tccli cbs DescribeDiskConfigQuota \
 ```bash
 # Check disk zone
 DISK_ZONE=$(tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].Zone')
 
 # Check instance zone
 CVM_ZONE=$(tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds '["ins-xxx"]' | jq -r '.Response.InstanceSet[0].Zone')
 
 echo "Disk zone: $DISK_ZONE"
@@ -184,14 +184,14 @@ echo "CVM zone: $CVM_ZONE"
 ```bash
 # Check current attachment
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]' | jq '.Response.DiskSet[0] | {DiskState, InstanceId, AttachMode}'
 ```
 
 **Fix**:
 1. Detach disk from current instance:
 ```bash
-tccli cbs DetachDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
+tccli cbs DetachDisks --region ap-guangzhou --DiskIds '["disk-xxx"]'
 ```
 2. Wait for `UNATTACHED` state
 3. Attach to target instance
@@ -207,7 +207,7 @@ tccli cbs DetachDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
 **Diagnosis**:
 ```bash
 DISK_TYPE=$(tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskType')
 echo "Disk type: $DISK_TYPE (Local disks cannot be resized)"
 ```
@@ -238,23 +238,23 @@ echo "Disk type: $DISK_TYPE (Local disks cannot be resized)"
 **Diagnosis**:
 ```bash
 # Check current disk usage
-tccli cbs DescribeDisks --Region ap-guangzhou | jq '.Response.TotalCount'
+tccli cbs DescribeDisks --region ap-guangzhou | jq '.Response.TotalCount'
 
 # Check snapshot usage
-tccli cbs DescribeSnapshotQuota --Region ap-guangzhou
+tccli cbs DescribeSnapshotQuota --region ap-guangzhou
 
 # Check auto-snapshot policy count
-tccli cbs DescribeAutoSnapshotPolicies --Region ap-guangzhou | jq '.Response.TotalCount'
+tccli cbs DescribeAutoSnapshotPolicies --region ap-guangzhou | jq '.Response.TotalCount'
 ```
 
 **Fix**:
 1. Delete unused resources:
 ```bash
 # Delete unused disks
-tccli cbs DeleteDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
+tccli cbs DeleteDisks --region ap-guangzhou --DiskIds '["disk-xxx"]'
 
 # Delete old snapshots
-tccli cbs DeleteSnapshots --Region ap-guangzhou --SnapshotIds '["snap-xxx"]'
+tccli cbs DeleteSnapshots --region ap-guangzhou --SnapshotIds '["snap-xxx"]'
 ```
 2. Request quota increase via console ticket
 
@@ -270,7 +270,7 @@ tccli cbs DeleteSnapshots --Region ap-guangzhou --SnapshotIds '["snap-xxx"]'
 ```bash
 # Check disk state and latest operation
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]' | jq '.Response.DiskSet[0] | {DiskState, LatestOperation, LatestOperationState}'
 ```
 
@@ -279,7 +279,7 @@ tccli cbs DescribeDisks \
 2. Poll until stable state:
 ```bash
 for i in $(seq 1 30); do
-  STATE=$(tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskState')
+  STATE=$(tccli cbs DescribeDisks --region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskState')
   [ "$STATE" = "UNATTACHED" ] || [ "$STATE" = "ATTACHED" ] && echo "✅ Ready" && break
   echo "⏳ Waiting... state: $STATE"
   sleep 10
@@ -296,7 +296,7 @@ done
 **Diagnosis**:
 ```bash
 tccli cbs DescribeSnapshots \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotIds '["snap-xxx"]' | jq '.Response.SnapshotSet[0] | {SnapshotState, Percent, CreateTime}'
 ```
 
@@ -316,7 +316,7 @@ tccli cbs DescribeSnapshots \
 **Diagnosis**:
 ```bash
 SNAP_STATE=$(tccli cbs DescribeSnapshots \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotIds '["snap-xxx"]' | jq -r '.Response.SnapshotSet[0].SnapshotState')
 echo "Snapshot state: $SNAP_STATE"
 ```
@@ -326,7 +326,7 @@ echo "Snapshot state: $SNAP_STATE"
 2. Poll until ready:
 ```bash
 for i in $(seq 1 60); do
-  STATE=$(tccli cbs DescribeSnapshots --Region ap-guangzhou --SnapshotIds '["snap-xxx"]' | jq -r '.Response.SnapshotSet[0].SnapshotState')
+  STATE=$(tccli cbs DescribeSnapshots --region ap-guangzhou --SnapshotIds '["snap-xxx"]' | jq -r '.Response.SnapshotSet[0].SnapshotState')
   [ "$STATE" = "NORMAL" ] && echo "✅ Snapshot ready" && break
   echo "⏳ Snapshot creating..."
   sleep 10
@@ -345,17 +345,17 @@ done
 1. Detach disk first:
 ```bash
 # Detach disk
-tccli cbs DetachDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
+tccli cbs DetachDisks --region ap-guangzhou --DiskIds '["disk-xxx"]'
 
 # Wait for UNATTACHED
 for i in $(seq 1 24); do
-  STATE=$(tccli cbs DescribeDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskState')
+  STATE=$(tccli cbs DescribeDisks --region ap-guangzhou --DiskIds '["disk-xxx"]' | jq -r '.Response.DiskSet[0].DiskState')
   [ "$STATE" = "UNATTACHED" ] && echo "✅ Detached" && break
   sleep 5
 done
 
 # Delete disk
-tccli cbs DeleteDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
+tccli cbs DeleteDisks --region ap-guangzhou --DiskIds '["disk-xxx"]'
 ```
 
 ---
@@ -370,7 +370,7 @@ tccli cbs DeleteDisks --Region ap-guangzhou --DiskIds '["disk-xxx"]'
 ```bash
 # Count attached disks
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"instance-id","Values":["ins-xxx"]}]' | jq '.Response.TotalCount'
 ```
 
@@ -378,12 +378,12 @@ tccli cbs DescribeDisks \
 1. List attached disks:
 ```bash
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"instance-id","Values":["ins-xxx"]}]' | jq '.Response.DiskSet[].DiskId'
 ```
 2. Detach unused disks:
 ```bash
-tccli cbs DetachDisks --Region ap-guangzhou --DiskIds '["disk-unused"]'
+tccli cbs DetachDisks --region ap-guangzhou --DiskIds '["disk-unused"]'
 ```
 3. Or combine data into fewer larger disks
 

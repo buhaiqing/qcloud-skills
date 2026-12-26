@@ -81,6 +81,7 @@ import os
 ### Credential Creation
 
 ```python
+import os
 # From environment variables
 cred = credential.Credential(
     os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -94,6 +95,7 @@ cred = credential.Credential(
 ### Client Initialization
 
 ```python
+import os
 # Basic client
 region = os.environ.get("TENCENTCLOUD_REGION", "ap-guangzhou")
 client = vpc_client.VpcClient(cred, region)
@@ -252,6 +254,7 @@ def create_multi_subnet(vpc_id, zones):
 ### Credential Security
 
 ```python
+import os
 # NEVER print credentials
 # Safe verification only
 if os.environ.get("TENCENTCLOUD_SECRET_ID"):

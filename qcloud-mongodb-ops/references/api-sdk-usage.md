@@ -15,6 +15,7 @@ from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentClo
 ## Client Initialization
 
 ```python
+import os
 def get_client() -> mongodb_client.MongodbClient:
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),

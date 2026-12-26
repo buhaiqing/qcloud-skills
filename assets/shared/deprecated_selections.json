@@ -1,0 +1,20 @@
+[
+  {
+    "id": "tke-container-runtime-docker",
+    "pattern": "ContainerRuntime=docker",
+    "replacement": "ContainerRuntime=containerd",
+    "note": "docker is deprecated on TKE; use containerd"
+  },
+  {
+    "id": "cvm-cpu-metric-deprecated",
+    "pattern": "--MetricName CPUUseRate",
+    "replacement": "--MetricName CPUUsage",
+    "note": "CPUUseRate is deprecated for CVM; use CPUUsage"
+  },
+  {
+    "id": "tke-k8s-version-deprecated",
+    "pattern": "--> 1.26",
+    "replacement": "TKE 1.28+",
+    "note": "K8s 1.26 is deprecated on TKE"
+  }
+]

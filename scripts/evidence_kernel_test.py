@@ -36,6 +36,25 @@ class EvidenceSchemaTests(unittest.TestCase):
                            capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_optional_task_cost_fields_validate(self):
+        # K2: the task-cost 4-tuple fields are OPTIONAL, so a record carrying
+        # them must validate AND the old record (without them) must keep
+        # validating — the schema change is backward compatible.
+        rec = dict(VALID)
+        rec["cost"] = {
+            "tokens": 100,
+            "usd": None,
+            "requests": 3,
+            "wall_clock_ms": 500,
+            "human_interventions": 1,
+        }
+        r = subprocess.run([sys.executable, str(VALIDATOR), _dump(rec)],
+                           capture_output=True, text=True, check=False)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r_old = subprocess.run([sys.executable, str(VALIDATOR), _dump(VALID)],
+                               capture_output=True, text=True, check=False)
+        self.assertEqual(r_old.returncode, 0, r_old.stdout + r_old.stderr)
+
     def test_nullable_tokens_still_reject_wrong_type(self):
         # "null" in the schema type list must mean null, not "any value".
         bad = dict(VALID)

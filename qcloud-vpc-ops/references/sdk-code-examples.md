@@ -119,6 +119,7 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 ## Create VPC Peering Connection
 
 ```python
+import os
 req = models.CreateVpcPeeringConnectionRequest()
 req.VpcId = "{{user.local_vpc_id}}"
 req.PeerVpcId = "{{user.peer_vpc_id}}"

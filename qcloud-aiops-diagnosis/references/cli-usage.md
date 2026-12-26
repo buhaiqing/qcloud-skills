@@ -40,7 +40,7 @@ SDK fallback: same loop — see [`api-sdk-usage.md`](api-sdk-usage.md#sdk-exampl
 Use API for latest metric names/dimensions before relying on defaults:
 
 ```bash
-tccli monitor DescribeAllNamespaces --Region {{env.TENCENTCLOUD_REGION}} --Module monitor --SceneType ST_ALARM
+tccli monitor DescribeAllNamespaces --region {{env.TENCENTCLOUD_REGION}} --Module monitor --SceneType ST_ALARM
 tccli monitor DescribeBaseMetrics --Namespace QCE/TKE
 
 tccli monitor GetMonitorData \
@@ -55,15 +55,15 @@ tccli monitor GetMonitorData \
 ### TKE inventory and context
 
 ```bash
-tccli tke DescribeClusters --Region {{env.TENCENTCLOUD_REGION}} --ClusterIds '["{{user.cluster_id}}"]'
-tccli tke DescribeClusterInstances --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}"
-tccli tke DescribeClusterNodePools --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}"
-tccli tke DescribeClusterNodePoolDetail --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}" --NodePoolId "{{user.node_pool_id}}"
-tccli tke DescribeAddon --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}" --AddonName "{{user.addon_name}}"
-tccli tke DescribeResourceUsage --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}"
+tccli tke DescribeClusters --region {{env.TENCENTCLOUD_REGION}} --ClusterIds '["{{user.cluster_id}}"]'
+tccli tke DescribeClusterInstances --region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}"
+tccli tke DescribeClusterNodePools --region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}"
+tccli tke DescribeClusterNodePoolDetail --region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}" --NodePoolId "{{user.node_pool_id}}"
+tccli tke DescribeAddon --region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}" --AddonName "{{user.addon_name}}"
+tccli tke DescribeResourceUsage --region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}"
 
 # Best-effort/degraded pod evidence only: DescribePodsBySpec requires CPU/Memory filters.
-tccli tke DescribePodsBySpec --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}" --Cpu {{user.pod_cpu_filter}} --Memory {{user.pod_memory_filter}}
+tccli tke DescribePodsBySpec --region {{env.TENCENTCLOUD_REGION}} --ClusterId "{{user.cluster_id}}" --Cpu {{user.pod_cpu_filter}} --Memory {{user.pod_memory_filter}}
 ```
 
 `DescribeClusterNodePoolDetail` and `DescribeAddon` require optional IDs/names. `DescribePodsBySpec` is not a generic pod-status command; use alarm dimensions and CLS events as the normal pod evidence path. Call `DescribePodsBySpec` only as best-effort/degraded evidence when the user supplies CPU/Memory filters; otherwise skip it, set `data_quality.degraded=true`, and lower confidence.
@@ -71,8 +71,8 @@ tccli tke DescribePodsBySpec --Region {{env.TENCENTCLOUD_REGION}} --ClusterId "{
 ### CLB backend correlation
 
 ```bash
-tccli clb DescribeTargetHealth --Region {{env.TENCENTCLOUD_REGION}} --LoadBalancerIds '["{{user.load_balancer_id}}"]'
-tccli clb DescribeTargets --Region {{env.TENCENTCLOUD_REGION}} --LoadBalancerId "{{user.load_balancer_id}}"
+tccli clb DescribeTargetHealth --region {{env.TENCENTCLOUD_REGION}} --LoadBalancerIds '["{{user.load_balancer_id}}"]'
+tccli clb DescribeTargets --region {{env.TENCENTCLOUD_REGION}} --LoadBalancerId "{{user.load_balancer_id}}"
 ```
 
 ### CloudAudit change events (change correlation)
@@ -173,13 +173,13 @@ tccli redis DescribeInstances --InstanceId "{{user.resource_id}}"
 tccli es DescribeInstances --InstanceIds '["{{user.resource_id}}"]'
 
 # K — COS (verify bucket dimension via DescribeBaseMetrics --Namespace QCE/COS)
-tccli cos ListBuckets --Region {{env.TENCENTCLOUD_REGION}}
+tccli cos ListBuckets --region {{env.TENCENTCLOUD_REGION}}
 tccli monitor GetMonitorData --Namespace QCE/COS --MetricName 5xxResponse \
   --Instances '[{"Dimensions":[{"Name":"bucket","Value":"{{user.bucket_name}}-{{user.app_id}}"}]}]' \
   --StartTime "{{user.time_start}}" --EndTime "{{user.time_end}}" --Period 300
 
 # L — CKafka
-tccli ckafka DescribeInstances --InstanceIdList '["{{user.resource_id}}"]' --Region {{env.TENCENTCLOUD_REGION}}
+tccli ckafka DescribeInstances --InstanceIdList '["{{user.resource_id}}"]' --region {{env.TENCENTCLOUD_REGION}}
 tccli monitor GetMonitorData --Namespace QCE/CKAFKA --MetricName ConsumerGroupOffsetLag \
   --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"{{user.resource_id}}"}]}]' \
   --StartTime "{{user.time_start}}" --EndTime "{{user.time_end}}" --Period 300

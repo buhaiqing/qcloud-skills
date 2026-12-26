@@ -42,12 +42,12 @@ tccli monitor GetMonitorData \
   --Period 60 \
   --StartTime "$START_TIME" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 
 # Backend health status
 tccli clb DescribeTargetHealth \
   --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 2. **Route by condition:**
@@ -68,14 +68,14 @@ tccli clb DescribeTargetHealth \
 ```bash
 # Check current capacity
 tccli clb DescribeTargets --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   | jq '[.Response.Targets[] | {InstanceId, Weight, HealthStatus}]'
 
 # Scale: register additional backends
 tccli clb RegisterTargets \
   --LoadBalancerId "{{user.loadbalancer_id}}" \
   --ListenerId "{{user.listener_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Targets "[{\"InstanceId\":\"{{user.new_instance_id}}\",\"Port\":{{user.target_port}},\"Weight\":10}]"
 
 # SDK fallback: Python equivalent
@@ -127,7 +127,7 @@ tccli clb RegisterTargets \
 1. Check health check configuration
 ```bash
 tccli clb DescribeListeners --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   | jq '.Response.ListenerSet[0].HealthCheck'
 
 # SDK fallback: Python equivalent
@@ -152,11 +152,11 @@ curl -v http://<masked>:<masked>/health-check-path
 # Extract SG IDs from LB, then check rules
 SG_IDS=$(tccli clb DescribeLoadBalancers \
   --LoadBalancerIds "[\"{{user.loadbalancer_id}}\"]" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   | jq -r '.Response.LoadBalancerSet[0].SecurityGroups[]')
 for SG_ID in $SG_IDS; do
   tccli vpc DescribeSecurityGroups --SecurityGroupIds "[\"$SG_ID\"]" \
-    --Region "{{env.TENCENTCLOUD_REGION}}"
+    --region "{{env.TENCENTCLOUD_REGION}}"
 done
 
 # SDK fallback: Python equivalent
@@ -187,17 +187,17 @@ done
 1. Verify CLB status
 ```bash
 tccli clb DescribeLoadBalancers --LoadBalancerIds "[\"{{user.loadbalancer_id}}\"]" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" | jq '.Response.LoadBalancerSet[0].Status'
+  --region "{{env.TENCENTCLOUD_REGION}}" | jq '.Response.LoadBalancerSet[0].Status'
 ```
 2. Check listener configuration
 ```bash
 tccli clb DescribeListeners --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 3. Verify backend binding
 ```bash
 tccli clb DescribeTargets --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 **Root Causes:**
@@ -216,13 +216,13 @@ tccli clb DescribeTargets --LoadBalancerId "{{user.loadbalancer_id}}" \
 1. Verify certificate ID
 ```bash
 tccli ssl DescribeCertificates --CertificateIds "[\"{{user.certificate_id}}\"]" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 2. Check certificate expiration
 ```bash
 # Get certificate expiry date
 tccli ssl DescribeCertificates --CertificateIds "[\"{{user.certificate_id}}\"]" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   | jq '.Response.Certificates[0].CertExpireTime'
 ```
 
@@ -252,13 +252,13 @@ tccli ssl DescribeCertificates --CertificateIds "[\"{{user.certificate_id}}\"]" 
 1. Check backend weights
 ```bash
 tccli clb DescribeTargets --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   | jq '.Response.Targets[].Weight'
 ```
 2. Verify health status
 ```bash
 tccli clb DescribeTargetHealth --LoadBalancerId "{{user.loadbalancer_id}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 # SDK fallback: Python equivalent

@@ -14,14 +14,14 @@ tccli vpc help | grep -i ccn
 ### List CCNs
 
 ```bash
-tccli vpc DescribeCCNs --Region ap-guangzhou
+tccli vpc DescribeCCNs --region ap-guangzhou
 ```
 
 ### Create CCN
 
 ```bash
 tccli vpc CreateCCN \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --CcnName "global-mesh" \
   --CcnDescription "Production multi-region backbone" \
   --ClientToken "$(date +%s%N)"
@@ -31,7 +31,7 @@ tccli vpc CreateCCN \
 
 ```bash
 tccli vpc AttachCcnInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --CcnId "ccn-xxx" \
   --Instances '[{"InstanceType":"VPC","InstanceId":"vpc-aaa","InstanceRegion":"ap-guangzhou"}]'
 ```
@@ -40,7 +40,7 @@ Cross-account:
 
 ```bash
 tccli vpc AttachCcnInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --CcnId "ccn-xxx" \
   --Instances '[{"InstanceType":"VPC","InstanceId":"vpc-bbb","InstanceRegion":"ap-shanghai","InstanceAccountId":{"AccountId":123456789}}]'
 ```
@@ -49,7 +49,7 @@ tccli vpc AttachCcnInstances \
 
 ```bash
 tccli vpc SetCcnRegionBandwidthLimits \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --CcnId "ccn-xxx" \
   --CcnBandwidthLimitSet '[{"SrcRegion":"ap-guangzhou","DestRegion":"ap-shanghai","BandwidthLimit":100}]'
 ```
@@ -58,7 +58,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 
 ```bash
 tccli vpc DescribeCcnRoutes \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --CcnId "ccn-xxx"
 ```
 
@@ -79,7 +79,7 @@ tccli vpc DescribeCcnRoutes \
 CLI responses wrap the real error in `Response.Error`. To detect API errors from CLI:
 
 ```bash
-out=$(tccli vpc CreateCCN --Region ap-guangzhou --CcnName "test" 2>&1)
+out=$(tccli vpc CreateCCN --region ap-guangzhou --CcnName "test" 2>&1)
 if echo "$out" | jq -e '.Response.Error' >/dev/null 2>&1; then
   code=$(echo "$out" | jq -r '.Response.Error.Code')
   msg=$(echo "$out" | jq -r '.Response.Error.Message')

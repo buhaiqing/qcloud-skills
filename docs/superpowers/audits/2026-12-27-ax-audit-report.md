@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Project | `qcloud-skills` (Tencent Cloud ops skills collection, 39 skill dirs / 38 named skills) |
-| Commit | `9fb3b43` (main) |
+| Commit | `9fb3b43` (main) — round-2 fixes applied on top (see §11) |
 | Audit ID | `qcloud-skills-ax-static-2026-12-27` |
-| Mode | **static** (no agent runs executed; all `rubric.dynamic_checks` = `unknown`) |
+| Mode | **static** (no agent runs executed; all `rubric.dynamic_checks` = `unknown`). Round 2: 7 previously-failing static checks fixed → rescored (see §11). |
 | Audited at | 2026-12-27 |
 | Rubric | `ax-eval` v2026.12.16.1 (36 checks / 46 subrequirements) |
 | Scorer | `ax_score.py` v0.5.1 (deterministic; LLM did not compute totals) |
@@ -133,3 +133,27 @@ Per-run telemetry table (required):
 - Gate baseline: `python3 scripts/check_test_collection.py` → exit 2 on this machine (broken logfire plugin autoload) / exit 0 with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (`1061 collected, floor 981`); `make gates` → first failure test_collection (same env cause). `run_gates.py --set ci` manifest fails on CI due to missing PyYAML (ci log line 199).
 - CI red evidence: `gh run view 49797798705` (Validate Skills, 2026-12-16, main) → "Manifest gates (ci set)" failed; log: `MANIFEST ERROR: PyYAML is required to read the gate manifest` + exit 2.
 - Pytest baseline (env isolated): `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest scripts -q` → `1059 passed, 2 failed` (pre-existing: `skill_registry_test.py` hardcoded cvm version drift 1.4.0 vs 1.3.1; `test_self_heal_pr_workflow.py::test_skipped_when_no_token` env-sensitive token capture) — unrelated to this audit's code changes.
+
+
+## 11. Round-2 fixes (2026-12-27, applied on top of §1-§10)
+
+Static checks updated to `pass` after code/doc fixes; dynamic checks remain `unknown`
+(no agent runs — static mode rule). Deterministic re-score:
+`python3 ~/.agents/skills/ax-eval/scripts/ax_score.py --audit docs/superpowers/audits/2026-12-27-ax-audit.json --format md`.
+
+| check | before | after | fix (evidence) |
+|---|---|---|---|
+| P3.1/P3.2 | fail | pass | README.md:5, README_CN.md:5 snapshot + version-authority banner; 4 missing skills added (README.md:67/README_CN.md:67) |
+| P4 | unknown | pass | canonical docs URL in `--help` epilog of run_gates/validate_local/gcl_runner (scripts/run_gates.py:116) |
+| P6 | fail | pass | KPI#7 router `top1_accuracy` named as the propensity/selection-rate gate; blocking CI (`scripts/check_kpi_gates.py:332`, `:473`; `assets/shared/thresholds.json:8`; `docs/harness-engineering/kpi-pattern.md:55`) |
+| E2.3 | fail | pass | tccli exit codes 0/252/255 documented in README.md:145, cvm cli-usage.md:30, cli-behavior.md:78 |
+| E2.5 | fail | pass | gcl_runner `--max-iter`/`--timeout` defaults in `--help` (scripts/gcl_runner.py:1643,1650) |
+| E5.1 | fail | pass | pinned install commands (tccli==3.1.229.1, tencentcloud-sdk-python==3.1.234) README.md:125 |
+| E5.2 | fail | pass | deprecated-selection guard + tests, manifest-wired (`scripts/check_deprecated_selection.py`, `assets/shared/deprecated_selections.json`, `assets/shared/validation_commands.yaml:80`) |
+| C2 | fail | pass | `--Region`→`--region` sweep (0 remaining outside excluded dirty agsx), `import os` added to all SDK fences; both enforced by new/existing gates (`scripts/check_doc_cli_flags.py`, `scripts/check_markdown_python.py:146`) |
+| K2 | fail | pass | task-cost 4-tuple (tokens/requests/wall_clock_ms/human_interventions) in schema + emit + `aggregate_kpi` task_cost (`docs/evidence-kernel-schema.json:61,63`; `scripts/gcl_runner.py:#_human_interventions`; `scripts/aggregate_kpi.py:26`) |
+
+Re-score after fixes: P L2 (100, 83% cov, non-provisional), E L0 (raw 100, 43% cov, provisional),
+C L2 (raw 100, 50% cov, provisional), M L2 (raw 100, 33% cov), A L2 (100, 80% cov),
+K L0 (raw 100, 25% cov). floor L0 driven by dynamic-check coverage (all 15 dynamic checks
+remain `unknown` until real agent runs). `mean_score_all` 59.7 → 100.

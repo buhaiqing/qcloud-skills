@@ -169,13 +169,13 @@ This skill enables you to deploy, configure, and manage VPC network environments
 
 ### Verify Setup
 ```bash
-tccli vpc DescribeVpcs --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli vpc DescribeVpcs --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # Create a VPC with default CIDR
-tccli vpc CreateVpc --Region "{{env.TENCENTCLOUD_REGION}}" --VpcName "my-vpc" --CidrBlock "10.0.0.0/16"
+tccli vpc CreateVpc --region "{{env.TENCENTCLOUD_REGION}}" --VpcName "my-vpc" --CidrBlock "10.0.0.0/16"
 ```
 
 ### Next Steps

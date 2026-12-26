@@ -55,7 +55,7 @@ Tencent Cloud ES provides a fully managed, elastically scalable cloud-native sea
 ### ES Node Specification Families
 
 > **TE-1:** Family codes (ES.S1, ES.C1, ES.M1) launch with new ES versions.
-> Query: `tccli es DescribeInstanceTypeConfig --Region ap-guangzhou | jq '.Response.TypeConfigSet[].NodeType' | sort -u`
+> Query: `tccli es DescribeInstanceTypeConfig --region ap-guangzhou | jq '.Response.TypeConfigSet[].NodeType' | sort -u`
 
 | Family | Code | Use Case | Examples |
 |--------|------|----------|----------|
@@ -65,11 +65,11 @@ Tencent Cloud ES provides a fully managed, elastically scalable cloud-native sea
 
 ### Node Type Matrix
 
-> **Use API for latest specs:** `tccli es DescribeInstanceTypeConfig --Region <region>` returns available node types with vCPU, memory, and disk ranges.
+> **Use API for latest specs:** `tccli es DescribeInstanceTypeConfig --region <region>` returns available node types with vCPU, memory, and disk ranges.
 
 ### Dedicated Master Node Types
 
-> **Use API for latest specs:** `tccli es DescribeInstanceTypeConfig --Region <region>` returns available master node types.
+> **Use API for latest specs:** `tccli es DescribeInstanceTypeConfig --region <region>` returns available master node types.
 
 > **Recommendation:** For production clusters with ≥ 6 data nodes, enable dedicated master nodes (3 nodes recommended) to prevent cluster instability.
 
@@ -90,7 +90,7 @@ Tencent Cloud ES provides a fully managed, elastically scalable cloud-native sea
 
 ## 4. Elasticsearch Versions
 
-> **Use API for latest versions:** `tccli es DescribeInstanceVersionConfig --Region <region>` returns available ES versions.
+> **Use API for latest versions:** `tccli es DescribeInstanceVersionConfig --region <region>` returns available ES versions.
 
 ---
 
@@ -100,19 +100,19 @@ ES is available in most Tencent Cloud regions. Check via:
 
 ```bash
 # Verify ES support in a region
-tccli es DescribeInstances --Region ap-guangzhou --Limit 1
+tccli es DescribeInstances --region ap-guangzhou --Limit 1
 # If error: region not supported, try another region
 ```
 
 Common ES-supported regions:
 
-> **Use API for latest availability:** `tccli es DescribeInstances --Region <region> --Limit 1` to verify ES support in a region.
+> **Use API for latest availability:** `tccli es DescribeInstances --region <region> --Limit 1` to verify ES support in a region.
 
 ---
 
 ## 6. Quotas and Limits
 
-> **Use API for latest quotas:** `tccli es DescribeInstances --Region <region>` returns current resource limits per account.
+> **Use API for latest quotas:** `tccli es DescribeInstances --region <region>` returns current resource limits per account.
 
 ---
 

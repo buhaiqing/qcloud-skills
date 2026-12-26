@@ -44,7 +44,7 @@ echo "{{user.cidr_block}}" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$'
 
 ```bash
 tccli vpc CreateVpc \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcName "{{user.vpc_name}}" \
   --CidrBlock "{{user.cidr_block}}" \
   --ClientToken "$(date +%s%N)"
@@ -85,7 +85,7 @@ done
 
 ```bash
 tccli vpc DescribeVpcs \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcIds "[\"{{user.vpc_id}}\"]"
 ```
 
@@ -117,17 +117,17 @@ tccli vpc DescribeVpcs \
 ```bash
 # Check no CVM instances in VPC subnets
 tccli cvm DescribeInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpc-id,Values={{user.vpc_id}}"
 
 # Check no CLB attached to VPC
 tccli clb DescribeLoadBalancers \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpc-id,Values={{user.vpc_id}}"
 
 # Check no NAT gateway attached
 tccli vpc DescribeNatGateways \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpc-id,Values={{user.vpc_id}}"
 ```
 
@@ -135,7 +135,7 @@ tccli vpc DescribeNatGateways \
 
 ```bash
 tccli vpc DeleteVpc \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "{{user.vpc_id}}"
 ```
 
@@ -164,7 +164,7 @@ Poll DescribeVpcs until 404 or empty response (max 60s).
 
 ```bash
 tccli vpc CreateSubnet \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "{{output.vpc_id}}" \
   --SubnetName "{{user.subnet_name}}" \
   --CidrBlock "{{user.subnet_cidr}}" \
@@ -193,7 +193,7 @@ Capture `{{output.subnet_id}}`, poll until `AVAILABLE`.
 
 ```bash
 tccli vpc DeleteSubnet \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --SubnetId "{{user.subnet_id}}"
 ```
 
@@ -219,7 +219,7 @@ Poll DescribeSubnets until 404 or empty response (max 60s).
 
 ```bash
 tccli vpc DescribeSubnets \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "{{user.vpc_id}}"
 ```
 
@@ -253,7 +253,7 @@ tccli vpc DescribeSubnets \
 
 ```bash
 tccli vpc CreateRouteTable \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "{{user.vpc_id}}" \
   --RouteTableName "{{user.route_table_name}}"
 ```
@@ -274,7 +274,7 @@ Capture `{{output.route_table_id}}` from `$.Response.RouteTable.RouteTableId`, p
 
 ```bash
 tccli vpc DescribeRouteTables \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --RouteTableIds "[\"{{user.route_table_id}}\"]"
 ```
 
@@ -304,7 +304,7 @@ tccli vpc DescribeRouteTables \
 
 ```bash
 tccli vpc DeleteRouteTable \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --RouteTableId "{{user.route_table_id}}"
 ```
 
@@ -337,7 +337,7 @@ Poll DescribeRouteTables until 404 or empty response (max 60s).
 ```bash
 # Initiator side: create the peering request
 tccli vpc CreateVpcPeeringConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "{{user.local_vpc_id}}" \
   --PeerVpcId "{{user.peer_vpc_id}}" \
   --PeerRegion "{{env.TENCENTCLOUD_REGION}}" \
@@ -396,7 +396,7 @@ done
 ```bash
 # Run with ACCEPTOR's credentials
 tccli vpc AcceptVpcPeeringConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --PeeringConnectionId "{{user.peering_connection_id}}"
 ```
 
@@ -423,7 +423,7 @@ Poll `DescribeVpcPeeringConnections` until `Status = ACTIVE` (max 60s). Then rem
 
 ```bash
 tccli vpc DescribeVpcPeeringConnections \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --PeeringConnectionIds "[\"{{user.peering_connection_id}}\"]"
 ```
 
@@ -431,7 +431,7 @@ Filter by VPC ID (one-side pagination):
 
 ```bash
 tccli vpc DescribeVpcPeeringConnections \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=vpc-id,Values={{user.vpc_id}}"
 ```
 
@@ -468,7 +468,7 @@ tccli vpc DescribeVpcPeeringConnections \
 
 ```bash
 tccli vpc DeleteVpcPeeringConnection \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --PeeringConnectionId "{{user.peering_connection_id}}"
 ```
 

@@ -33,7 +33,7 @@
 
 ```bash
 tccli cls CreateLogset \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --LogsetName "my-logset" \
   --Tags '[{"Key":"env","Value":"prod"}]'
 ```
@@ -52,7 +52,7 @@ tccli cls CreateLogset \
 
 ```bash
 tccli cls DescribeLogsets \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Offset 0 \
   --Limit 20
 ```
@@ -79,7 +79,7 @@ tccli cls DescribeLogsets \
 
 ```bash
 tccli cls ModifyLogset \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --LogsetId "5f3c2a1b-8d4e-4f6a-9c2b-1a3b4c5d6e7f" \
   --LogsetName "production-logs"
 ```
@@ -88,7 +88,7 @@ tccli cls ModifyLogset \
 
 ```bash
 tccli cls DeleteLogset \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --LogsetId "5f3c2a1b-8d4e-4f6a-9c2b-1a3b4c5d6e7f"
 ```
 
@@ -108,7 +108,7 @@ fi
 
 ```bash
 tccli cls CreateTopic \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --LogsetId "5f3c2a1b-8d4e-4f6a-9c2b-1a3b4c5d6e7f" \
   --TopicName "nginx-access" \
   --PartitionCount 1 \
@@ -129,7 +129,7 @@ tccli cls CreateTopic \
 
 ```bash
 tccli cls DescribeTopics \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --LogsetId "5f3c2a1b-8d4e-4f6a-9c2b-1a3b4c5d6e7f"
 ```
 
@@ -137,7 +137,7 @@ tccli cls DescribeTopics \
 
 ```bash
 tccli cls ModifyTopic \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --TopicName "nginx-access-updated" \
   --PartitionCount 2
@@ -147,7 +147,7 @@ tccli cls ModifyTopic \
 
 ```bash
 tccli cls DeleteTopic \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh"
 ```
 
@@ -157,7 +157,7 @@ tccli cls DeleteTopic \
 
 ```bash
 tccli cls CreateIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --Rule '{
     "FullText": {
@@ -172,7 +172,7 @@ tccli cls CreateIndex \
 
 ```bash
 tccli cls CreateIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --Rule '{
     "KeyValue": {
@@ -207,7 +207,7 @@ tccli cls CreateIndex \
 
 ```bash
 tccli cls DescribeIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh"
 ```
 
@@ -215,7 +215,7 @@ tccli cls DescribeIndex \
 
 ```bash
 tccli cls ModifyIndex \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --Rule '{
     "FullText": {
@@ -243,7 +243,7 @@ tccli cls ModifyIndex \
 
 ```bash
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --From 1716192000000 \
   --To 1716278400000 \
@@ -275,7 +275,7 @@ tccli cls SearchLog \
 
 ```bash
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --From 1716192000000 \
   --To 1716278400000 \
@@ -289,7 +289,7 @@ tccli cls SearchLog \
 
 ```bash
 tccli cls SearchLog \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --TopicId "topic-12345678-abcd-efgh" \
   --From 1716192000000 \
   --To 1716278400000 \
@@ -304,7 +304,7 @@ tccli cls SearchLog \
 
 ```bash
 tccli cls CreateConfig \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Name "nginx-config" \
   --Output "topic-12345678-abcd-efgh" \
   --Path '/var/log/nginx/*.log' \
@@ -324,7 +324,7 @@ tccli cls CreateConfig \
 
 ```bash
 tccli cls CreateConfig \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Name "app-csv-config" \
   --Output "topic-12345678-abcd-efgh" \
   --Path '/var/log/app/*.csv' \
@@ -341,7 +341,7 @@ tccli cls CreateConfig \
 
 ```bash
 tccli cls DescribeConfigs \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Key":"output","Value":"topic-12345678-abcd-efgh"}]'
 ```
 
@@ -351,7 +351,7 @@ tccli cls DescribeConfigs \
 
 ```bash
 tccli cls CreateMachineGroup \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --GroupName "web-servers" \
   --MachineGroupType '{
     "Type": "ip",
@@ -363,7 +363,7 @@ tccli cls CreateMachineGroup \
 **Auto-scaling Machine Group (Label-based):**
 ```bash
 tccli cls CreateMachineGroup \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --GroupName "k8s-nodes" \
   --MachineGroupType '{
     "Type": "label",
@@ -375,7 +375,7 @@ tccli cls CreateMachineGroup \
 
 ```bash
 tccli cls ApplyConfigToMachineGroup \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --ConfigId "config-abc123" \
   --GroupId "group-xyz789"
 ```
@@ -384,7 +384,7 @@ tccli cls ApplyConfigToMachineGroup \
 
 ```bash
 tccli cls DescribeMachineGroups \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Key":"groupName","Value":"web-servers"}]'
 ```
 
@@ -392,19 +392,19 @@ tccli cls DescribeMachineGroups \
 
 ```bash
 # Get logset ID
-LOGSET_ID=$(tccli cls CreateLogset --Region ap-guangzhou --LogsetName "test" | jq -r '.Response.LogsetId')
+LOGSET_ID=$(tccli cls CreateLogset --region ap-guangzhou --LogsetName "test" | jq -r '.Response.LogsetId')
 
 # Get topic count
-TOPIC_COUNT=$(tccli cls DescribeLogsets --Region ap-guangzhou | jq -r '.Response.Logsets[0].TopicCount')
+TOPIC_COUNT=$(tccli cls DescribeLogsets --region ap-guangzhou | jq -r '.Response.Logsets[0].TopicCount')
 
 # Get topic IDs
-TOPIC_IDS=$(tccli cls DescribeTopics --Region ap-guangzhou --LogsetId "$LOGSET_ID" | jq -r '.Response.Topics[].TopicId')
+TOPIC_IDS=$(tccli cls DescribeTopics --region ap-guangzhou --LogsetId "$LOGSET_ID" | jq -r '.Response.Topics[].TopicId')
 
 # Count error logs
-ERROR_COUNT=$(tccli cls SearchLog --Region ap-guangzhou --TopicId "$TOPIC_ID" --From 1716192000000 --To 1716278400000 --Query 'level:error' --Limit 1 | jq -r '.Response.Results | length')
+ERROR_COUNT=$(tccli cls SearchLog --region ap-guangzhou --TopicId "$TOPIC_ID" --From 1716192000000 --To 1716278400000 --Query 'level:error' --Limit 1 | jq -r '.Response.Results | length')
 
 # Get machine group IPs
-IPS=$(tccli cls DescribeMachineGroups --Region ap-guangzhou | jq -r '.Response.MachineGroups[0].MachineGroupType.Values[]')
+IPS=$(tccli cls DescribeMachineGroups --region ap-guangzhou | jq -r '.Response.MachineGroups[0].MachineGroupType.Values[]')
 ```
 
 ## CLI Coverage Analysis
@@ -448,7 +448,7 @@ IPS=$(tccli cls DescribeMachineGroups --Region ap-guangzhou | jq -r '.Response.M
 OFFSET=0
 LIMIT=20
 while true; do
-  RESULT=$(tccli cls DescribeLogsets --Region ap-guangzhou --Offset $OFFSET --Limit $LIMIT)
+  RESULT=$(tccli cls DescribeLogsets --region ap-guangzhou --Offset $OFFSET --Limit $LIMIT)
   LOGSETS=$(echo "$RESULT" | jq -r '.Response.Logsets')
   COUNT=$(echo "$LOGSETS" | jq 'length')
   

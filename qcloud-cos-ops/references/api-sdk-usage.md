@@ -213,6 +213,7 @@ import os
 ### Create Bucket
 
 ```python
+import os
 def create_bucket(bucket_name, region="ap-guangzhou"):
     config = CosConfig(
         Region=region,
@@ -228,6 +229,7 @@ def create_bucket(bucket_name, region="ap-guangzhou"):
 ### Upload Object
 
 ```python
+import os
 def upload_object(bucket_name, key, file_path, storage_class="STANDARD"):
     config = CosConfig(
         Region="ap-guangzhou",
@@ -251,6 +253,7 @@ def upload_object(bucket_name, key, file_path, storage_class="STANDARD"):
 ### Download Object
 
 ```python
+import os
 def download_object(bucket_name, key, local_path):
     config = CosConfig(
         Region="ap-guangzhou",
@@ -270,6 +273,7 @@ def download_object(bucket_name, key, local_path):
 ### List Objects
 
 ```python
+import os
 def list_objects(bucket_name, prefix=""):
     config = CosConfig(
         Region="ap-guangzhou",
@@ -291,6 +295,7 @@ def list_objects(bucket_name, prefix=""):
 ### Set Lifecycle
 
 ```python
+import os
 def set_lifecycle(bucket_name, region="ap-guangzhou"):
     config = CosConfig(
         Region=region,

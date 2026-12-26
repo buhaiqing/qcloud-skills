@@ -27,6 +27,14 @@ export TENCENTCLOUD_SECRET_KEY="xxxxx"
 export TENCENTCLOUD_REGION="ap-guangzhou"
 ```
 
+### Exit Codes
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Success (also `--version` and `help`) |
+| `252` | Invalid action or invalid choice (argparse "Invalid choice", unknown action) |
+| `255` | Unknown option, missing or invalid credentials, invalid region, configuration error, SDK exception |
+
 ---
 
 ## 2. Common Operations
@@ -51,7 +59,7 @@ tccli cvm DescribeRegions
 ### 2.2 Describe Zones
 
 ```bash
-tccli cvm DescribeZones --Region ap-guangzhou
+tccli cvm DescribeZones --region ap-guangzhou
 
 # Output
 {
@@ -68,7 +76,7 @@ tccli cvm DescribeZones --Region ap-guangzhou
 
 ```bash
 # Check available instance types in zone
-tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangzhou-3
+tccli cvm DescribeZoneInstanceConfigInfos --region ap-guangzhou --Zone ap-guangzhou-3
 
 # Output
 {
@@ -95,7 +103,7 @@ tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangz
 ```bash
 # Minimal creation
 tccli cvm RunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --InstanceType S5.SMALL1 \
   --ImageId img-xxx \
@@ -104,7 +112,7 @@ tccli cvm RunInstances \
 
 # Full creation with network
 tccli cvm RunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --InstanceType S5.LARGE4 \
   --ImageId img-xxx \
@@ -133,23 +141,23 @@ tccli cvm RunInstances \
 ```bash
 # Describe single instance
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]"
 
 # Describe all instances
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Offset 0 \
   --Limit 100
 
 # Filter by status
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"instance-status","Values":["RUNNING"]}]'
 
 # Filter by name
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"instance-name","Values":["web-*"]}]'
 
 # Output
@@ -185,7 +193,7 @@ tccli cvm DescribeInstances \
 
 ```bash
 tccli cvm StartInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]"
 
 # Output
@@ -201,13 +209,13 @@ tccli cvm StartInstances \
 ```bash
 # Soft stop (graceful)
 tccli cvm StopInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   --StopType "SOFT"
 
 # Hard stop (forced)
 tccli cvm StopInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   --StopType "HARD"
 ```
@@ -217,13 +225,13 @@ tccli cvm StopInstances \
 ```bash
 # Soft reboot
 tccli cvm RebootInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   --RebootType "SOFT"
 
 # Hard reboot
 tccli cvm RebootInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   --RebootType "HARD"
 ```
@@ -232,7 +240,7 @@ tccli cvm RebootInstances \
 
 ```bash
 tccli cvm TerminateInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]"
 
 # Output
@@ -252,19 +260,19 @@ tccli cvm TerminateInstances \
 ```bash
 # Modify name
 tccli cvm ModifyInstanceAttribute \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceId ins-xxx \
   --InstanceName "new-name"
 
 # Modify security groups
 tccli cvm ModifyInstanceAttribute \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceId ins-xxx \
   --SecurityGroupIds "[\"sg-xxx\",\"sg-yyyy\"]"
 
 # Modify project
 tccli cvm ModifyInstanceAttribute \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceId ins-xxx \
   --ProjectId 0
 ```
@@ -273,7 +281,7 @@ tccli cvm ModifyInstanceAttribute \
 
 ```bash
 tccli cvm ModifyInstancesProject \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\",\"ins-yyyy\"]" \
   --ProjectId 10
 ```
@@ -283,7 +291,7 @@ tccli cvm ModifyInstancesProject \
 ```bash
 # Set auto-renewal for prepaid instances
 tccli cvm ModifyInstancesRenewFlag \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   --RenewFlag "NOTIFY_AND_AUTO_RENEW"
 ```
@@ -296,7 +304,7 @@ tccli cvm ModifyInstancesRenewFlag \
 
 ```bash
 tccli cvm ResizeInstanceDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceId ins-xxx \
   --DataDisks '[{"DiskId":"disk-xxx","DiskSize":200}]'
 ```
@@ -305,7 +313,7 @@ tccli cvm ResizeInstanceDisks \
 
 ```bash
 tccli cbs AttachDisk \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --InstanceId ins-xxx
 ```
@@ -314,7 +322,7 @@ tccli cbs AttachDisk \
 
 ```bash
 tccli cbs DetachDisk \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx
 ```
 
@@ -327,12 +335,12 @@ tccli cbs DetachDisk \
 ```bash
 # Describe custom images
 tccli cvm DescribeImages \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"image-type","Values":["PRIVATE_IMAGE"]}]'
 
 # Describe public images
 tccli cvm DescribeImages \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"image-type","Values":["PUBLIC_IMAGE"]}]' \
   --Filters '[{"Name":"platform","Values":["CentOS"]}]'
 
@@ -358,7 +366,7 @@ tccli cvm DescribeImages \
 
 ```bash
 tccli cvm CreateImage \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceId ins-xxx \
   --ImageName "my-custom-image" \
   --ImageDescription "Backup image for web server"
@@ -368,7 +376,7 @@ tccli cvm CreateImage \
 
 ```bash
 tccli cvm DeleteImage \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --ImageId img-xxx
 ```
 
@@ -376,7 +384,7 @@ tccli cvm DeleteImage \
 
 ```bash
 tccli cvm ShareImage \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --ImageId img-xxx \
   --AccountIds "[\"123456\"]"
 ```
@@ -385,7 +393,7 @@ tccli cvm ShareImage \
 
 ```bash
 tccli cvm SyncImages \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --ImageIds "[\"img-xxx\"]" \
   --DestinationRegions "[\"ap-shanghai\",\"ap-beijing\"]"
 ```
@@ -398,7 +406,7 @@ tccli cvm SyncImages \
 
 ```bash
 tccli cbs CreateSnapshot \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --SnapshotName "backup-$(date +%Y%m%d)"
 ```
@@ -407,7 +415,7 @@ tccli cbs CreateSnapshot \
 
 ```bash
 tccli cbs DescribeSnapshots \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"disk-id","Values":["disk-xxx"]}]'
 ```
 
@@ -415,7 +423,7 @@ tccli cbs DescribeSnapshots \
 
 ```bash
 tccli cbs DeleteSnapshot \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotId snap-xxx
 ```
 
@@ -427,7 +435,7 @@ tccli cbs DeleteSnapshot \
 
 ```bash
 tccli cvm CreateKeyPair \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --KeyName "my-key" \
   --ProjectId 0
 
@@ -445,14 +453,14 @@ tccli cvm CreateKeyPair \
 
 ```bash
 tccli cvm DescribeKeyPairs \
-  --Region ap-guangzhou
+  --region ap-guangzhou
 ```
 
 ### 8.3 AttachKeyPair
 
 ```bash
 tccli cvm AssociateInstancesKeyPairs \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceIds "[\"ins-xxx\"]" \
   --KeyIds "[\"skey-xxx\"]"
 ```
@@ -461,7 +469,7 @@ tccli cvm AssociateInstancesKeyPairs \
 
 ```bash
 tccli cvm DeleteKeyPairs \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --KeyIds "[\"skey-xxx\"]"
 ```
 
@@ -473,7 +481,7 @@ tccli cvm DeleteKeyPairs \
 
 ```bash
 tccli cvm AllocateHosts \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Zone ap-guangzhou-3 \
   --HostType "HS20" \
   --ChargeType "PREPAID" \
@@ -484,7 +492,7 @@ tccli cvm AllocateHosts \
 
 ```bash
 tccli cvm DescribeHosts \
-  --Region ap-guangzhou
+  --region ap-guangzhou
 ```
 
 ---
@@ -495,7 +503,7 @@ tccli cvm DescribeHosts \
 
 ```bash
 tccli cvm InquiryPriceRunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --InstanceType S5.LARGE4 \
   --ImageId img-xxx \
@@ -506,7 +514,7 @@ tccli cvm InquiryPriceRunInstances \
 
 ```bash
 tccli cvm InquiryPriceResizeInstanceDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceId ins-xxx \
   --DataDisks '[{"DiskId":"disk-xxx","DiskSize":200}]'
 ```
@@ -521,7 +529,7 @@ OFFSET=0
 LIMIT=100
 while true; do
   RESP=$(tccli cvm DescribeInstances \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --Offset $OFFSET \
     --Limit $LIMIT)
   
@@ -542,7 +550,7 @@ done
 INSTANCE_ID="ins-xxx"
 for i in $(seq 1 60); do
   RESP=$(tccli cvm DescribeInstances \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --InstanceIds "[\"$INSTANCE_ID\"]")
   
   STATUS=$(echo "$RESP" | jq -r '.Response.InstanceSet[0].Status')

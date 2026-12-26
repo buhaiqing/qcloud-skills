@@ -1071,6 +1071,26 @@ def _trace_wall_clock_ms(trace: dict[str, Any]) -> int | None:
         return None
 
 
+def _human_interventions(pf: dict[str, Any] | None) -> int:
+    """Number of human interventions during one GCL run.
+
+    ``HARNESS_HUMAN_INTERVENTIONS`` (harness-supplied) wins when set to a
+    non-negative int — the harness is the only component that can observe
+    out-of-band operator actions. Otherwise fall back to what the run itself
+    proves: a bound confirmation token means a human confirmed the destructive
+    op (1), anything else means no human was involved (0).
+    """
+    raw = os.environ.get("HARNESS_HUMAN_INTERVENTIONS")
+    if raw is not None:
+        try:
+            value = int(raw)
+        except (TypeError, ValueError):
+            value = -1
+        if value >= 0:
+            return value
+    return 1 if (pf or {}).get("token_bound") else 0
+
+
 def emit_evidence_record(root: Path, trace: dict[str, Any], args: argparse.Namespace, run_id: str,
                          pf: dict[str, Any] | None = None) -> None:
     """Additive EvidenceRecord side-emit (KPI pipeline). Does NOT replace persist_trace.
@@ -1111,8 +1131,14 @@ def emit_evidence_record(root: Path, trace: dict[str, Any], args: argparse.Names
                         "wall_clock_ms": _trace_wall_clock_ms(trace)},
             # No pricing source available, so usd stays None; source says
             # whether tokens came from real LLM usage or are unavailable.
+            # Task-cost 4-tuple: tokens / requests / wall_clock_ms /
+            # human_interventions. The three new fields are OPTIONAL in the
+            # schema, so old records keep validating.
             "cost": {"tokens": token_total, "usd": None,
-                     "source": "llm_usage_sum" if token_total is not None else "unavailable"},
+                     "source": "llm_usage_sum" if token_total is not None else "unavailable",
+                     "requests": len(trace.get("iterations") or []) or None,
+                     "wall_clock_ms": _trace_wall_clock_ms(trace),
+                     "human_interventions": _human_interventions(pf)},
             "scores": scores,
             "profile_delta": (
                 profile_delta(trace.get("baseline_scores"), scores)
@@ -1587,10 +1613,23 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            "Docs: https://github.com/buhaiqing/qcloud-skills "
+            "(see docs/gcl-spec.md for the GCL contract)"
+        ),
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    run = sub.add_parser("run", help="Execute GCL loop")
+    run = sub.add_parser(
+        "run",
+        help="Execute GCL loop",
+        epilog=(
+            "Docs: https://github.com/buhaiqing/qcloud-skills "
+            "(see docs/gcl-spec.md for the GCL contract)"
+        ),
+    )
     run.add_argument(
         "--root",
         type=Path,
@@ -1600,8 +1639,19 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--skill", required=True, help="Skill id, e.g. qcloud-cvm-ops")
     run.add_argument("--request", required=True, help="Sanitized user request (stored in trace)")
     run.add_argument("--command", required=True, help="Shell command for Generator")
-    run.add_argument("--max-iter", type=int, default=None)
-    run.add_argument("--timeout", type=int, default=120)
+    run.add_argument(
+        "--max-iter",
+        type=int,
+        default=None,
+        help="Max GCL iterations (default: per-skill SKILL_MAX_ITER, else "
+             "thresholds.json max_iterations, else 3)",
+    )
+    run.add_argument(
+        "--timeout",
+        type=int,
+        default=120,
+        help="Generator command timeout in seconds (default: 120)",
+    )
     run.add_argument("--critic-json", type=Path, default=None, help="External Critic JSON file")
     run.add_argument("--critic-stdin", action="store_true", help="Read Critic JSON from stdin")
     run.add_argument(

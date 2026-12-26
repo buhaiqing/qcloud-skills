@@ -125,7 +125,7 @@ Four-pillar read-only assessment for **Managed Kafka — replication, ACL, consu
     }
   ],
   "trace": {
-    "commands": ["tccli ckafka DescribeInstances --Region ap-guangzhou (SecretKey=<masked>)"],
+    "commands": ["tccli ckafka DescribeInstances --region ap-guangzhou (SecretKey=<masked>)"],
     "request_ids": ["a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
   },
   "errors": []

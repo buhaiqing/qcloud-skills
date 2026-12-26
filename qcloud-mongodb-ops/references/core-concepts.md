@@ -115,7 +115,7 @@ tccli mongodb DescribeSpecInfo
 
 Query current per-region specs via API (TE-1: dynamic query, not hardcoded):
 ```bash
-tccli mongodb DescribeSpecInfo --Region ap-guangzhou
+tccli mongodb DescribeSpecInfo --region ap-guangzhou
 ```
 
 Key spec parameters: CPU cores, Memory (MB), Volume (MB), Max connections, Max QPS, Node limits.

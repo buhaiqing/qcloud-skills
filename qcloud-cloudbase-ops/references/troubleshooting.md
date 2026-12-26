@@ -23,7 +23,7 @@
 **Symptom**: `CreateEnv` returns error or hangs
 
 **Steps**:
-1. Verify CloudBase service is enabled: `tccli tcb CheckTcbService --Region {{region}}`
+1. Verify CloudBase service is enabled: `tccli tcb CheckTcbService --region {{region}}`
 2. Check env quota: call `DescribeEnvInfo` and count existing envs
 3. Verify region support: try `ap-guangzhou` if current region fails
 4. Check credentials: `tccli tcb DescribeEnvInfo` with minimal call
@@ -168,10 +168,10 @@ round_3:
 **Resolution**:
 ```bash
 # Step 1: Check service status
-tccli tcb CheckTcbService --Region {{region}}
+tccli tcb CheckTcbService --region {{region}}
 
 # Step 2: Count existing envs
-tccli tcb DescribeEnvInfo --Region {{region}} \
+tccli tcb DescribeEnvInfo --region {{region}} \
   | jq -r '.Response.EnvList | length'
 
 # Step 3: Delete unused envs if quota hit

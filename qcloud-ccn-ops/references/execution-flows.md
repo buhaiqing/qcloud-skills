@@ -16,7 +16,7 @@
 
 ```bash
 tccli vpc CreateCcn \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnName "{{user.ccn_name}}" \
   --CcnDescription "CCN created by agent" \
   --QosLevel "AG"
@@ -39,7 +39,7 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 for i in $(seq 1 60); do
   STATE=$(tccli vpc DescribeCcnRegions \
     --CcnId "{{output.ccn_id}}" \
-    --Region "{{env.TENCENTCLOUD_REGION}}" \
+    --region "{{env.TENCENTCLOUD_REGION}}" \
     | jq -r '.Response.CcnRegionStateSet[0].State // "UNKNOWN"')
   [ "$STATE" = "AVAILABLE" ] && break
   sleep 5
@@ -52,7 +52,7 @@ done
 
 ```bash
 tccli vpc DescribeCcnRegions \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=ccn-id,Values={{user.ccn_id}}"
 ```
 
@@ -62,7 +62,7 @@ tccli vpc DescribeCcnRegions \
 
 ```bash
 tccli vpc AttachCcnInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --InstanceType "VPC" \
   --InstanceId "{{user.vpc_id}}" \
@@ -75,7 +75,7 @@ tccli vpc AttachCcnInstances \
 ```bash
 for i in $(seq 1 60); do
   STATE=$(tccli vpc DescribeCcnAttachedInstances \
-    --Region "{{env.TENCENTCLOUD_REGION}}" \
+    --region "{{env.TENCENTCLOUD_REGION}}" \
     --Filters "Name=ccn-id,Values={{output.ccn_id}}" \
     | jq -r '.Response.InstanceSet[0].State // "UNKNOWN"')
   [ "$STATE" = "AVAILABLE" ] && break
@@ -89,7 +89,7 @@ done
 
 ```bash
 tccli vpc DetachCcnInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --InstanceType "VPC" \
   --InstanceId "{{user.vpc_id}}" \
@@ -103,7 +103,7 @@ tccli vpc DetachCcnInstances \
 
 ```bash
 tccli vpc SetCcnRegionBandwidthLimits \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --CcnRegionBandwidthLimit '[{"CcnRegion1":"ap-guangzhou","CcnRegion2":"ap-shanghai","Bandwidth":1000}]'
 ```
@@ -114,7 +114,7 @@ tccli vpc SetCcnRegionBandwidthLimits \
 
 ```bash
 tccli vpc CreateCcnRoute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --DestinationCidrBlock "10.1.0.0/16" \
   --InstanceType "VPC" \
@@ -129,7 +129,7 @@ tccli vpc CreateCcnRoute \
 
 ```bash
 tccli vpc DescribeCcnRoutes \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}"
 ```
 
@@ -139,7 +139,7 @@ tccli vpc DescribeCcnRoutes \
 
 ```bash
 tccli vpc DeleteCcnRoute \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}" \
   --DestinationCidrBlock "10.1.0.0/16"
 ```
@@ -150,7 +150,7 @@ tccli vpc DeleteCcnRoute \
 
 ```bash
 tccli vpc DeleteCcn \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}"
 ```
 
@@ -165,11 +165,11 @@ tccli vpc DeleteCcn \
 
 ```bash
 tccli vpc DescribeCcnAttachedInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Filters "Name=ccn-id,Values={{output.ccn_id}}"
 
 tccli vpc DescribeCcnRoutes \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --CcnId "{{output.ccn_id}}"
 ```
 

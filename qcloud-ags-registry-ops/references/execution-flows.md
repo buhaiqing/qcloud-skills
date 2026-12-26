@@ -19,7 +19,7 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 | tccli installed | `tccli --version` | Version printed | Offer install/upgrade; fallback SDK |
 | AGS support | `tccli ags help` | Shows ags actions (v2025-09-20) | Report evidence; ask confirmation; `python3 -m pip install --upgrade tccli`; re-verify; fallback SDK |
 | Credentials | `test -n "$TENCENTCLOUD_SECRET_ID" && test -n "$TENCENTCLOUD_SECRET_KEY"` | Non-empty | HALT; configure env |
-| Region | `TENCENTCLOUD_REGION` or `--Region` | Valid region (default ap-guangzhou) | Suggest valid region |
+| Region | `TENCENTCLOUD_REGION` or `--region` | Valid region (default ap-guangzhou) | Suggest valid region |
 
 ---
 
@@ -46,7 +46,7 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags ApproveRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags ApproveRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}" \
   --VersionId "{{user.version_id}}" \
@@ -91,7 +91,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § ApproveRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CancelRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CancelRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}" \
   --VersionId "{{user.version_id}}" \
@@ -133,7 +133,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CancelRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateRegistry --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateRegistry --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Name "{{user.registry_name}}"
 ```
 
@@ -174,7 +174,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateRegistry.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --Name "{{user.record_name}}" \
   --DescriptorType "{{user.descriptor_type}}"
@@ -222,7 +222,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteRegistry --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteRegistry --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}"
 ```
 
@@ -270,7 +270,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteRegistry.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}"
 ```
@@ -310,7 +310,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeRegistry --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeRegistry --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}"
 ```
 
@@ -351,7 +351,7 @@ Show RegistryId, Name, ApprovalMode, Description, Status/metadata as returned.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeRegistryAuditLogList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeRegistryAuditLogList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}"
 ```
 
@@ -394,7 +394,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryAuditLogList
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeRegistryList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou}
+tccli ags DescribeRegistryList --region ${TENCENTCLOUD_REGION:-ap-guangzhou}
 ```
 
 ### Execution — SDK (fallback)
@@ -439,7 +439,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}"
 ```
@@ -481,7 +481,7 @@ Show Record, Version, ResolvedBy/ResolvedLabel when returned.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeRegistryRecordList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeRegistryRecordList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}"
 ```
 
@@ -525,7 +525,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryRecordList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeRegistryRecordVersionList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeRegistryRecordVersionList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}"
 ```
 
@@ -572,7 +572,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeRegistryRecordVersio
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags GetSkillPackageDownloadURL --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags GetSkillPackageDownloadURL --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}"
 ```
@@ -615,7 +615,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § GetSkillPackageDownloadURL.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags GetSkillPackageUploadURL --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags GetSkillPackageUploadURL --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}" \
   --VersionId "{{user.version_id}}"
@@ -658,7 +658,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § GetSkillPackageUploadURL.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags PreviewRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags PreviewRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}"
 ```
@@ -699,7 +699,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § PreviewRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags RejectRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags RejectRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}" \
   --VersionId "{{user.version_id}}" \
@@ -743,7 +743,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § RejectRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags SyncRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags SyncRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}"
 ```
@@ -784,7 +784,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § SyncRegistryRecord.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags UpdateRegistry --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags UpdateRegistry --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --Description "updated description"
 ```
@@ -827,7 +827,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § UpdateRegistry.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags UpdateRegistryRecord --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags UpdateRegistryRecord --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --RegistryId "{{user.registry_id}}" \
   --RecordId "{{user.record_id}}"
 ```

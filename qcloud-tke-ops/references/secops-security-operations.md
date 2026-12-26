@@ -106,7 +106,7 @@ kubeconfig_rotation:
 
 ```bash
 # Check cluster RBAC settings
-tccli tke DescribeClusters --Region ap-guangzhou
+tccli tke DescribeClusters --region ap-guangzhou
 
 # Verify node pools are not using overly permissive roles
 tccli tke DescribeNodePools --ClusterId cls-xxxx

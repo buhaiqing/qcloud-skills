@@ -186,14 +186,14 @@ This skill enables you to deploy, configure, troubleshoot, and manage Tencent Cl
 ### Verify Setup
 
 ```bash
-tccli ckafka DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 5
+tccli ckafka DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 5
 ```
 
 ### Your First Command
 
 ```bash
 # List CKafka instances
-tccli ckafka DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 10
+tccli ckafka DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 10
 ```
 
 ### Next Steps
@@ -262,7 +262,7 @@ Detailed CLI/SDK command blocks for each operation are in [execution-flows.md](r
 # Phase 2: Slow polling (after 5 min) - check every 30s
 # Total timeout: 20 minutes
 for i in $(seq 1 50); do
-  STATUS=$(tccli ckafka DescribeInstances --InstanceIds '["{{output.instance_id}}"]' --Region {{env.TENCENTCLOUD_REGION}} | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['Response']['Result'][0]['Status'])")
+  STATUS=$(tccli ckafka DescribeInstances --InstanceIds '["{{output.instance_id}}"]' --region {{env.TENCENTCLOUD_REGION}} | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['Response']['Result'][0]['Status'])")
   [ "$STATUS" = "1" ] && break
   # Adaptive sleep: 10s for first 30 checks (5 min), then 30s
   if [ $i -le 30 ]; then
@@ -609,7 +609,7 @@ See [`references/rubric.md`](references/rubric.md) §6 for two more examples (PA
 
 4. **Verify Configuration**:
    ```bash
-   tccli ckafka DescribeInstances --Region "{{env.TENCENTCLOUD_REGION}}" --Limit 5
+   tccli ckafka DescribeInstances --region "{{env.TENCENTCLOUD_REGION}}" --Limit 5
    ```
 
 > 任务完成后按根 AGENTS.md 的「复利资产沉淀机制 (CADL)」复盘并沉淀可复用资产。

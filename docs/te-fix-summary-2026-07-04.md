@@ -29,7 +29,7 @@
 **修复内容**:
 1. **Node Type Matrix**: 移除硬编码的节点规格矩阵，替换为 API 查询说明
    - 之前: 8 行硬编码节点规格表 (~120 Token)
-   - 之后: `tccli es DescribeInstanceTypeConfig --Region <region>` 查询说明
+   - 之后: `tccli es DescribeInstanceTypeConfig --region <region>` 查询说明
 
 2. **Dedicated Master Node Types**: 移除硬编码的主节点规格表
    - 之前: 2 行硬编码规格表
@@ -37,7 +37,7 @@
 
 3. **Elasticsearch Versions**: 移除硬编码的版本可用性表
    - 之前: 4 行版本表
-   - 之后: `tccli es DescribeInstanceVersionConfig --Region <region>` 查询说明
+   - 之后: `tccli es DescribeInstanceVersionConfig --region <region>` 查询说明
 
 4. **Regional Availability**: 移除硬编码的区域可用性表
    - 之前: 5 行区域表

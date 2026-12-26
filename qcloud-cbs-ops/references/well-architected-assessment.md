@@ -127,7 +127,7 @@ Four-pillar read-only assessment for **Block storage — snapshots, unattached d
     }
   ],
   "trace": {
-    "commands": ["tccli cbs DescribeDisks --Region ap-guangzhou (SecretKey=<masked>)"],
+    "commands": ["tccli cbs DescribeDisks --region ap-guangzhou (SecretKey=<masked>)"],
     "request_ids": ["a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
   },
   "errors": []

@@ -25,7 +25,7 @@ Cloud Shell is a browser-based shell environment provided by Tencent Cloud:
 - **Pre-installed**: `tccli`, `tencentcloud-sdk-python`, common tools
 - **Pre-authenticated**: Uses console login credentials automatically
 - **Persistent storage**: 10GB persistent disk for scripts
-- **Multi-region**: Switch regions with `--Region` flag
+- **Multi-region**: Switch regions with `--region` flag
 - **Free**: No additional cost (within quota)
 
 ### Access Cloud Shell
@@ -44,7 +44,7 @@ tccli version
 python3 -c "from tencentcloud.cdb.v20170320 import cdb_client, models; print('CDB SDK OK')"
 
 # List MySQL instances
-tccli cdb DescribeDBInstances --Region ap-guangzhou --Limit 10
+tccli cdb DescribeDBInstances --region ap-guangzhou --Limit 10
 
 # Save scripts to persistent storage
 mkdir -p /data/scripts
@@ -84,7 +84,7 @@ export TENCENTCLOUD_SECRET_KEY="xxxxx"
 export TENCENTCLOUD_REGION="ap-guangzhou"
 
 # Quick test
-tccli cdb DescribeDBInstances --Region ap-guangzhou --Limit 5
+tccli cdb DescribeDBInstances --region ap-guangzhou --Limit 5
 ```
 
 ---
@@ -138,7 +138,7 @@ test_connection()
 
 # 2. Create MySQL instance in verified VPC
 tccli cdb CreateDBInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Memory 4000 \
   --Volume 200 \
   --Period 1 \

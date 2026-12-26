@@ -13,7 +13,7 @@
 ```bash
 tccli tke EnableClusterAudit \
   --ClusterId "{{output.cluster_id}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ## Configure Image Pull Secret
@@ -22,7 +22,7 @@ tccli tke EnableClusterAudit \
 # Fetch kubeconfig
 tccli tke DescribeClusterSecurity \
   --ClusterId "{{output.cluster_id}}" \
-  --Region {{env.TENCENTCLOUD_REGION}} > /tmp/kubeconfig.yaml
+  --region {{env.TENCENTCLOUD_REGION}} > /tmp/kubeconfig.yaml
 
 # Set image pull secret
 kubectl --kubeconfig=/tmp/kubeconfig.yaml create secret docker-registry tcr-secret \

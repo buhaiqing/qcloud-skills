@@ -15,6 +15,7 @@ pip install tencentcloud-sdk-python-cdb
 ## 2. Client Setup
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException
 from tencentcloud.cdb.v20170320 import cdb_client, models
@@ -181,6 +182,7 @@ create_mysql_instance()
 ## 5. DescribeDBInstances (List MySQL Instances)
 
 ```python
+import os
 def list_db_instances():
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -237,6 +239,7 @@ def list_db_instances():
 ## 6. UpgradeDBInstance (Scale Configuration)
 
 ```python
+import os
 def upgrade_instance(instance_id, new_memory, new_volume):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -259,6 +262,7 @@ def upgrade_instance(instance_id, new_memory, new_volume):
 ### CreateBackup
 
 ```python
+import os
 def create_backup(instance_id, method="physical"):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -278,6 +282,7 @@ def create_backup(instance_id, method="physical"):
 ### DescribeBackups
 
 ```python
+import os
 def list_backups(instance_id):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -295,6 +300,7 @@ def list_backups(instance_id):
 ### CreateCloneInstance (Restore from Backup)
 
 ```python
+import os
 def clone_from_backup(instance_id, backup_id):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -321,6 +327,7 @@ def clone_from_backup(instance_id, backup_id):
 ### CreateAccounts
 
 ```python
+import os
 def create_account(instance_id, username, password, host="%"):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -339,6 +346,7 @@ def create_account(instance_id, username, password, host="%"):
 ### ModifyAccountPrivileges
 
 ```python
+import os
 def grant_privileges(instance_id, username, host, db_name, privileges):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -363,6 +371,7 @@ def grant_privileges(instance_id, username, host, db_name, privileges):
 ## 9. Parameter Modification
 
 ```python
+import os
 def modify_params(instance_id, params_dict):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -388,6 +397,7 @@ modify_params("cdb-xxxxxx", {"max_connections": "1000", "wait_timeout": "28800"}
 ## 10. Slow Query Analysis
 
 ```python
+import os
 def analyze_slow_queries(instance_id, start_time, end_time):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -413,6 +423,7 @@ def analyze_slow_queries(instance_id, start_time, end_time):
 ## 11. Error Log Query
 
 ```python
+import os
 def get_error_logs(instance_id, start_time, end_time):
     try:
         client = cdb_client.CdbClient(cred, os.environ.get("TENCENTCLOUD_REGION"))

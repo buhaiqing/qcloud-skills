@@ -133,6 +133,7 @@ tccli monitor GetMonitorData \
 ## 5. Python SDK Monitor Query
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.monitor.v20180724 import monitor_client, models
 

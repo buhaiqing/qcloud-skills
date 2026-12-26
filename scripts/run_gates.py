@@ -113,8 +113,17 @@ def run_gate(gate: Gate, root: Path) -> tuple[int, str]:
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 
+DOCS_URL = "https://github.com/buhaiqing/qcloud-skills"
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog=(
+            f"Docs: {DOCS_URL} (see README.md and docs/gcl-spec.md for the "
+            "gate contract)"
+        ),
+    )
     parser.add_argument("--set", dest="surface", choices=SURFACES, required=True)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--list", action="store_true", help="Print gates; do not execute.")

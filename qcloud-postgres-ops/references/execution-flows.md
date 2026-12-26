@@ -21,7 +21,7 @@ This file contains detailed per-operation execution flows.
 **Monthly (prepaid):**
 ```bash
 tccli postgres CreateDBInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Zone "{{user.zone}}" \
   --DBVersion "{{user.db_version}}" \
   --DBNodeSet '[{"Role":"Primary","Zone":"{{user.zone}}"},{"Role":"Standby","Zone":"{{user.zone}}"}]' \
@@ -35,7 +35,7 @@ tccli postgres CreateDBInstances \
 **Hourly (postpaid):**
 ```bash
 tccli postgres CreateDBInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Zone "{{user.zone}}" \
   --DBVersion "{{user.db_version}}" \
   --DBNodeSet '[{"Role":"Primary","Zone":"{{user.zone}}"},{"Role":"Standby","Zone":"{{user.zone}}"}]' \

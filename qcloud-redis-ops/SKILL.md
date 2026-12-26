@@ -190,14 +190,14 @@ This skill enables you to deploy, configure, troubleshoot, and manage TencentDB 
 
 ```bash
 # Check CLI and list Redis instances
-tccli redis DescribeInstanceList --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 1
+tccli redis DescribeInstanceList --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 1
 ```
 
 ### Your First Command
 
 ```bash
 # List all Redis instances
-tccli redis DescribeInstanceList --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 100
+tccli redis DescribeInstanceList --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 100
 ```
 
 ### Next Steps
@@ -258,7 +258,7 @@ tccli redis CreateInstance \
   --VpcId "{{user.vpc_id}}" \
   --SubnetId "{{user.subnet_id}}" \
   --InstanceName "{{user.instance_name}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 → SDK 代码示例见 [references/sdk-code-examples.md](references/sdk-code-examples.md)
@@ -270,7 +270,7 @@ tccli redis CreateInstance \
 
 ```bash
 for i in $(seq 1 60); do
-  STATUS=$(tccli redis DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --InstanceId "{{output.instance_id}}" | jq -r '.Response.InstanceSet[0].Status')
+  STATUS=$(tccli redis DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --InstanceId "{{output.instance_id}}" | jq -r '.Response.InstanceSet[0].Status')
   [ "$STATUS" = "2" ] && break
   sleep 10
 done
@@ -298,10 +298,10 @@ done
 
 ```bash
 # List all instances
-tccli redis DescribeInstanceList --Region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 100
+tccli redis DescribeInstanceList --region {{env.TENCENTCLOUD_REGION}} --Offset 0 --Limit 100
 
 # Filter by instance ID
-tccli redis DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --InstanceId "{{user.instance_id}}"
+tccli redis DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --InstanceId "{{user.instance_id}}"
 ```
 
 → SDK 代码示例见 [references/sdk-code-examples.md](references/sdk-code-examples.md)
@@ -334,7 +334,7 @@ tccli redis UpgradeInstance \
   --InstanceId "{{user.instance_id}}" \
   --Memory 2048 \
   --UpgradeType "1" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 #### Post-execution Validation
@@ -351,7 +351,7 @@ tccli redis DescribeInstanceBackupRecords \
   --InstanceId "{{user.instance_id}}" \
   --BeginTime "2026-05-13 00:00:00" \
   --EndTime "2026-05-21 23:59:59" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Operation: IsolateInstance (Soft Delete)
@@ -367,7 +367,7 @@ tccli redis DescribeInstanceBackupRecords \
 ```bash
 tccli redis IsolateInstance \
   --InstanceId "{{user.instance_id}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 #### Post-execution Validation
@@ -388,7 +388,7 @@ tccli redis IsolateInstance \
 ```bash
 tccli redis CleanInstance \
   --InstanceId "{{user.instance_id}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ---

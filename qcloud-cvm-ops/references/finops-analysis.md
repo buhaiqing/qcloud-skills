@@ -22,14 +22,14 @@ FinOps for CVM focuses on:
 ```bash
 # Query instance creation price (postpaid)
 tccli cvm InquiryPriceRunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --InstanceType S5.LARGE4 \
   --InstanceChargeType POSTPAID_BY_HOUR
 
 # Query prepaid price (1 year)
 tccli cvm InquiryPriceRunInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceType S5.LARGE4 \
   --InstanceChargeType PREPAID \
   --InstanceChargePrepaid '{"Period":12}'
@@ -42,7 +42,7 @@ tccli cvm InquiryPriceRunInstances \
 for TYPE in S5.SMALL1 S5.SMALL2 S5.MEDIUM2 S5.MEDIUM4 S5.LARGE4 S5.LARGE8 S5.2XLARGE16; do
   echo "Instance Type: $TYPE"
   tccli cvm InquiryPriceRunInstances \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --Placement '{"Zone":"ap-guangzhou-3"}' \
     --InstanceType $TYPE \
     --InstanceChargeType POSTPAID_BY_HOUR | jq '.Response.Price'
@@ -329,13 +329,13 @@ def analyze_ri_eligibility(instance_history: Dict) -> RIRecommendation:
 ```bash
 # Find stopped instances
 tccli cvm DescribeInstances \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"instance-status","Values":["STOPPED"]}]' \
   | jq '.Response.InstanceSet[] | {InstanceId, InstanceName, CreatedTime}'
 
 # Find unattached CBS disks
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"disk-state","Values":["UNATTACHED"]}]' \
   | jq '.Response.DiskSet[] | {DiskId, DiskName, DiskSize, CreatedTime}'
 ```

@@ -21,7 +21,7 @@ AGS support in `tccli` is verified with **tccli 3.1.211.1** (`tccli ags help` re
 | tccli installed | `tccli --version` | Version printed | Report missing; offer install/upgrade with confirmation; fallback SDK |
 | AGS support | `tccli ags help` | Shows AGS actions incl. CreateDeployment, CreateSessionSpace | Ask confirmation; upgrade; re-verify; fallback SDK |
 | Credentials | `test -n "$TENCENTCLOUD_SECRET_ID" && test -n "$TENCENTCLOUD_SECRET_KEY"` | Non-empty | HALT; configure env |
-| Region | `--Region` or `TENCENTCLOUD_REGION` | Valid region (default ap-guangzhou) | Suggest valid region |
+| Region | `--region` or `TENCENTCLOUD_REGION` | Valid region (default ap-guangzhou) | Suggest valid region |
 
 ### Auto-Upgrade Flow (with confirmation)
 
@@ -50,37 +50,37 @@ tccli ags help
 
 ```bash
 # Format: tccli ags <ActionName> --Param1 value1 --Param2 value2
-tccli ags DescribeDeploymentList --Region ap-guangzhou --Limit 20 --Offset 0
+tccli ags DescribeDeploymentList --region ap-guangzhou --Limit 20 --Offset 0
 ```
 
 - Credentials from env vars: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY`
-- Region via `--Region`
+- Region via `--region`
 - JSON output by default; parse with `jq`
 
 ## CLI Operations (20 actions)
 
 | Action | Command Pattern | Risk | Notes |
 |---|---|---|---|
-| AcquireDeploymentToken | `tccli ags AcquireDeploymentToken --Region {{region}} --DeploymentId "{{deployment_id}}"` **(req: DeploymentId)** | Low (secret) | Mask token; record ExpiresAt |
-| AppendEvent | `tccli ags AppendEvent --Region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" --Event '{{event_json}}' [--AgentId "{{agent_id}}"]` **(req: SpaceId,UserId,SessionId,Event)** | Low | Duplicate EventId => error |
-| CreateDeployment | `tccli ags CreateDeployment --Region {{region}} --DeploymentName "{{name}}" [--ToolId "{{tool_id}}"] [--ScalingConfiguration '{{json}}'] [--LifecycleConfiguration '{{json}}'] [--AffinityConfiguration '{{json}}'] [--Tags '[...]']` **(req: DeploymentName)** | Low | Returns Deployment |
-| CreateSession | `tccli ags CreateSession --Region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" [--AgentId "{{agent_id}}"] [--SessionId "{{session_id}}"] [--Title "{{title}}"] [--State '{{json}}'] [--Metadata '[...]']` **(req: SpaceId,UserId)** | Low | Duplicate SessionId => error |
-| CreateSessionSpace | `tccli ags CreateSessionSpace --Region {{region}} --Name "{{name}}" [--Description "{{desc}}"] [--Tags '[...]']` **(req: Name)** | Low | Returns SessionSpace |
-| DeleteDeployment | `tccli ags DeleteDeployment --Region {{region}} --DeploymentId "{{deployment_id}}"` **(req: DeploymentId)** | **High** | Safety gate; confirm impact |
-| DeleteSession | `tccli ags DeleteSession --Region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--AgentId "{{agent_id}}"]` **(req: SpaceId,UserId,SessionId)** | **High** | Irreversible session/history loss |
-| DeleteSessionSpace | `tccli ags DeleteSessionSpace --Region {{region}} --SpaceId "{{space_id}}"` **(req: SpaceId)** | **High** | Fails if non-empty; default protected |
-| DescribeDeployment | `tccli ags DescribeDeployment --Region {{region}} --DeploymentId "{{deployment_id}}"` **(req: DeploymentId)** | None | Read-only |
-| DescribeDeploymentList | `tccli ags DescribeDeploymentList --Region {{region}} [--Offset 0] [--Limit 20] [--Filters '[...]']` | None | Paginated |
-| DescribeEventCenterEvents | `tccli ags DescribeEventCenterEvents --Region {{region}} [--Filters '[...]'] [--StartTime "{{iso}}"] [--EndTime "{{iso}}"] [--Offset 0] [--Limit 20] [--Order ASC|DESC] [--Mode "{{mode}}"]` | None | Account-wide, time-ranged |
-| DescribeEvents | `tccli ags DescribeEvents --Region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--AgentId "{{agent_id}}"] [--Author "{{author}}"] [--AfterTimestamp "{{ts}}"] [--Offset 0] [--Limit 20]` **(req: SpaceId,UserId,SessionId)** | None | Per-session events |
-| DescribeQuotaOverview | `tccli ags DescribeQuotaOverview --Region {{region}} [--Offset 0] [--Limit 20] [--Filters '[...]']` | None | Read-only quota |
-| DescribeSession | `tccli ags DescribeSession --Region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--AgentId "{{agent_id}}"] [--NumRecentEvents 10] [--AfterTimestamp "{{ts}}"]` **(req: SpaceId,UserId,SessionId)** | None | Read-only |
-| DescribeSessionSpace | `tccli ags DescribeSessionSpace --Region {{region}} --SpaceId "{{space_id}}"` **(req: SpaceId)** | None | Read-only |
-| DescribeSessionSpaces | `tccli ags DescribeSessionSpaces --Region {{region}} [--Offset 0] [--Limit 20] [--Filters '[...]']` | None | Paginated |
-| DescribeSessions | `tccli ags DescribeSessions --Region {{region}} --SpaceId "{{space_id}}" [--AgentIds '[...]'] [--UserIds '[...]'] [--SessionIds '[...]'] [--Filters '[...]'] [--Offset 0] [--Limit 20]` **(req: SpaceId)** | None | Paginated |
-| ModifyDeployment | `tccli ags ModifyDeployment --Region {{region}} --DeploymentId "{{deployment_id}}" [--ScalingConfiguration '{{json}}'] [--LifecycleConfiguration '{{json}}'] [--Tags '[...]']` **(req: DeploymentId)** | **Medium** | Safety gate; affects running instances |
-| ModifySession | `tccli ags ModifySession --Region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--Title "{{title}}"] [--Metadata '[...]']` **(req: SpaceId,UserId,SessionId)** | Low | Update title/metadata |
-| ModifySessionSpace | `tccli ags ModifySessionSpace --Region {{region}} --SpaceId "{{space_id}}" --Name "{{name}}" [--Description "{{desc}}"]` **(req: SpaceId,Name)** | Low | Rename/update description |
+| AcquireDeploymentToken | `tccli ags AcquireDeploymentToken --region {{region}} --DeploymentId "{{deployment_id}}"` **(req: DeploymentId)** | Low (secret) | Mask token; record ExpiresAt |
+| AppendEvent | `tccli ags AppendEvent --region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" --Event '{{event_json}}' [--AgentId "{{agent_id}}"]` **(req: SpaceId,UserId,SessionId,Event)** | Low | Duplicate EventId => error |
+| CreateDeployment | `tccli ags CreateDeployment --region {{region}} --DeploymentName "{{name}}" [--ToolId "{{tool_id}}"] [--ScalingConfiguration '{{json}}'] [--LifecycleConfiguration '{{json}}'] [--AffinityConfiguration '{{json}}'] [--Tags '[...]']` **(req: DeploymentName)** | Low | Returns Deployment |
+| CreateSession | `tccli ags CreateSession --region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" [--AgentId "{{agent_id}}"] [--SessionId "{{session_id}}"] [--Title "{{title}}"] [--State '{{json}}'] [--Metadata '[...]']` **(req: SpaceId,UserId)** | Low | Duplicate SessionId => error |
+| CreateSessionSpace | `tccli ags CreateSessionSpace --region {{region}} --Name "{{name}}" [--Description "{{desc}}"] [--Tags '[...]']` **(req: Name)** | Low | Returns SessionSpace |
+| DeleteDeployment | `tccli ags DeleteDeployment --region {{region}} --DeploymentId "{{deployment_id}}"` **(req: DeploymentId)** | **High** | Safety gate; confirm impact |
+| DeleteSession | `tccli ags DeleteSession --region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--AgentId "{{agent_id}}"]` **(req: SpaceId,UserId,SessionId)** | **High** | Irreversible session/history loss |
+| DeleteSessionSpace | `tccli ags DeleteSessionSpace --region {{region}} --SpaceId "{{space_id}}"` **(req: SpaceId)** | **High** | Fails if non-empty; default protected |
+| DescribeDeployment | `tccli ags DescribeDeployment --region {{region}} --DeploymentId "{{deployment_id}}"` **(req: DeploymentId)** | None | Read-only |
+| DescribeDeploymentList | `tccli ags DescribeDeploymentList --region {{region}} [--Offset 0] [--Limit 20] [--Filters '[...]']` | None | Paginated |
+| DescribeEventCenterEvents | `tccli ags DescribeEventCenterEvents --region {{region}} [--Filters '[...]'] [--StartTime "{{iso}}"] [--EndTime "{{iso}}"] [--Offset 0] [--Limit 20] [--Order ASC|DESC] [--Mode "{{mode}}"]` | None | Account-wide, time-ranged |
+| DescribeEvents | `tccli ags DescribeEvents --region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--AgentId "{{agent_id}}"] [--Author "{{author}}"] [--AfterTimestamp "{{ts}}"] [--Offset 0] [--Limit 20]` **(req: SpaceId,UserId,SessionId)** | None | Per-session events |
+| DescribeQuotaOverview | `tccli ags DescribeQuotaOverview --region {{region}} [--Offset 0] [--Limit 20] [--Filters '[...]']` | None | Read-only quota |
+| DescribeSession | `tccli ags DescribeSession --region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--AgentId "{{agent_id}}"] [--NumRecentEvents 10] [--AfterTimestamp "{{ts}}"]` **(req: SpaceId,UserId,SessionId)** | None | Read-only |
+| DescribeSessionSpace | `tccli ags DescribeSessionSpace --region {{region}} --SpaceId "{{space_id}}"` **(req: SpaceId)** | None | Read-only |
+| DescribeSessionSpaces | `tccli ags DescribeSessionSpaces --region {{region}} [--Offset 0] [--Limit 20] [--Filters '[...]']` | None | Paginated |
+| DescribeSessions | `tccli ags DescribeSessions --region {{region}} --SpaceId "{{space_id}}" [--AgentIds '[...]'] [--UserIds '[...]'] [--SessionIds '[...]'] [--Filters '[...]'] [--Offset 0] [--Limit 20]` **(req: SpaceId)** | None | Paginated |
+| ModifyDeployment | `tccli ags ModifyDeployment --region {{region}} --DeploymentId "{{deployment_id}}" [--ScalingConfiguration '{{json}}'] [--LifecycleConfiguration '{{json}}'] [--Tags '[...]']` **(req: DeploymentId)** | **Medium** | Safety gate; affects running instances |
+| ModifySession | `tccli ags ModifySession --region {{region}} --SpaceId "{{space_id}}" --UserId "{{user_id}}" --SessionId "{{session_id}}" [--Title "{{title}}"] [--Metadata '[...]']` **(req: SpaceId,UserId,SessionId)** | Low | Update title/metadata |
+| ModifySessionSpace | `tccli ags ModifySessionSpace --region {{region}} --SpaceId "{{space_id}}" --Name "{{name}}" [--Description "{{desc}}"]` **(req: SpaceId,Name)** | Low | Rename/update description |
 
 > **Parameter names are case-sensitive as exposed by tccli.** Use `tccli ags <Action> --help` or `--generate-cli-skeleton` to confirm exact params before execution.
 
@@ -88,16 +88,16 @@ tccli ags DescribeDeploymentList --Region ap-guangzhou --Limit 20 --Offset 0
 
 ```bash
 # Extract DeploymentId
-DEPLOY_ID=$(tccli ags CreateDeployment --Region ap-guangzhou \
+DEPLOY_ID=$(tccli ags CreateDeployment --region ap-guangzhou \
   --DeploymentName "prod-deploy" \
   | jq -r '.Response.Deployment.DeploymentId')
 
 # List deployments
-tccli ags DescribeDeploymentList --Region ap-guangzhou --Limit 20 \
+tccli ags DescribeDeploymentList --region ap-guangzhou --Limit 20 \
   | jq -r '.Response.DeploymentSet[] | "\(.DeploymentId) \(.DeploymentName)"'
 
 # Acquire deployment token (MASK output)
-TOKEN_RESP=$(tccli ags AcquireDeploymentToken --Region ap-guangzhou \
+TOKEN_RESP=$(tccli ags AcquireDeploymentToken --region ap-guangzhou \
   --DeploymentId "$DEPLOY_ID")
 echo "$TOKEN_RESP" | jq '{RequestId:.Response.RequestId, ExpiresAt:.Response.ExpiresAt, Token:"<masked>"}'
 ```
@@ -118,7 +118,7 @@ echo "$TOKEN_RESP" | jq '{RequestId:.Response.RequestId, ExpiresAt:.Response.Exp
 ```bash
 test -n "$TENCENTCLOUD_SECRET_ID" && echo "SecretId: set"
 test -n "$TENCENTCLOUD_SECRET_KEY" && echo "SecretKey: set"
-tccli ags DescribeQuotaOverview --Region ${TENCENTCLOUD_REGION:-ap-guangzhou}
+tccli ags DescribeQuotaOverview --region ${TENCENTCLOUD_REGION:-ap-guangzhou}
 ```
 
 ## SDK Fallback

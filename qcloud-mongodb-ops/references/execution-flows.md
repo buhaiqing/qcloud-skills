@@ -18,7 +18,7 @@
 
 ```bash
 tccli mongodb CreateDBInstance \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Zone "{{user.zone}}" \
   --NodeNum 3 \
   --Memory 4 \
@@ -34,7 +34,7 @@ tccli mongodb CreateDBInstance \
 
 ```bash
 tccli mongodb CreateDBInstanceHour \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Zone "{{user.zone}}" \
   --NodeNum 3 \
   --Memory 4 \

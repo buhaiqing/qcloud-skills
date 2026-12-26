@@ -92,7 +92,7 @@ steps:
 ```bash
 #!/bin/bash
 # Daily Redis instance health check
-for INST_ID in $(tccli redis DescribeInstanceList --Region ap-guangzhou --Limit 100 | jq -r '.Response.InstanceSet[].InstanceId'); do
+for INST_ID in $(tccli redis DescribeInstanceList --region ap-guangzhou --Limit 100 | jq -r '.Response.InstanceSet[].InstanceId'); do
   echo "=== Redis: $INST_ID ==="
   tccli redis DescribeInstances --InstanceId "$INST_ID" | jq '.Response.InstanceSet[0] | {
     name: .Name,

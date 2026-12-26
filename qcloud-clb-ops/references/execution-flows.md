@@ -27,7 +27,7 @@ SKILL.md provides the high-level "what to do" description.
 
 ```bash
 tccli clb CreateLoadBalancer \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LoadBalancerType "OPEN" \
   --VpcId "{{user.vpc_id}}" \
   --LoadBalancerName "{{user.loadbalancer_name}}"
@@ -86,7 +86,7 @@ done
 ### CLI (`tccli`)
 
 ```bash
-tccli clb DescribeLoadBalancers --Region {{env.TENCENTCLOUD_REGION}} --LoadBalancerIds "[\"{{user.loadbalancer_id}}\"]"
+tccli clb DescribeLoadBalancers --region {{env.TENCENTCLOUD_REGION}} --LoadBalancerIds "[\"{{user.loadbalancer_id}}\"]"
 ```
 
 ---
@@ -97,7 +97,7 @@ tccli clb DescribeLoadBalancers --Region {{env.TENCENTCLOUD_REGION}} --LoadBalan
 
 ```bash
 tccli clb CreateListener \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LoadBalancerId "{{user.loadbalancer_id}}" \
   --Protocol "{{user.listener_protocol}}" \
   --Port "{{user.listener_port}}" \
@@ -145,7 +145,7 @@ if __name__ == "__main__":
 
 ```bash
 tccli clb RegisterTargets \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LoadBalancerId "{{user.loadbalancer_id}}" \
   --ListenerId "{{user.listener_id}}" \
   --Targets "[\"InstanceId\":\"{{user.instance_id}}\",\"Port\":{{user.target_port}},\"Weight\":{{user.target_weight}}}]"
@@ -196,7 +196,7 @@ if __name__ == "__main__":
 
 ```bash
 tccli clb DescribeTargetHealth \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LoadBalancerId "{{user.loadbalancer_id}}"
 ```
 
@@ -238,7 +238,7 @@ if __name__ == "__main__":
 
 ```bash
 tccli clb DeleteLoadBalancer \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --LoadBalancerId "{{user.loadbalancer_id}}"
 ```
 
@@ -261,19 +261,19 @@ tccli version
 ### Verify VPC Exists
 
 ```bash
-tccli vpc DescribeVpcs --Region {{env.TENCENTCLOUD_REGION}}
+tccli vpc DescribeVpcs --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Verify LoadBalancer Exists
 
 ```bash
-tccli clb DescribeLoadBalancers --Region {{env.TENCENTCLOUD_REGION}} --LoadBalancerIds "[\"{{user.loadbalancer_id}}\"]"
+tccli clb DescribeLoadBalancers --region {{env.TENCENTCLOUD_REGION}} --LoadBalancerIds "[\"{{user.loadbalancer_id}}\"]"
 ```
 
 ### Verify CVM Instance (via CVM skill)
 
 ```bash
-tccli cvm DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --InstanceIds "[\"{{user.instance_id}}\"]"
+tccli cvm DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --InstanceIds "[\"{{user.instance_id}}\"]"
 ```
 
 ---
@@ -303,5 +303,5 @@ export TENCENTCLOUD_REGION="{{env.TENCENTCLOUD_REGION}}"
 ### Verify Configuration
 
 ```bash
-tccli clb DescribeLoadBalancers --Region ap-guangzhou
+tccli clb DescribeLoadBalancers --region ap-guangzhou
 ```

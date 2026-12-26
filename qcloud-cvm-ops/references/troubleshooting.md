@@ -51,7 +51,7 @@ CVM-specific error codes, diagnostic steps, and recovery patterns.
 ### Step 1: Check Instance Exists
 
 ```bash
-tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]"
+tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]"
 ```
 
 - If `TotalCount: 0` → Instance not found
@@ -60,7 +60,7 @@ tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]"
 ### Step 2: Check Instance State
 
 ```bash
-STATUS=$(tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq -r '.Response.InstanceSet[0].Status')
+STATUS=$(tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq -r '.Response.InstanceSet[0].Status')
 echo "Instance state: $STATUS"
 ```
 
@@ -73,19 +73,19 @@ Valid states for operations:
 ### Step 3: Check Quota
 
 ```bash
-tccli cvm DescribeAccountQuota --Region ap-guangzhou
+tccli cvm DescribeAccountQuota --region ap-guangzhou
 ```
 
 ### Step 4: Check Instance Type Availability
 
 ```bash
-tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangzhou-3 | jq '.Response.InstanceTypeQuotaSet[] | select(.Status=="AVAILABLE")'
+tccli cvm DescribeZoneInstanceConfigInfos --region ap-guangzhou --Zone ap-guangzhou-3 | jq '.Response.InstanceTypeQuotaSet[] | select(.Status=="AVAILABLE")'
 ```
 
 ### Step 5: Check Image Availability
 
 ```bash
-tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","Values":["img-xxx"]}]' | jq '.Response.ImageSet[0].ImageState'
+tccli cvm DescribeImages --region ap-guangzhou --Filters '[{"Name":"image-id","Values":["img-xxx"]}]' | jq '.Response.ImageSet[0].ImageState'
 ```
 
 ---
@@ -101,7 +101,7 @@ tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","V
 **Fix**:
 1. Check zone-instance type matrix:
    ```bash
-   tccli cvm DescribeZoneInstanceConfigInfos --Region ap-guangzhou --Zone ap-guangzhou-3
+   tccli cvm DescribeZoneInstanceConfigInfos --region ap-guangzhou --Zone ap-guangzhou-3
    ```
 2. Select a supported type (filter by `Status: AVAILABLE`)
 3. Retry with valid type
@@ -117,7 +117,7 @@ tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","V
 **Fix**:
 1. Check current quota:
    ```bash
-   tccli cvm DescribeAccountQuota --Region ap-guangzhou
+   tccli cvm DescribeAccountQuota --region ap-guangzhou
    ```
 2. Delete unused instances
 3. Request quota increase via console ticket
@@ -135,7 +135,7 @@ tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","V
 2. Retry operation (max 3 times)
 3. Check `LatestOperation` field:
    ```bash
-   tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0].LatestOperation'
+   tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0].LatestOperation'
    ```
 
 ---
@@ -147,7 +147,7 @@ tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","V
 **Diagnosis**:
 1. Check operation state:
    ```bash
-   tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0]'
+   tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0]'
    ```
 2. Check `LatestOperationState`
 
@@ -166,15 +166,15 @@ tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","V
 1. Check instance status is `RUNNING`
 2. Check security group allows port 22:
    ```bash
-   tccli vpc DescribeSecurityGroupPolicies --Region ap-guangzhou --SecurityGroupId sg-xxx
+   tccli vpc DescribeSecurityGroupPolicies --region ap-guangzhou --SecurityGroupId sg-xxx
    ```
 3. Check public IP assigned:
    ```bash
-   tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0].PublicIpAddresses'
+   tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0].PublicIpAddresses'
    ```
 4. Check key pair attached:
    ```bash
-   tccli cvm DescribeInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0].LoginSettings'
+   tccli cvm DescribeInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]" | jq '.Response.InstanceSet[0].LoginSettings'
    ```
 
 **Fix**:
@@ -208,7 +208,7 @@ tccli cvm DescribeImages --Region ap-guangzhou --Filters '[{"Name":"image-id","V
 **Fix**:
 1. Stop instance first:
    ```bash
-   tccli cvm StopInstances --Region ap-guangzhou --InstanceIds "[\"ins-xxx\"]"
+   tccli cvm StopInstances --region ap-guangzhou --InstanceIds "[\"ins-xxx\"]"
    ```
 2. Wait for `STOPPED`
 3. CreateImage with `ForcePoweroff=TRUE`

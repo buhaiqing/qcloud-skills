@@ -250,7 +250,7 @@ calculate_health_score() {
 ```bash
 verify_connectivity() {
   # Test API call (credential + network verification)
-  if tccli cvm DescribeZones --Region ap-guangzhou &> /dev/null; then
+  if tccli cvm DescribeZones --region ap-guangzhou &> /dev/null; then
     echo "✅ API connectivity verified"
     return 0
   else
@@ -341,7 +341,7 @@ The skill automatically performs self-healing for:
 # Self-healing is automatic
 # Just run any operation:
 
-tccli [product] DescribeInstances --Region ap-guangzhou
+tccli [product] DescribeInstances --region ap-guangzhou
 
 # If components missing, skill attempts recovery
 # Duration target: < 30s

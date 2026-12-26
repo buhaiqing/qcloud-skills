@@ -46,14 +46,14 @@ PERIOD=12
 echo "=== Cost Comparison for ${MEMORY}GB / ${STORAGE}GB PostgreSQL ==="
 
 PREPAID=$(tccli postgres InquiryPriceCreateDBInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DBVersion "16" --Memory $MEMORY --Storage $STORAGE \
   --DBInstanceCount 1 --Period $PERIOD \
   --InstanceChargeType "prepaid" \
   | jq '.Response.OriginalPrice')
 
 POSTPAID_HOUR=$(tccli postgres InquiryPriceCreateDBInstances \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DBVersion "16" --Memory $MEMORY --Storage $STORAGE \
   --DBInstanceCount 1 \
   --InstanceChargeType "postpaid" \

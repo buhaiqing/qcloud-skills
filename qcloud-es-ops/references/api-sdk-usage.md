@@ -15,6 +15,7 @@ pip install tencentcloud-sdk-python-es
 ## 2. Client Setup
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException
 from tencentcloud.es.v20180416 import es_client, models
@@ -150,6 +151,7 @@ create_es_cluster()
 ## 5. DescribeInstances (List ES Clusters)
 
 ```python
+import os
 def list_es_clusters():
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION", "ap-guangzhou"))
@@ -206,6 +208,7 @@ def list_es_clusters():
 ## 6. UpdateInstance (Scale Cluster)
 
 ```python
+import os
 def scale_es_cluster(instance_id, new_node_type, new_node_num, new_disk_size):
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -230,6 +233,7 @@ def scale_es_cluster(instance_id, new_node_type, new_node_num, new_disk_size):
 ### CreateIndex
 
 ```python
+import os
 def create_index(instance_id, index_name):
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -261,6 +265,7 @@ def create_index(instance_id, index_name):
 ### DescribeIndexList
 
 ```python
+import os
 def list_indices(instance_id):
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -282,6 +287,7 @@ def list_indices(instance_id):
 ### CreateClusterSnapshot
 
 ```python
+import os
 from datetime import datetime
 
 def create_snapshot(instance_id):
@@ -300,6 +306,7 @@ def create_snapshot(instance_id):
 ### RestoreClusterSnapshot
 
 ```python
+import os
 def restore_snapshot(instance_id, snapshot_id):
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -318,6 +325,7 @@ def restore_snapshot(instance_id, snapshot_id):
 ## 9. Plugin Management
 
 ```python
+import os
 def update_plugins(instance_id, install_list=None, remove_list=None):
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION"))
@@ -339,6 +347,7 @@ def update_plugins(instance_id, install_list=None, remove_list=None):
 ## 10. Diagnostics
 
 ```python
+import os
 def diagnose_instance(instance_id):
     try:
         client = es_client.EsClient(cred, os.environ.get("TENCENTCLOUD_REGION"))

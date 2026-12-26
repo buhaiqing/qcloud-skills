@@ -65,13 +65,13 @@ The `tccli redis` command group provides CLI access to TencentDB for Redis opera
 
 ```bash
 # List all instances
-tccli redis DescribeInstanceList --Region ap-guangzhou --Offset 0 --Limit 100
+tccli redis DescribeInstanceList --region ap-guangzhou --Offset 0 --Limit 100
 
 # Get specific instance
-tccli redis DescribeInstances --Region ap-guangzhou --InstanceId "crs-xxxxxxxx"
+tccli redis DescribeInstances --region ap-guangzhou --InstanceId "crs-xxxxxxxx"
 
 # Extract endpoint
-tccli redis DescribeInstances --Region ap-guangzhou --InstanceId "crs-xxxxxxxx" \
+tccli redis DescribeInstances --region ap-guangzhou --InstanceId "crs-xxxxxxxx" \
   | jq -r '.Response.InstanceSet[0] | "Endpoint: \(.Ip):\(.Port)"'
 
 # Check backup records

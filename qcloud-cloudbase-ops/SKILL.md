@@ -181,17 +181,17 @@ This skill enables you to deploy, configure, troubleshoot, and monitor CloudBase
 
 ```bash
 # Check CloudBase service status
-tccli tcb CheckTcbService --Region {{env.TENCENTCLOUD_REGION}}
+tccli tcb CheckTcbService --region {{env.TENCENTCLOUD_REGION}}
 
 # List environments
-tccli tcb DescribeEnvInfo --Region {{env.TENCENTCLOUD_REGION}}
+tccli tcb DescribeEnvInfo --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Your First Command
 
 ```bash
 # List all CloudBase environments
-tccli tcb DescribeEnvInfo --Region {{env.TENCENTCLOUD_REGION}}
+tccli tcb DescribeEnvInfo --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Next Steps
@@ -239,21 +239,21 @@ Every operation: **Pre-flight → Execute (SDK/API and `tccli`) → Validate →
 
 | Operation | Quick Command | Key Notes |
 |-----------|---------------|-----------|
-| **CreateEnv** | `tccli tcb CreateEnv --Region {{env.TENCENTCLOUD_REGION}} --EnvName "{{user.env_name}}"` | Poll DescribeEnvInfo until Status=0 |
-| **DescribeEnvInfo** | `tccli tcb DescribeEnvInfo --Region {{env.TENCENTCLOUD_REGION}}` | Get env list; capture EnvId |
-| **ModifyEnv** | `tccli tcb ModifyEnv --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Update env config |
-| **DeleteEnv** | `tccli tcb DeleteEnv --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | **SAFETY GATE**: Confirm; deletes ALL resources |
-| **DescribeDatabaseACL** | `tccli tcb DescribeDatabaseACL --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | List ACL rules |
-| **CreateDatabaseACL** | `tccli tcb CreateDatabaseACL --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Set collection permissions |
-| **DescribeAuthDomains** | `tccli tcb DescribeAuthDomains --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | List auth domains |
-| **CreateAuthDomain** | `tccli tcb CreateAuthDomain --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Add domain to whitelist |
-| **DeleteAuthDomain** | `tccli tcb DeleteAuthDomain --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Remove domain |
-| **DescribeApiKeyLists** | `tccli tcb DescribeApiKeyLists --Region {{env.TENCENTCLOUD_REGION}}` | List keys (SecretKey masked) |
-| **CreateApiKey** | `tccli tcb CreateApiKey --Region {{env.TENCENTCLOUD_REGION}}` | Returns SecretKey ONCE |
-| **DeleteApiKey** | `tccli tcb DeleteApiKey --Region {{env.TENCENTCLOUD_REGION}} --ApiKeyId "{{user.api_key_id}}"` | Revoke key immediately |
-| **DescribeBillingInfo** | `tccli tcb DescribeBillingInfo --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | View bill + resource usage |
-| **DescribeCurveData** | `tccli tcb DescribeCurveData --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Time-series usage metrics |
-| **CreateHostingDomain** | `tccli tcb CreateHostingDomain --Region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Bind custom domain |
+| **CreateEnv** | `tccli tcb CreateEnv --region {{env.TENCENTCLOUD_REGION}} --EnvName "{{user.env_name}}"` | Poll DescribeEnvInfo until Status=0 |
+| **DescribeEnvInfo** | `tccli tcb DescribeEnvInfo --region {{env.TENCENTCLOUD_REGION}}` | Get env list; capture EnvId |
+| **ModifyEnv** | `tccli tcb ModifyEnv --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Update env config |
+| **DeleteEnv** | `tccli tcb DeleteEnv --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | **SAFETY GATE**: Confirm; deletes ALL resources |
+| **DescribeDatabaseACL** | `tccli tcb DescribeDatabaseACL --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | List ACL rules |
+| **CreateDatabaseACL** | `tccli tcb CreateDatabaseACL --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Set collection permissions |
+| **DescribeAuthDomains** | `tccli tcb DescribeAuthDomains --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | List auth domains |
+| **CreateAuthDomain** | `tccli tcb CreateAuthDomain --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Add domain to whitelist |
+| **DeleteAuthDomain** | `tccli tcb DeleteAuthDomain --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Remove domain |
+| **DescribeApiKeyLists** | `tccli tcb DescribeApiKeyLists --region {{env.TENCENTCLOUD_REGION}}` | List keys (SecretKey masked) |
+| **CreateApiKey** | `tccli tcb CreateApiKey --region {{env.TENCENTCLOUD_REGION}}` | Returns SecretKey ONCE |
+| **DeleteApiKey** | `tccli tcb DeleteApiKey --region {{env.TENCENTCLOUD_REGION}} --ApiKeyId "{{user.api_key_id}}"` | Revoke key immediately |
+| **DescribeBillingInfo** | `tccli tcb DescribeBillingInfo --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | View bill + resource usage |
+| **DescribeCurveData** | `tccli tcb DescribeCurveData --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Time-series usage metrics |
+| **CreateHostingDomain** | `tccli tcb CreateHostingDomain --region {{env.TENCENTCLOUD_REGION}} --EnvId "{{user.env_id}}"` | Bind custom domain |
 
 ### Operation: Create Environment
 
@@ -265,7 +265,7 @@ Every operation: **Pre-flight → Execute (SDK/API and `tccli`) → Validate →
 | CLI / deps | `tccli version` | Exit code 0 | Document CLI install |
 | Credentials | Check env vars: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY` | Non-empty values | HALT; user configures env |
 | Region | Call `DescribeEnvInfo` if applicable | `{{user.region}}` supported | Suggest valid region |
-| Service enabled | `tccli tcb CheckTcbService --Region {{env.TENCENTCLOUD_REGION}}` | ServiceAvailable | HALT; user enables CloudBase |
+| Service enabled | `tccli tcb CheckTcbService --region {{env.TENCENTCLOUD_REGION}}` | ServiceAvailable | HALT; user enables CloudBase |
 | Quota | Query current env count via DescribeEnvInfo | < env quota limit | HALT; user deletes unused envs |
 
 #### Execution — CLI (`tccli tcb`) (Primary Path)
@@ -273,7 +273,7 @@ Every operation: **Pre-flight → Execute (SDK/API and `tccli`) → Validate →
 ```bash
 # Create a CloudBase environment
 tccli tcb CreateEnv \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvName "{{user.env_name}}" \
   --Channel "cloudbase" \
   # Optional: --IsVip, --BillingType, --VpcInfo, --PackageType
@@ -316,7 +316,7 @@ if __name__ == "__main__":
 ```bash
 for i in $(seq 1 60); do
   STATUS=$(tccli tcb DescribeEnvInfo \
-    --Region "{{env.TENCENTCLOUD_REGION}}" \
+    --region "{{env.TENCENTCLOUD_REGION}}" \
     --EnvId "{{output.env_id}}" \
     | jq -r '.Response.Status')
   [ "$STATUS" = "0" ] && break
@@ -345,17 +345,18 @@ See [`references/troubleshooting.md`](references/troubleshooting.md) § Error Co
 
 ```bash
 # Describe all environments
-tccli tcb DescribeEnvInfo --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tcb DescribeEnvInfo --region "{{env.TENCENTCLOUD_REGION}}"
 
 # Describe a specific environment
 tccli tcb DescribeEnvInfo \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvIds '["{{user.env_id}}"]'
 ```
 
 #### Execution — Python SDK (Fallback Path)
 
 ```python
+import os
 req = models.DescribeEnvInfoRequest()
 req.EnvIds = [os.environ.get("ENV_ID")]
 resp = client.DescribeEnvInfo(req)
@@ -385,7 +386,7 @@ print(json.dumps(resp.to_json_string(), indent=2))
 ```bash
 # Delete environment (all resources deleted)
 tccli tcb DeleteEnv \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}"
 ```
 
@@ -396,7 +397,7 @@ Poll `DescribeEnvInfo` until env is absent or Status = -2 (删除中→已删除
 ```bash
 for i in $(seq 1 60); do
   RESULT=$(tccli tcb DescribeEnvInfo \
-    --Region "{{env.TENCENTCLOUD_REGION}}" \
+    --region "{{env.TENCENTCLOUD_REGION}}" \
     --EnvIds '["{{user.env_id}}"]' \
     | jq -r '.Response.EnvList | length')
   [ "$RESULT" = "0" ] && break
@@ -418,12 +419,12 @@ done
 ```bash
 # Describe current ACL for a collection
 tccli tcb DescribeDatabaseACL \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}"
 
 # Create / update ACL for a collection
 tccli tcb CreateDatabaseACL \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}" \
   --CollectionName "{{user.collection_name}}" \
   --Acl '{"readOnly": false, "insertOnly": false}'
@@ -445,19 +446,19 @@ tccli tcb CreateDatabaseACL \
 ```bash
 # List auth domains
 tccli tcb DescribeAuthDomains \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}"
 
 # Add an auth domain (whitelist browser access)
 tccli tcb CreateAuthDomain \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}" \
   --Domain "{{user.domain}}" \
   --Type "web"
 
 # Remove an auth domain
 tccli tcb DeleteAuthDomain \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}" \
   --Domain "{{user.domain}}"
 ```
@@ -468,14 +469,14 @@ tccli tcb DeleteAuthDomain \
 
 ```bash
 # List API keys (SecretKey is masked)
-tccli tcb DescribeApiKeyLists --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tcb DescribeApiKeyLists --region "{{env.TENCENTCLOUD_REGION}}"
 
 # Create a new API key (SecretKey returned ONCE — must be saved immediately)
-tccli tcb CreateApiKey --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tcb CreateApiKey --region "{{env.TENCENTCLOUD_REGION}}"
 
 # Delete / revoke an API key
 tccli tcb DeleteApiKey \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ApiKeyId "{{user.api_key_id}}"
 ```
 
@@ -490,12 +491,12 @@ tccli tcb DeleteApiKey \
 ```bash
 # View billing details and resource usage for an environment
 tccli tcb DescribeBillingInfo \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}"
 
 # Query time-series usage metrics (cloud database reads/writes, storage, CDN, etc.)
 tccli tcb DescribeCurveData \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}" \
   --MetricName "FunctionCallCount" \
   --StartTime "2026-07-01" \
@@ -509,13 +510,13 @@ tccli tcb DescribeCurveData \
 ```bash
 # Create a static hosting domain binding
 tccli tcb CreateHostingDomain \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}" \
   --Domain "{{user.domain}}"
 
 # Check CloudBase Build Service status
 tccli tcb DescribeCloudBaseBuildService \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --EnvId "{{user.env_id}}" \
   --ServiceId "{{user.service_id}}"
 ```

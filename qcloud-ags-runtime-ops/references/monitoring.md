@@ -19,13 +19,13 @@ AGS Runtime monitoring focuses on Deployment, SessionSpace, Session, Event, and 
 
 ```bash
 # Deployment inventory
-tccli ags DescribeDeploymentList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
+tccli ags DescribeDeploymentList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
 
 # Quota overview
-tccli ags DescribeQuotaOverview --Region ${TENCENTCLOUD_REGION:-ap-guangzhou}
+tccli ags DescribeQuotaOverview --region ${TENCENTCLOUD_REGION:-ap-guangzhou}
 
 # Recent account-wide events (time-bounded)
-tccli ags DescribeEventCenterEvents --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeEventCenterEvents --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --StartTime "2026-12-01T00:00:00Z" --EndTime "2026-12-01T23:59:59Z" --Limit 20
 ```
 

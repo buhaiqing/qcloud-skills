@@ -74,4 +74,4 @@ Always preview/resolve the target version before approval.
 | ap-shanghai | ags.tencentcloudapi.com |
 | ap-beijing | ags.tencentcloudapi.com |
 
-> AGS is a global-style API endpoint product; region is passed via API `--Region` / SDK client region.
+> AGS is a global-style API endpoint product; region is passed via API `--region` / SDK client region.

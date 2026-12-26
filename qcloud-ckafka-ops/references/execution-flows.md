@@ -22,7 +22,7 @@ SKILL.md describes **what to do**; this file provides **how to do** (CLI + SDK c
 ```bash
 # Basic create (required params)
 tccli ckafka CreateInstance \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --ZoneId "{{user.zone_id}}" \
   --InstanceName "{{user.instance_name}}" \
   --VpcId "{{user.vpc_id}}" \
@@ -34,7 +34,7 @@ tccli ckafka CreateInstance \
 
 # Professional tier with multi-AZ
 tccli ckafka CreateInstance \
-  --Region "ap-guangzhou" \
+  --region "ap-guangzhou" \
   --ZoneId "ap-guangzhou-3" \
   --InstanceName "my-ckafka-cluster" \
   --VpcId "vpc-xxxxxx" \

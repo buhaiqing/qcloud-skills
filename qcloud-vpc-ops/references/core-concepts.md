@@ -56,7 +56,7 @@ Use the API to get current region/zone availability:
 tccli vpc DescribeRegions
 
 # List zones in a specific region
-tccli vpc DescribeZones --Region ap-guangzhou
+tccli vpc DescribeZones --region ap-guangzhou
 ```
 
 ### Common Regions
@@ -70,7 +70,7 @@ tccli vpc DescribeZones --Region ap-guangzhou
 | 香港 | `ap-hongkong` |
 | 新加坡 | `ap-singapore` |
 
-> Query all regions and zones via `tccli vpc DescribeZones --Region <region_code>` for the latest zone list per region.
+> Query all regions and zones via `tccli vpc DescribeZones --region <region_code>` for the latest zone list per region.
 
 ### Multi-AZ Subnet Strategy
 

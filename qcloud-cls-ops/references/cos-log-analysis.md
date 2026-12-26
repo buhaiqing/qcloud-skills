@@ -39,7 +39,7 @@ CLS 检索分析（SearchLog + SQL 分析）
 # 通过 COS CLI 启用访问日志（需要委托 qcloud-cos-ops）
 tccli cos PutBucketLogging \
   --Bucket "{{user.source_bucket}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --BucketLoggingStatus '{
     "TargetBucket": "{{user.target_bucket}}",
     "TargetPrefix": "cos-access-log/"
@@ -48,7 +48,7 @@ tccli cos PutBucketLogging \
 # 验证是否已启用
 tccli cos GetBucketLogging \
   --Bucket "{{user.source_bucket}}" \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ---
@@ -191,7 +191,7 @@ tccli cos GetBucketLogging \
 
 ```bash
 tccli cls CreateIndex \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --Rule '{
     "FullText": {"CaseSensitive": false, "Tokenizer": "@&?|#()='\''\"/:;,\\[\\]{} \t\n", "ContainZH": true},
@@ -248,7 +248,7 @@ reqPath:/path/to/file.txt
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '7 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -279,7 +279,7 @@ resHttpCode:403 AND reqPath:/path/to/file.txt
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '7 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -295,7 +295,7 @@ eventName:DeleteObject AND reqPath:/path/to/file.txt
 
 ```bash
 tccli cls SearchLog \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}" \
   --From $(date -d '30 days ago' +%s)000 \
   --To $(date +%s)000 \
@@ -609,7 +609,7 @@ CLS 控制台提供 **"COS 访问日志分析"** 预置仪表盘，开箱即用�
 ```bash
 # 查看预置仪表盘列表
 tccli cls DescribeDashboards \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TopicId "{{user.topic_id}}"
 
 # 仪表盘操作通常通过控制台完成

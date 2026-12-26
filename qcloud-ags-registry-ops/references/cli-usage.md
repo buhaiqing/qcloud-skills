@@ -53,10 +53,10 @@ tccli ags help
 
 ```bash
 # Format: tccli ags <ActionName> --Param1 value1 --Param2 value2
-tccli ags DescribeRegistryList --Region ap-guangzhou --Limit 20 --Offset 0
+tccli ags DescribeRegistryList --region ap-guangzhou --Limit 20 --Offset 0
 
 # Credentials from env vars: TENCENTCLOUD_SECRET_ID, TENCENTCLOUD_SECRET_KEY
-# Region via --Region
+# Region via --region
 # JSON output by default; parse with jq
 ```
 
@@ -64,25 +64,25 @@ tccli ags DescribeRegistryList --Region ap-guangzhou --Limit 20 --Offset 0
 
 | Action | Command Pattern | Risk | Notes |
 |--------|-----------------|------|-------|
-| CreateRegistry | `tccli ags CreateRegistry --Region {{region}} --Name "{{name}}" --ApprovalMode MANUAL` | Low | Returns RegistryId |
-| DescribeRegistry | `tccli ags DescribeRegistry --Region {{region}} --RegistryId "{{registry_id}}"` | None | Read |
-| DescribeRegistryList | `tccli ags DescribeRegistryList --Region {{region}} --Limit 20 --Offset 0` | None | Paginated |
-| UpdateRegistry | `tccli ags UpdateRegistry --Region {{region}} --RegistryId "{{registry_id}}" --Description "{{desc}}"` | Medium | Description only |
-| DeleteRegistry | `tccli ags DeleteRegistry --Region {{region}} --RegistryId "{{registry_id}}"` | **High** | Safety gate; irreversible |
-| CreateRegistryRecord | `tccli ags CreateRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --Name "{{name}}" --DescriptorType "{{type}}"` | Medium | May return UploadURL; mask |
-| DescribeRegistryRecord | `tccli ags DescribeRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | None | Optional VersionId/Label |
-| DescribeRegistryRecordList | `tccli ags DescribeRegistryRecordList --Region {{region}} --RegistryId "{{registry_id}}" --Limit 20 --Offset 0` | None | Paginated |
-| UpdateRegistryRecord | `tccli ags UpdateRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | Medium | May return UploadURL; mask |
-| DeleteRegistryRecord | `tccli ags DeleteRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | **High** | Safety gate; optional VersionId |
-| DescribeRegistryRecordVersionList | `tccli ags DescribeRegistryRecordVersionList --Region {{region}} --RegistryId "{{registry_id}}" --Limit 20 --Offset 0` | None | Optional RecordId |
-| PreviewRegistryRecord | `tccli ags PreviewRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | None | Resolve before approve |
-| ApproveRegistryRecord | `tccli ags ApproveRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}" --Comment "{{comment}}"` | **High** | Safety gate; preview first |
-| RejectRegistryRecord | `tccli ags RejectRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}" --Comment "{{comment}}"` | Medium | Requires comment |
-| CancelRegistryRecord | `tccli ags CancelRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}" --Comment "{{comment}}"` | Medium | Requires comment |
-| SyncRegistryRecord | `tccli ags SyncRegistryRecord --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | Medium | Inspect SyncStatus/ErrorCode |
-| DescribeRegistryAuditLogList | `tccli ags DescribeRegistryAuditLogList --Region {{region}} --RegistryId "{{registry_id}}" --Limit 20 --Offset 0` | None | Audit trail |
-| GetSkillPackageUploadURL | `tccli ags GetSkillPackageUploadURL --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}"` | Medium | Mask UploadURL |
-| GetSkillPackageDownloadURL | `tccli ags GetSkillPackageDownloadURL --Region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | Medium | Mask DownloadURL; capture SHA256 |
+| CreateRegistry | `tccli ags CreateRegistry --region {{region}} --Name "{{name}}" --ApprovalMode MANUAL` | Low | Returns RegistryId |
+| DescribeRegistry | `tccli ags DescribeRegistry --region {{region}} --RegistryId "{{registry_id}}"` | None | Read |
+| DescribeRegistryList | `tccli ags DescribeRegistryList --region {{region}} --Limit 20 --Offset 0` | None | Paginated |
+| UpdateRegistry | `tccli ags UpdateRegistry --region {{region}} --RegistryId "{{registry_id}}" --Description "{{desc}}"` | Medium | Description only |
+| DeleteRegistry | `tccli ags DeleteRegistry --region {{region}} --RegistryId "{{registry_id}}"` | **High** | Safety gate; irreversible |
+| CreateRegistryRecord | `tccli ags CreateRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --Name "{{name}}" --DescriptorType "{{type}}"` | Medium | May return UploadURL; mask |
+| DescribeRegistryRecord | `tccli ags DescribeRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | None | Optional VersionId/Label |
+| DescribeRegistryRecordList | `tccli ags DescribeRegistryRecordList --region {{region}} --RegistryId "{{registry_id}}" --Limit 20 --Offset 0` | None | Paginated |
+| UpdateRegistryRecord | `tccli ags UpdateRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | Medium | May return UploadURL; mask |
+| DeleteRegistryRecord | `tccli ags DeleteRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | **High** | Safety gate; optional VersionId |
+| DescribeRegistryRecordVersionList | `tccli ags DescribeRegistryRecordVersionList --region {{region}} --RegistryId "{{registry_id}}" --Limit 20 --Offset 0` | None | Optional RecordId |
+| PreviewRegistryRecord | `tccli ags PreviewRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | None | Resolve before approve |
+| ApproveRegistryRecord | `tccli ags ApproveRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}" --Comment "{{comment}}"` | **High** | Safety gate; preview first |
+| RejectRegistryRecord | `tccli ags RejectRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}" --Comment "{{comment}}"` | Medium | Requires comment |
+| CancelRegistryRecord | `tccli ags CancelRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}" --Comment "{{comment}}"` | Medium | Requires comment |
+| SyncRegistryRecord | `tccli ags SyncRegistryRecord --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | Medium | Inspect SyncStatus/ErrorCode |
+| DescribeRegistryAuditLogList | `tccli ags DescribeRegistryAuditLogList --region {{region}} --RegistryId "{{registry_id}}" --Limit 20 --Offset 0` | None | Audit trail |
+| GetSkillPackageUploadURL | `tccli ags GetSkillPackageUploadURL --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}" --VersionId "{{version_id}}"` | Medium | Mask UploadURL |
+| GetSkillPackageDownloadURL | `tccli ags GetSkillPackageDownloadURL --region {{region}} --RegistryId "{{registry_id}}" --RecordId "{{record_id}}"` | Medium | Mask DownloadURL; capture SHA256 |
 
 > **Parameter names are case-sensitive as exposed by tccli.** Use `tccli ags <Action> --help` or `--generate-cli-skeleton` to confirm exact params before execution.
 
@@ -90,21 +90,21 @@ tccli ags DescribeRegistryList --Region ap-guangzhou --Limit 20 --Offset 0
 
 ```bash
 # Extract RegistryId
-REGISTRY_ID=$(tccli ags CreateRegistry --Region ap-guangzhou \
+REGISTRY_ID=$(tccli ags CreateRegistry --region ap-guangzhou \
   --Name "team-registry" --ApprovalMode MANUAL \
   | jq -r '.Response.RegistryId')
 
 # List registries
-tccli ags DescribeRegistryList --Region ap-guangzhou --Limit 20 \
+tccli ags DescribeRegistryList --region ap-guangzhou --Limit 20 \
   | jq -r '.Response.RegistrySet[] | "\(.RegistryId) \(.Name)"'
 
 # Preview before approval (mask sensitive fields in logs)
-tccli ags PreviewRegistryRecord --Region ap-guangzhou \
+tccli ags PreviewRegistryRecord --region ap-guangzhou \
   --RegistryId "$REGISTRY_ID" --RecordId "$RECORD_ID" --VersionId "$VERSION_ID" \
   | jq -r '.Response.ResolvedVersionId'
 
 # Get download URL - MASK in trace
-tccli ags GetSkillPackageDownloadURL --Region ap-guangzhou \
+tccli ags GetSkillPackageDownloadURL --region ap-guangzhou \
   --RegistryId "$REGISTRY_ID" --RecordId "$RECORD_ID" --VersionId "$VERSION_ID" \
   | jq '{ResolvedVersionId:.Response.ResolvedVersionId,SHA256:.Response.SHA256,ExpireTime:.Response.ExpireTime,DownloadURL:"<masked-presigned-url>"}'
 ```
@@ -125,7 +125,7 @@ tccli ags GetSkillPackageDownloadURL --Region ap-guangzhou \
 ```bash
 test -n "$TENCENTCLOUD_SECRET_ID" && echo "SecretId: set"
 test -n "$TENCENTCLOUD_SECRET_KEY" && echo "SecretKey: set"
-tccli ags DescribeRegistryList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 1
+tccli ags DescribeRegistryList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 1
 ```
 
 ## SDK Fallback

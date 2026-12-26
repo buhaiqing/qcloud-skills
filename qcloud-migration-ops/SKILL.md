@@ -130,13 +130,13 @@ Enables you to plan and execute migration projects — assess readiness, migrate
 
 ### Verify Setup
 ```bash
-tccli msp ListMigrationTask --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli msp ListMigrationTask --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # List migration projects
-tccli msp ListMigrationProject --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli msp ListMigrationProject --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Next Steps
@@ -184,7 +184,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 
 ```bash
 tccli msp RegisterMigrationTask \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TaskName "{{user.task_name}}" \
   --TaskType "{{user.task_type}}" \
   --SrcNode "{{user.source_config}}" \
@@ -215,7 +215,7 @@ tccli msp RegisterMigrationTask \
 
 ```bash
 tccli msp DescribeMigrationTask \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TaskId "{{output.task_id}}"
 ```
 
@@ -229,7 +229,7 @@ tccli msp DescribeMigrationTask \
 
 ```bash
 tccli msp ListMigrationTask \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 #### Execution — Python SDK (Fallback Path)
@@ -248,7 +248,7 @@ tccli msp ListMigrationTask \
 
 ```bash
 tccli msp DeregisterMigrationTask \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TaskId "{{output.task_id}}"
 ```
 
@@ -297,7 +297,7 @@ data-in-transit and must be handled with care.
 
 ```bash
 tccli msp ModifyMigrationTaskStatus \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TaskId "{{user.task_id}}" \
   --Status "{{user.target_status}}"
 ```
@@ -329,7 +329,7 @@ List all migration projects — the project-level grouping of migration tasks.
 
 ```bash
 tccli msp ListMigrationProject \
-  --Region "{{env.TENCENTCLOUD_REGION}}"
+  --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 #### Execution — Python SDK (Fallback Path)
@@ -371,14 +371,14 @@ source to target. **This is the highest-risk operation in migration.**
 # Step 1: Stop source writes (application-level — delegate to application owner)
 # Step 2: Perform final incremental sync
 tccli msp ModifyMigrationTaskStatus \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TaskId "{{user.task_id}}" \
   --Status "CUTOVER_SYNC"   # triggers final sync pass
 
 # Step 3: Wait for sync to complete (poll until lag=0)
 for i in $(seq 1 60); do
   LAG=$(tccli msp DescribeMigrationTask --TaskId "{{user.task_id}}" \
-    --Region "{{env.TENCENTCLOUD_REGION}}" \
+    --region "{{env.TENCENTCLOUD_REGION}}" \
     | jq -r '.Response.SyncLagSeconds')
   [ "$LAG" -lt 5 ] && break
   sleep 5
@@ -388,7 +388,7 @@ done
 # Step 5: Switch traffic (DNS, LB, or proxy — delegate to network/application team)
 # Step 6: Mark migration complete
 tccli msp ModifyMigrationTaskStatus \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --TaskId "{{user.task_id}}" \
   --Status "COMPLETED"
 ```
@@ -589,7 +589,7 @@ export TENCENTCLOUD_REGION="ap-guangzhou"
 3. **Verify:**
 
 ```bash
-tccli msp ListMigrationTask --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli msp ListMigrationTask --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ## Reference Directory

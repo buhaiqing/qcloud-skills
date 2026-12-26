@@ -17,14 +17,14 @@ tccli vpc help | grep -iE 'vpn|customer-gateway|ssl'
 ### List VPN Gateways
 
 ```bash
-tccli vpc DescribeVpnGateways --Region ap-guangzhou
+tccli vpc DescribeVpnGateways --region ap-guangzhou
 ```
 
 ### Create VPN Gateway
 
 ```bash
 tccli vpc CreateVpnGateway \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpcId vpc-xxx \
   --VpnGatewayName "to-dc-1" \
   --Bandwidth 10 \
@@ -36,7 +36,7 @@ tccli vpc CreateVpnGateway \
 
 ```bash
 tccli vpc CreateCustomerGateway \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --CustomerGatewayName "onprem-fw-1" \
   --IpAddress 1.2.3.4
 ```
@@ -47,7 +47,7 @@ tccli vpc CreateCustomerGateway \
 # IMPORTANT: pass --PreShareKey via env var, not inline literal
 export PSK='<16-32 char secret, never echo>'
 tccli vpc CreateVpnConnection \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpnGatewayId vpngw-xxx \
   --CustomerGatewayId cgw-xxx \
   --VpnConnectionName "to-onprem-1" \
@@ -62,7 +62,7 @@ unset PSK
 
 ```bash
 tccli vpc DescribeVpnConnections \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpnConnectionIds "[\"vpnx-xxx\"]"
 ```
 
@@ -71,7 +71,7 @@ tccli vpc DescribeVpnConnections \
 ```bash
 # Create SSL server
 tccli vpc CreateVpnGatewaySslServer \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --VpnGatewayId vpngw-xxx \
   --SslVpnServerName "ops-ssl" \
   --LocalAddress 10.0.0.0/16 \
@@ -81,7 +81,7 @@ tccli vpc CreateVpnGatewaySslServer \
 
 # Provision a client
 tccli vpc CreateVpnGatewaySslClient \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SslVpnServerId sslvpns-xxx \
   --SslVpnClientName "alice"
 ```
@@ -103,7 +103,7 @@ tccli vpc CreateVpnGatewaySslClient \
 CLI responses wrap the real error in `Response.Error`. To detect API errors from CLI:
 
 ```bash
-out=$(tccli vpc CreateVpnGateway --Region ap-guangzhou --VpcId vpc-xxx --VpnGatewayName "test" --Bandwidth 10 --Zone ap-guangzhou-3 2>&1)
+out=$(tccli vpc CreateVpnGateway --region ap-guangzhou --VpcId vpc-xxx --VpnGatewayName "test" --Bandwidth 10 --Zone ap-guangzhou-3 2>&1)
 if echo "$out" | jq -e '.Response.Error' >/dev/null 2>&1; then
   code=$(echo "$out" | jq -r '.Response.Error.Code')
   msg=$(echo "$out" | jq -r '.Response.Error.Message')

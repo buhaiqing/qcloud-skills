@@ -113,7 +113,7 @@ calculate_health_score() {
 
 ```bash
 verify_tke_connectivity() {
-  tccli tke DescribeClusters --Region "$TENCENTCLOUD_REGION" --Offset 0 --Limit 1 &> /dev/null
+  tccli tke DescribeClusters --region "$TENCENTCLOUD_REGION" --Offset 0 --Limit 1 &> /dev/null
   if [ $? -eq 0 ]; then
     echo "✅ TKE API connectivity verified"
     return 0

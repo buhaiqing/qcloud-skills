@@ -28,6 +28,7 @@
 ## Python SDK Example
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.common.profile.client_profile import ClientProfile
 from tencentcloud.common.profile.http_profile import HttpProfile

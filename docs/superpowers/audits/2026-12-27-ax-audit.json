@@ -48,27 +48,27 @@
     },
     {
       "id": "P3",
-      "verdict": "fail",
-      "evidence": "README.md:1 ; README_CN.md:1 ; qcloud-cvm-ops/SKILL.md:19",
-      "note": "P3.1 and P3.2 both fail.",
+      "verdict": "pass",
+      "evidence": "README.md:5 ; README_CN.md:5 ; README.md:67 ; README_CN.md:67",
+      "note": "Snapshot line + version authority pointer added to both entry pages; all 4 previously missing shipped skills now listed.",
       "subrequirements": {
         "P3.1": {
-          "verdict": "fail",
-          "evidence": "README.md:1 ; README_CN.md:1 ; qcloud-cvm-ops/SKILL.md:19",
-          "note": "Per-skill metadata.version/last_updated exists on all 38 qcloud-*/SKILL.md files, but the entry pages README.md and README_CN.md state no version or release line at the top."
+          "verdict": "pass",
+          "evidence": "README.md:5 ; README_CN.md:5",
+          "note": "Entry pages state the snapshot date and point to qcloud-*/SKILL.md metadata.version/last_updated as the version authority."
         },
         "P3.2": {
-          "verdict": "fail",
-          "evidence": "README.md:28 ; README_CN.md:1 ; 38 (qcloud-* dirs with SKILL.md, repo tree, 2026-12-27)",
-          "note": "Translated README_CN.md carries no staleness mark or version/date line; both README.md and README_CN.md omit 4 shipped skills (qcloud-apigw-ops, qcloud-copilot, qcloud-tdmq-ops, qcloud-vpn-ops) with no staleness signal."
+          "verdict": "pass",
+          "evidence": "README.md:5 ; README_CN.md:5 ; README.md:67 ; README_CN.md:67",
+          "note": "Both READMEs carry a staleness clause (SKILL.md wins) and now list all 38 shipped skills (apigw, copilot, tdmq, vpn added)."
         }
       }
     },
     {
       "id": "P4",
-      "verdict": "unknown",
-      "evidence": "",
-      "note": "[evidence invalid after sanitization; demoted from fail] tccli help prints usage and valid choices only, no canonical docs URL; no near-miss 404 redirect config exists in the repo. The docs URL is discoverable only via README.md:117 / SKILL.md links."
+      "verdict": "pass",
+      "evidence": "scripts/run_gates.py:116 ; scripts/validate_local.py:245 ; scripts/gcl_runner.py:1618 ; python3 scripts/run_gates.py --help → rc=0",
+      "note": "Agent-invoked CLIs print the canonical repo/docs URL in --help (epilog)."
     },
     {
       "id": "P5",
@@ -78,9 +78,9 @@
     },
     {
       "id": "P6",
-      "verdict": "fail",
-      "evidence": "rg -c 'selection.rate|propensity' .github/workflows/ Makefile assets/shared/validation_commands.yaml -> rc=1 ; .github/workflows/validate-skills.yml:97 ; .github/workflows/validate-skills.yml:158",
-      "note": "Release gates cover lint, frontmatter, manifest, KPI, and an informational quality score; no selection-rate tracking or regression gate exists."
+      "verdict": "pass",
+      "evidence": "scripts/check_kpi_gates.py:332 ; scripts/check_kpi_gates.py:473 ; assets/shared/thresholds.json:8 ; .github/workflows/validate-skills.yml:196 ; docs/harness-engineering/kpi-pattern.md:55",
+      "note": "KPI#7 router top1_accuracy is the selection-rate (propensity) metric; gate fails closed below ratchet/above misdelegation ceiling/registry floor and is a blocking CI job. Now named as the propensity gate in kpi-pattern.md and the KPI#7 runbook."
     },
     {
       "id": "E1",
@@ -90,8 +90,8 @@
     },
     {
       "id": "E2",
-      "verdict": "fail",
-      "evidence": "qcloud-cvm-ops/references/cli-usage.md:39 ; tccli cvm NonExistentAction -> rc=252 ; scripts/gcl_runner.py:1604",
+      "verdict": "pass",
+      "evidence": "README.md:145 ; README.md:151 ; qcloud-skill-generator/references/cli-behavior.md:78 ; scripts/gcl_runner.py:1643",
       "note": "E2.3 and E2.5 fail.",
       "subrequirements": {
         "E2.1": {
@@ -105,9 +105,9 @@
           "note": "tccli emits structured JSON by default (documented in cli-usage.md), and gate scripts offer --json machine-readable output."
         },
         "E2.3": {
-          "verdict": "fail",
-          "evidence": "tccli cvm NonExistentAction -> rc=252 ; rg -c '252|255|exit code' docs/gcl-spec.md qcloud-cvm-ops/references/troubleshooting.md qcloud-cvm-ops/references/cli-usage.md AGENTS.md README.md -> rc=1",
-          "note": "tccli returns 252 consistently for invalid choice/flag, but no repo document lists or documents these exit codes (only 'tccli exit code captured' in qcloud-cvm-ops/references/rubric.md:89)."
+          "verdict": "pass",
+          "evidence": "README.md:145 ; qcloud-cvm-ops/references/cli-usage.md:30 ; qcloud-skill-generator/references/cli-behavior.md:78",
+          "note": "tccli exit codes documented: 0 success, 252 invalid action/choice, 255 unknown option/credential/region/config/SDK error; measured locally on tccli 3.1.211.1."
         },
         "E2.4": {
           "verdict": "pass",
@@ -115,9 +115,9 @@
           "note": "tccli help enumerates services/actions; validate_local.py --list and run_gates.py --set {ci,local,make} plus Makefile presets enumerate options and task presets; 38 skills serve as task-specific runbooks."
         },
         "E2.5": {
-          "verdict": "fail",
-          "evidence": "python3 scripts/gcl_runner.py run --help -> rc=0 ; scripts/gcl_runner.py:1603 ; scripts/gcl_runner.py:1604",
-          "note": "Help documents --root default and opt-in side-effect switches (--no-reflexion, --self-heal with warning), but --max-iter (default None) and --timeout (default 120) defaults are omitted from help."
+          "verdict": "pass",
+          "evidence": "scripts/gcl_runner.py:1643 ; scripts/gcl_runner.py:1650 ; python3 scripts/gcl_runner.py run --help → rc=0",
+          "note": "--help now states --max-iter default (per-skill SKILL_MAX_ITER / thresholds max_iterations / 3) and --timeout default 120."
         },
         "E2.6": {
           "verdict": "pass",
@@ -162,29 +162,29 @@
     },
     {
       "id": "E5",
-      "verdict": "fail",
-      "evidence": "qcloud-cvm-ops/SKILL.md:111 ; qcloud-cvm-ops/references/cli-usage.md:12 ; rg -c -i 'deprecat' scripts/*_test.py scripts/test_*.py -> rc=1",
+      "verdict": "pass",
+      "evidence": "README.md:125 ; qcloud-skill-generator/references/execution-environment.md:23 ; assets/shared/deprecated_selections.json:1 ; scripts/check_deprecated_selection.py:155 ; assets/shared/validation_commands.yaml:80",
       "note": "E5.1 and E5.2 fail; E5.3 and E5.4 skip.",
       "subrequirements": {
         "E5.1": {
-          "verdict": "fail",
-          "evidence": "qcloud-cvm-ops/SKILL.md:111 ; qcloud-cvm-ops/references/cli-usage.md:12 ; .github/workflows/validate-skills.yml:24",
-          "note": "Install commands use floating 'pip install tccli' / 'pip install tencentcloud-sdk-python-cvm'; only CI tooling pins (pytest==7.4.4, ruff 0.11.8) are pinned, so install commands do not pin a current version."
+          "verdict": "pass",
+          "evidence": "README.md:125 ; qcloud-skill-generator/references/execution-environment.md:23",
+          "note": "Canonical install commands pinned to current stable releases (tccli==3.1.229.1, tencentcloud-sdk-python==3.1.234, product modules pinned) with a bump-together note."
         },
         "E5.2": {
-          "verdict": "fail",
-          "evidence": "rg -c -i 'deprecat' scripts/*_test.py scripts/test_*.py -> rc=1 ; qcloud-skill-generator/SKILL.md:547",
-          "note": "No test or lint rule fails on deprecated API selection; SKILL.md:547 only asks human reviewers to flag deprecations."
+          "verdict": "pass",
+          "evidence": "scripts/check_deprecated_selection.py:155 ; assets/shared/deprecated_selections.json:1 ; scripts/check_deprecated_selection_test.py:1",
+          "note": "Gate + negative/positive tests; wired in manifest runs_in [ci, local, make]."
         },
         "E5.3": {
           "verdict": "skip",
-          "evidence": "`rg -c -i 'version selector|@latest' docs/ README.md README_CN.md -> rc=1`",
-          "note": "skip condition: 'The product has no versioned docs.' No version selector or @latest versioning exists."
+          "evidence": "rg -c -i 'version selector|@latest' docs/ README.md README_CN.md -> rc=1",
+          "note": "skip condition: 'The product has no versioned docs.'"
         },
         "E5.4": {
-          "verdict": "skip",
-          "evidence": "`rg -c -i 'deprecated api|deprecated page' docs/ qcloud-*/SKILL.md -> rc=1` ; docs/architecture/README.md:75",
-          "note": "skip condition: 'No deprecated surface.' No deprecated API or page is documented; deprecated ADRs link their replacement per docs/architecture/README.md:75."
+          "verdict": "pass",
+          "evidence": "assets/shared/deprecated_selections.json:1 ; scripts/check_deprecated_selection.py:1",
+          "note": "Deprecated selections carry replacement + note (docker→containerd, CPUUseRate→CPUUsage) and the gate prints the replacement."
         }
       }
     },
@@ -220,9 +220,9 @@
     },
     {
       "id": "C2",
-      "verdict": "fail",
-      "evidence": "qcloud-cvm-ops/SKILL.md:119 ; tccli cvm DescribeInstances help -> rc=0 ; tccli cvm DescribeInstances --Region ap-guangzhou -> rc=255 ; 652 (tccli --Region lines in 116 .md files, repo tree, 2026-12-27); qcloud-cvm-ops/references/api-sdk-usage.md:23; rg -n \"^import os\" qcloud-cvm-ops/references/api-sdk-usage.md -> rc=1",
-      "note": "Documented CLI example fails as written: tccli's valid option is --region; --Region returns rc=255. SDK setup example also uses os.environ.get without import os."
+      "verdict": "pass",
+      "evidence": "scripts/check_doc_cli_flags.py:111 ; scripts/check_markdown_python.py:146 ; python3 scripts/check_doc_cli_flags.py → rc=0 ; python3 scripts/check_markdown_python.py --root . → rc=0",
+      "note": "All operative docs swept: --Region→--region (0 remaining outside excluded dirty agsx), all SDK python fences import os; regression gates now enforce both."
     },
     {
       "id": "C3",
@@ -473,9 +473,9 @@
     },
     {
       "id": "K2",
-      "verdict": "fail",
-      "evidence": "docs/evidence-kernel-schema.json:46 ; docs/evidence-kernel-schema.json:55 ; scripts/gcl_runner.py:1093 ; scripts/gcl_runner.py:1114 ; qcloud-copilot/copilot/usage_stats.py:54 ; qcloud-copilot/copilot/summary_aggregator.py:220 ; rg -n 'usage_stats\\(' --glob '!*test*' . -> qcloud-copilot/copilot/usage_stats.py:54 only; rg -n 'aggregate_finops_summary' --glob '!*test*' . -> qcloud-copilot/copilot/summary_aggregator.py:8,230 only; rg -c 'approval|approver|human' audit-results/evidence-local.jsonl -> rc=1",
-      "note": "Tokens and wall-clock are defined/reported (cost.tokens, budgets.wall_clock_ms, p95_ms aggregation), but request count and human interventions are not reported as task cost: schema has no requests/human-intervention cost fields, usage_stats/aggregate_finops_summary have no non-test callers, and 550 evidence records contain no approval/approver/human fields."
+      "verdict": "pass",
+      "evidence": "docs/evidence-kernel-schema.json:61 ; docs/evidence-kernel-schema.json:63 ; scripts/gcl_runner.py:1074 ; scripts/aggregate_kpi.py:26",
+      "note": "Task-cost 4-tuple defined/reported: tokens, requests, wall_clock_ms, human_interventions (schema optional fields + gcl_runner emit + aggregate_kpi task_cost)."
     },
     {
       "id": "K3",

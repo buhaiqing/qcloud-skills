@@ -12,6 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "aggregate_kpi.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import aggregate_kpi
 
 
 class AggregateKpiTest(unittest.TestCase):
@@ -129,8 +132,44 @@ class AggregateKpiTest(unittest.TestCase):
         finally:
             Path(tmp).unlink(missing_ok=True)
 
+    def test_task_cost_reported(self) -> None:
+        # K2: aggregate() must expose the task-cost 4-tuple. Fields absent from
+        # the records stay null (never fabricated as 0); real values are summed.
+        old = {
+            "skill": "s", "run_id": "r", "phase": "production", "intent": "i",
+            "router_decision": {"top1_skill": "s", "candidates": ["s"],
+                                "misdelegated": False, "fell_back": False},
+            "trace": {}, "golden_ref": None, "fixture_ref": None,
+            "safety": {"destructive": False, "token": None, "token_bound": False,
+                       "plan_hash": None, "leak_checked": True},
+            "provenance": {"source": "gcl_runner", "tool": "tccli",
+                           "captured_at": "2026-07-28T00:00:00Z"},
+            "budgets": {"context_tokens": 1, "tool_calls": 1, "wall_clock_ms": 1},
+            "cost": {"tokens": 10, "usd": None},
+            "scores": {"correctness": 1, "safety": 1, "idempotency": 1,
+                       "traceability": 1, "spec_compliance": 1},
+        }
+        cost = aggregate_kpi.aggregate([old])["task_cost"]
+        self.assertIsNone(cost["requests"])
+        self.assertIsNone(cost["wall_clock_ms"])
+        self.assertIsNone(cost["human_interventions"])
         self.assertEqual(cost["records"], 1)
         self.assertEqual(cost["requests_records"], 0)
+
+        new = dict(old)
+        new["cost"] = {"tokens": 5, "usd": None, "requests": 2,
+                       "wall_clock_ms": 300, "human_interventions": 1}
+        other = dict(new)
+        other["cost"] = {"tokens": 7, "usd": None, "requests": 3,
+                         "wall_clock_ms": 100, "human_interventions": 0}
+        cost = aggregate_kpi.aggregate([new, other])["task_cost"]
+        self.assertEqual(cost["tokens"], 12)
+        self.assertEqual(cost["requests"], 5)
+        self.assertEqual(cost["wall_clock_ms"], 400)
+        self.assertEqual(cost["human_interventions"], 1)
+        # Same nearest-rank index the existing kpi.p95_ms uses.
+        self.assertEqual(cost["wall_clock_ms_p95"], 100)
+
 
 if __name__ == "__main__":
     unittest.main()

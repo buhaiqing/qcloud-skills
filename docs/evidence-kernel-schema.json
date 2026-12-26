@@ -57,7 +57,10 @@
       "required": ["tokens", "usd"],
       "properties": {
         "tokens": {"type": ["integer", "null"], "description": "Total tokens; null when unavailable (never fabricated as 0)."},
-        "usd": {"type": ["number", "null"]}
+        "usd": {"type": ["number", "null"]},
+        "requests": {"type": ["integer", "null"], "description": "Agent/model requests (GCL iterations) spent on the task; null when unknown."},
+        "wall_clock_ms": {"type": ["integer", "null"], "description": "Task wall-clock duration in milliseconds; null when unknown."},
+        "human_interventions": {"type": ["integer", "null"], "description": "Human interventions (confirmations/escalations) during the task; null when unknown."}
       }
     },
     "scores": {

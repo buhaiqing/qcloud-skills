@@ -152,13 +152,13 @@ This skill enables you to deploy, configure, troubleshoot, and monitor Tencent C
 
 ### Verify Setup
 ```bash
-tccli es DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 5
+tccli es DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 5
 ```
 
 ### Your First Command
 ```bash
 # List ES clusters in current region
-tccli es DescribeInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 10
+tccli es DescribeInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 10
 ```
 
 ### Next Steps
@@ -334,7 +334,7 @@ See [execution-flows.md](references/execution-flows.md) §9 for CLI and SDK comm
 
 4. **Verify Configuration**:
    ```bash
-   tccli es DescribeInstances --Region "{{env.TENCENTCLOUD_REGION}}" --Limit 5
+   tccli es DescribeInstances --region "{{env.TENCENTCLOUD_REGION}}" --Limit 5
    ```
 
 ---

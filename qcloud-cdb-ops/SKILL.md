@@ -155,8 +155,8 @@ TencentDB for MySQL (CDB) on Tencent Cloud provides a stable, reliable, and elas
 |------|--------|
 | Env | `export TENCENTCLOUD_SECRET_ID=... TENCENTCLOUD_SECRET_KEY=... TENCENTCLOUD_REGION=...` |
 | Setup | `pip install tccli` (CLI) or `pip install tencentcloud-sdk-python-cdb` (SDK fallback) |
-| Verify | `tccli cdb DescribeDBInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 5` |
-| First | `tccli cdb DescribeDBInstances --Region {{env.TENCENTCLOUD_REGION}} --Limit 10` |
+| Verify | `tccli cdb DescribeDBInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 5` |
+| First | `tccli cdb DescribeDBInstances --region {{env.TENCENTCLOUD_REGION}} --Limit 10` |
 
 See [Core Concepts](references/core-concepts.md) → [Execution Flows](#execution-flows) → [Troubleshooting](references/troubleshooting.md).
 

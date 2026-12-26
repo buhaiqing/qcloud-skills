@@ -116,14 +116,14 @@ tccli cdb DescribeDBInstanceSpecs | python3 -c "import sys,json;d=json.load(sys.
 CDB is available in all Tencent Cloud regions. Query available zones dynamically:
 
 ```bash
-tccli cdb DescribeDBInstanceSpecs --Region "ap-guangzhou"
+tccli cdb DescribeDBInstanceSpecs --region "ap-guangzhou"
 # The Region flag controls which regional specs are returned
 ```
 
 To list all regions and zone counts:
 ```bash
 tccli cam DescribeRegions --Product "cdb"
-tccli cam DescribeZones --Region "ap-guangzhou"
+tccli cam DescribeZones --region "ap-guangzhou"
 ```
 
 ---

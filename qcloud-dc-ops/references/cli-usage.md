@@ -22,10 +22,10 @@
 
 ```bash
 # List available access points
-tccli dc DescribeAccessPoints --Region ap-guangzhou
+tccli dc DescribeAccessPoints --region ap-guangzhou
 
 # List all dedicated connections
-tccli dc DescribeDirectConnects --Region ap-guangzhou
+tccli dc DescribeDirectConnects --region ap-guangzhou
 
 # Filter by DC name
 tccli dc DescribeDirectConnects \
@@ -53,7 +53,7 @@ tccli dc DescribeDirectConnects \
 ```bash
 # Create a redundant (backup) tunnel with BFD/NQA health check
 tccli dc CreateDirectConnectTunnel \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --DirectConnectId "dc-backup-xxx" --DirectConnectTunnelName "backup" \
   --DirectConnectGatewayId "dcg-xxx" --NetworkType VPC \
   --Bandwidth 100 --BfdEnable 1 --NqaEnable 1
@@ -68,7 +68,7 @@ tccli dc DescribeDirectConnectTunnelExtra --DirectConnectTunnelId "dct-xxx"
 
 # Attach DC to CCN for multi-cloud / multi-region reach
 tccli dc CreateCloudAttachService \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Data '{"CcasType":"CCN","ProviderName":"tencent","DirectConnectGatewayId":"dcg-xxx","CcnId":"ccn-xxx"}'
 ```
 

@@ -37,7 +37,7 @@ export TENCENTCLOUD_REGION="ap-guangzhou"
 
 ```bash
 # InstanceId list as JSON array
-tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxx"]' --Region ap-guangzhou
+tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxx"]' --region ap-guangzhou
 
 # Filter parameters as JSON object
 tccli ckafka DescribeTopic --InstanceId "ckafka-xxx" --SearchWord "test-topic"
@@ -74,16 +74,16 @@ tccli ckafka ModifyPartitionReassign \
 
 ```bash
 # List all instances
-tccli ckafka DescribeInstances --Region ap-guangzhou --Offset 0 --Limit 20
+tccli ckafka DescribeInstances --region ap-guangzhou --Offset 0 --Limit 20
 
 # Filter by instance ID
-tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --Region ap-guangzhou
+tccli ckafka DescribeInstances --InstanceIdList '["ckafka-xxxxxx"]' --region ap-guangzhou
 
 # Filter by instance name
-tccli ckafka DescribeInstances --SearchWord "production" --Region ap-guangzhou
+tccli ckafka DescribeInstances --SearchWord "production" --region ap-guangzhou
 
 # Filter by status
-tccli ckafka DescribeInstances --Status '[1]' --Region ap-guangzhou
+tccli ckafka DescribeInstances --Status '[1]' --region ap-guangzhou
 
 # Response
 # {
@@ -115,7 +115,7 @@ tccli ckafka DescribeInstances --Status '[1]' --Region ap-guangzhou
 ```bash
 # Minimal create (prepaid)
 tccli ckafka CreateInstancePost \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceName "test-kafka" \
   --ZoneId 100003 \
   --VpcId "vpc-xxxxxx" \
@@ -129,7 +129,7 @@ tccli ckafka CreateInstancePost \
 
 # With specifications
 tccli ckafka CreateInstancePost \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceName "production-kafka" \
   --ZoneId 100003 \
   --VpcId "vpc-xxxxxx" \
@@ -154,7 +154,7 @@ tccli ckafka CreateInstancePost \
 ```bash
 # Hourly billing (postpaid)
 tccli ckafka CreateInstancePre \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InstanceName "dev-kafka" \
   --ZoneId 100003 \
   --VpcId "vpc-xxxxxx" \

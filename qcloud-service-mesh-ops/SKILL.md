@@ -128,14 +128,14 @@ Enables you to create and manage Tencent Cloud Service Mesh (TCM) — configure 
 
 ### Verify Setup
 ```bash
-tccli tcm DescribeMeshList --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tcm DescribeMeshList --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # Create a service mesh
 tccli tcm CreateMesh \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --MeshName "my-mesh" \
   --MeshVersion "1.18.1-istio"
 ```
@@ -183,7 +183,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 
 ```bash
 tccli tcm CreateMesh \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --MeshName "{{user.mesh_name}}" \
   --MeshVersion "1.18.1-istio"
 ```
@@ -220,7 +220,7 @@ tccli tcm CreateMesh \
 
 ```bash
 tccli tcm LinkClusterList \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --MeshId "{{output.mesh_id}}" \
   --ClusterList '["{{user.cluster_id}}"]'
 ```
@@ -280,13 +280,13 @@ kubectl get pods -n {{user.namespace}} -o jsonpath='{.items[*].spec.containers[*
 ```bash
 # 1. Unlink all clusters first
 tccli tcm UnlinkCluster \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --MeshId "{{output.mesh_id}}" \
   --ClusterId "{{user.cluster_id}}"
 
 # 2. Delete mesh
 tccli tcm DeleteMesh \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --MeshId "{{output.mesh_id}}"
 ```
 
@@ -385,7 +385,7 @@ export TENCENTCLOUD_REGION="ap-guangzhou"
 3. **Verify:**
 
 ```bash
-tccli tcm DescribeMeshList --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli tcm DescribeMeshList --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ## Reference Directory

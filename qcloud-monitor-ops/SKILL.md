@@ -185,13 +185,13 @@ Configure alarms, query metrics, manage dashboards, and troubleshoot monitoring 
 
 ### Verify Setup
 ```bash
-tccli monitor DescribeAllNamespaces --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli monitor DescribeAllNamespaces --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # List alarm policies
-tccli monitor DescribeAlarmPolicies --Region {{env.TENCENTCLOUD_REGION}}
+tccli monitor DescribeAlarmPolicies --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ## Capabilities at a Glance
@@ -224,7 +224,7 @@ tccli monitor DescribeAlarmPolicies --Region {{env.TENCENTCLOUD_REGION}}
 
 ```bash
 tccli monitor CreateAlarmPolicy \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Module "monitor" \
   --PolicyName "{{user.policy_name}}" \
   --Namespace "{{user.namespace}}" \
@@ -256,7 +256,7 @@ tccli monitor CreateAlarmPolicy \
 
 ```bash
 tccli monitor DeleteAlarmPolicy \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --Module "monitor" \
   --PolicyIds "[\"{{user.policy_id}}\"]"
 ```

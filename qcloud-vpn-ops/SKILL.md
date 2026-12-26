@@ -184,14 +184,14 @@ Enables you to plan, deploy, and operate VPN Gateway + IPSec VPN Connection / SS
 
 ### Verify Setup
 ```bash
-tccli vpc DescribeVpnGateways --Region "{{env.TENCENTCLOUD_REGION}}"
+tccli vpc DescribeVpnGateways --region "{{env.TENCENTCLOUD_REGION}}"
 ```
 
 ### Your First Command
 ```bash
 # Create a VPN Gateway (IPSec)
 tccli vpc CreateVpnGateway \
-  --Region "{{env.TENCENTCLOUD_REGION}}" \
+  --region "{{env.TENCENTCLOUD_REGION}}" \
   --VpcId "vpc-xxx" \
   --VpnGatewayName "to-dc-1" \
   --Bandwidth 10 \

@@ -13,7 +13,7 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 | tccli installed | `tccli --version` | Version printed | Offer install/upgrade; fallback SDK |
 | AGS support | `tccli ags help` | Shows ags actions (v2025-09-20) | Report evidence; ask confirmation; `python3 -m pip install --upgrade tccli`; re-verify; fallback SDK |
 | Credentials | `test -n "$TENCENTCLOUD_SECRET_ID" && test -n "$TENCENTCLOUD_SECRET_KEY"` | Non-empty | HALT; configure env |
-| Region | `TENCENTCLOUD_REGION` or `--Region` | Valid region (default ap-guangzhou) | Suggest valid region |
+| Region | `TENCENTCLOUD_REGION` or `--region` | Valid region (default ap-guangzhou) | Suggest valid region |
 
 ---
 
@@ -31,7 +31,7 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags AcquireDeploymentToken --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags AcquireDeploymentToken --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --DeploymentId "{{user.deploymentId}}"
 ```
 
@@ -68,7 +68,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § AcquireDeploymentToken.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags AppendEvent --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags AppendEvent --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --UserId "{{user.userId}}" \
   --SessionId "{{user.sessionId}}" \
@@ -107,7 +107,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § AppendEvent.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateDeployment --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateDeployment --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --DeploymentName "{{user.deploymentName}}"
 ```
 
@@ -144,7 +144,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateDeployment.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateSession --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateSession --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --UserId "{{user.userId}}"
 ```
@@ -181,7 +181,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateSession.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateSessionSpace --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateSessionSpace --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Name "{{user.name}}"
 ```
 
@@ -220,7 +220,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateSessionSpace.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteDeployment --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteDeployment --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --DeploymentId "{{user.deploymentId}}"
 ```
 
@@ -259,7 +259,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteDeployment.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteSession --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteSession --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --UserId "{{user.userId}}" \
   --SessionId "{{user.sessionId}}"
@@ -300,7 +300,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteSession.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteSessionSpace --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteSessionSpace --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}"
 ```
 
@@ -339,7 +339,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DeleteSessionSpace.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeDeployment --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeDeployment --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --DeploymentId "{{user.deploymentId}}"
 ```
 
@@ -376,7 +376,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeDeployment.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeDeploymentList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeDeploymentList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -413,7 +413,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeDeploymentList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeEventCenterEvents --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeEventCenterEvents --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -450,7 +450,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeEventCenterEvents.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeEvents --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeEvents --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --UserId "{{user.userId}}" \
   --SessionId "{{user.sessionId}}" \
@@ -490,7 +490,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeEvents.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeQuotaOverview --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeQuotaOverview --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -527,7 +527,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeQuotaOverview.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSession --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeSession --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --UserId "{{user.userId}}" \
   --SessionId "{{user.sessionId}}"
@@ -566,7 +566,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSession.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSessionSpace --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeSessionSpace --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}"
 ```
 
@@ -603,7 +603,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSessionSpace.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSessionSpaces --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeSessionSpaces --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -640,7 +640,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSessionSpaces.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSessions --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeSessions --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --Limit 20 --Offset 0
 ```
@@ -679,7 +679,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSessions.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags ModifyDeployment --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags ModifyDeployment --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --DeploymentId "{{user.deploymentId}}"
 ```
 
@@ -717,7 +717,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § ModifyDeployment.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags ModifySession --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags ModifySession --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --UserId "{{user.userId}}" \
   --SessionId "{{user.sessionId}}"
@@ -756,7 +756,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § ModifySession.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags ModifySessionSpace --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags ModifySessionSpace --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SpaceId "{{user.spaceId}}" \
   --Name "{{user.name}}"
 ```

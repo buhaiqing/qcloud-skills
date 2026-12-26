@@ -33,7 +33,7 @@ ES-specific error codes, diagnostic steps, and recovery patterns for Tencent Clo
 ### Step 1: Check Cluster Exists
 
 ```bash
-tccli es DescribeInstances --InstanceIds '["es-xxxxxx"]' --Region ap-guangzhou
+tccli es DescribeInstances --InstanceIds '["es-xxxxxx"]' --region ap-guangzhou
 ```
 
 - If `TotalCount: 0` → Cluster not found or wrong InstanceId
@@ -152,7 +152,7 @@ tccli es DescribeInstances --InstanceIds '["es-xxxxxx"]' | python3 -c "import sy
 tccli es DescribeInstances --Limit 1
 
 # Verify zone resources
-tccli es DescribeInstances --Region ap-guangzhou
+tccli es DescribeInstances --region ap-guangzhou
 ```
 
 **Solutions:**

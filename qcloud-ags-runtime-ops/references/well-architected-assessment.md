@@ -173,8 +173,8 @@ For each pillar, score 0-3 (0=missing, 1=partial, 2=mostly, 3=fully). Total / 75
   ],
   "trace": {
     "commands": [
-      "tccli ags DescribeDeploymentList --Region ap-guangzhou --Limit 20 --Offset 0",
-      "tccli ags DescribeQuotaOverview --Region ap-guangzhou"
+      "tccli ags DescribeDeploymentList --region ap-guangzhou --Limit 20 --Offset 0",
+      "tccli ags DescribeQuotaOverview --region ap-guangzhou"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

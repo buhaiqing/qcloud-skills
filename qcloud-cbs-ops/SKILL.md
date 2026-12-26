@@ -173,7 +173,7 @@ See [`references/core-concepts.md`](references/core-concepts.md) §3 for full st
 
 ```bash
 # Verify
-tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --Limit 1
+tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --Limit 1
 ```
 
 **Next:** [Core Concepts](references/core-concepts.md) → [Operations](#execution-flows) → [Troubleshooting](references/troubleshooting.md)
@@ -215,7 +215,7 @@ Every operation: **Pre-flight → Execute (CLI and SDK) → Validate → Recover
 |-------|--------|----------|------------|
 | CLI install | `tccli version` | Exit 0 | Install: `pip install tccli` |
 | Credentials | Check `TENCENTCLOUD_SECRET_ID/KEY` env | Non-empty | HALT; configure env |
-| Region | `tccli cbs DescribeDisks --Region {{env.TENCENTCLOUD_REGION}} --Limit 1` | Valid response | HALT; set valid region |
+| Region | `tccli cbs DescribeDisks --region {{env.TENCENTCLOUD_REGION}} --Limit 1` | Valid response | HALT; set valid region |
 | Zone valid | `tccli cbs DescribeDisks --Filters '[{"Name":"zone","Values":["{{user.zone}}"]}]'` | Zone in region | HALT; use valid zone |
 | Disk quota | `tccli cbs DescribeDiskConfigQuota --InquiryType INQUIRY_CBS_CONFIG` | Quota available | HALT; raise quota |
 

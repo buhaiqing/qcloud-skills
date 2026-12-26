@@ -18,6 +18,7 @@ from tencentcloud.tcop import tcop_client, models  # adjust module name as neede
 All TCOP operations follow this pattern:
 
 ```python
+import os
 def call_tcop_api(action_name, request_obj):
     try:
         cred = credential.Credential(
@@ -39,6 +40,7 @@ def call_tcop_api(action_name, request_obj):
 ## 1. Cost Analysis
 
 ```python
+import os
 def describe_cost_analysis():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -58,6 +60,7 @@ def describe_cost_analysis():
 ## 2. Right-Sizing Recommendations
 
 ```python
+import os
 def describe_rightsizing():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -77,6 +80,7 @@ def describe_rightsizing():
 ## 3. Idle Resource Detection
 
 ```python
+import os
 def describe_idle_resources():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -96,6 +100,7 @@ def describe_idle_resources():
 ## 4. Savings Plan Coverage Analysis
 
 ```python
+import os
 def describe_savings_plan_coverage():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -114,6 +119,7 @@ def describe_savings_plan_coverage():
 ## 5. Waste Analysis
 
 ```python
+import os
 def describe_waste_analysis():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -131,6 +137,7 @@ def describe_waste_analysis():
 ## 6. Architecture Assessment
 
 ```python
+import os
 def describe_architecture_assessment():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),
@@ -149,6 +156,7 @@ def describe_architecture_assessment():
 ## 7. Generate Optimization Report
 
 ```python
+import os
 def generate_optimization_report():
     cred = credential.Credential(
         os.environ.get("TENCENTCLOUD_SECRET_ID"),

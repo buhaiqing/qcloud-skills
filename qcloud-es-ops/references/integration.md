@@ -25,7 +25,7 @@ Cloud Shell is a browser-based shell environment provided by Tencent Cloud:
 - **Pre-installed**: `tccli`, `tencentcloud-sdk-python`, common tools
 - **Pre-authenticated**: Uses console login credentials automatically
 - **Persistent storage**: 10GB persistent disk for scripts
-- **Multi-region**: Switch regions with `--Region` flag
+- **Multi-region**: Switch regions with `--region` flag
 - **Free**: No additional cost (within quota)
 
 ### Access Cloud Shell
@@ -42,7 +42,7 @@ Cloud Shell is a browser-based shell environment provided by Tencent Cloud:
 │  ┌─────────────────────────────────────────────────────────────┐ │
 │  │  Cloud Shell Terminal                                        │ │
 │  │  ┌────────────────────────────────────────────────────────┐  │ │
-│  │  │ $ tccli es DescribeInstances --Region ap-guangzhou     │  │ │
+│  │  │ $ tccli es DescribeInstances --region ap-guangzhou     │  │ │
 │  │  │ Response: {...}                                        │  │ │
 │  │  │                                                         │  │ │
 │  │  │ Features:                                               │  │ │
@@ -67,7 +67,7 @@ tccli version
 python3 -c "from tencentcloud.es.v20180416 import es_client, models; print('ES SDK OK')"
 
 # List ES clusters
-tccli es DescribeInstances --Region ap-guangzhou --Limit 10
+tccli es DescribeInstances --region ap-guangzhou --Limit 10
 
 # Save scripts
 mkdir -p /data/scripts
@@ -107,7 +107,7 @@ export TENCENTCLOUD_SECRET_KEY="xxxxx"
 export TENCENTCLOUD_REGION="ap-guangzhou"
 
 # Quick test
-tccli es DescribeInstances --Region ap-guangzhou --Limit 5
+tccli es DescribeInstances --region ap-guangzhou --Limit 5
 ```
 
 ---
@@ -161,7 +161,7 @@ test_connection()
 
 # 2. Create ES cluster in verified VPC
 tccli es CreateInstance \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Zone ap-guangzhou-3 \
   --VpcId "vpc-xxxxxx" \
   --SubnetId "subnet-xxxxxx" \
@@ -224,7 +224,7 @@ jobs:
           export TENCENTCLOUD_SECRET_ID=${{ secrets.TENCENTCLOUD_SECRET_ID }}
           export TENCENTCLOUD_SECRET_KEY=${{ secrets.TENCENTCLOUD_SECRET_KEY }}
           tccli es DescribeInstances \
-            --Region ap-guangzhou \
+            --region ap-guangzhou \
             --InstanceIds '["es-xxxxxx"]' | python3 -c "
 import sys,json
 d=json.load(sys.stdin)

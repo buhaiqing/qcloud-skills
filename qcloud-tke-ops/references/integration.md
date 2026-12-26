@@ -58,7 +58,7 @@ tccli configure
 # Enter: SecretId, SecretKey, Region, output format (json)
 
 # Verify
-tccli tke DescribeClusters --Region ap-guangzhou --Offset 0 --Limit 1
+tccli tke DescribeClusters --region ap-guangzhou --Offset 0 --Limit 1
 ```
 
 ## Cross-Skill Delegation Matrix
@@ -160,7 +160,7 @@ kubectl get nodes
 ```bash
 #!/bin/bash
 # Daily node pool health check script
-for CLUSTER in $(tccli tke DescribeClusters --Region ap-guangzhou | jq -r '.Response.Clusters[].ClusterId'); do
+for CLUSTER in $(tccli tke DescribeClusters --region ap-guangzhou | jq -r '.Response.Clusters[].ClusterId'); do
   echo "=== Cluster: $CLUSTER ==="
   tccli tke DescribeClusterAsGroups --ClusterId "$CLUSTER" | jq '.Response.NodePoolSet[] | {
     node_pool: .NodePoolId,

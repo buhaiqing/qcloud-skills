@@ -32,12 +32,12 @@ Each rule is identified by a unique ID (e.g., `SEC-001`) for cross-referencing w
 **CLI execution**:
 ```bash
 # Stuck pending instances
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   --Filters '[{"Name":"instance-status","Values":["PENDING"]}]' \
   | jq '.Response.InstanceSet[] | {InstanceId, InstanceName, CreatedTime}'
 
 # Stopped production instances (older than 24h)
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   --Filters '[{"Name":"instance-status","Values":["STOPPED"]}]' \
   | jq '.Response.InstanceSet[] | select(.CreatedTime < "'$(date -d '-1 day' +'%Y-%m-%dT%H:%M:%S+08:00')'") | {InstanceId, InstanceName, CreatedTime}'
 ```
@@ -61,9 +61,9 @@ tccli cvm DescribeInstances --Region ap-guangzhou \
 **Iterate all security groups**:
 ```bash
 #!/bin/bash
-for SG in $(tccli vpc DescribeSecurityGroups --Region ap-guangzhou | jq -r '.Response.SecurityGroupSet[].SecurityGroupId'); do
+for SG in $(tccli vpc DescribeSecurityGroups --region ap-guangzhou | jq -r '.Response.SecurityGroupSet[].SecurityGroupId'); do
   echo "=== $SG ==="
-  tccli vpc DescribeSecurityGroupPolicies --Region ap-guangzhou --SecurityGroupId $SG \
+  tccli vpc DescribeSecurityGroupPolicies --region ap-guangzhou --SecurityGroupId $SG \
     | jq '.Response.Inbound[] | select(.CidrBlock=="0.0.0.0/0") | {PortRange, CidrBlock}'
 done
 ```
@@ -79,17 +79,17 @@ done
 | `NET-003` | Elastic IP | MEDIUM | `DescribeAddresses \| jq '.Response.AddressSet[] \| select(.InstanceId==null) \| {AddressId, AddressIp}'` | No unassociated EIPs | Release unassigned EIPs (cost saving) |
 | `NET-004` | Subnet tier | MEDIUM | `DescribeInstances \| jq '.Response.InstanceSet[].VirtualPrivateCloud.SubnetId' \| sort \| uniq -c` | Subnet per tier (web/app/db) | Reorganize subnet architecture |
 | `NET-005` | NAT | HIGH | Check VPC route table for NAT Gateway | Private subnets have NAT egress | Configure NAT Gateway for private subnets |
-| `NET-006` | ACL | LOW | `DescribeNetworkAcls --Region ap-guangzhou` | Network ACLs configured per subnet | Add ACLs as defense-in-depth layer |
+| `NET-006` | ACL | LOW | `DescribeNetworkAcls --region ap-guangzhou` | Network ACLs configured per subnet | Add ACLs as defense-in-depth layer |
 | `NET-007` | Peering | MEDIUM | `DescribeVpcPeeringConnections \| jq '.PeeringConnectionSet[]'` | Peering connections documented | Audit cross-VPC traffic |
 
 **CLI execution**:
 ```bash
 # Basic Network instances (CRITICAL)
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   | jq '.Response.InstanceSet[] | select(.VirtualPrivateCloud==null) | {InstanceId, InstanceName}'
 
 # Unassociated EIPs (cost waste)
-tccli vpc DescribeAddresses --Region ap-guangzhou \
+tccli vpc DescribeAddresses --region ap-guangzhou \
   | jq '.Response.AddressSet[] | select(.InstanceId==null) | {AddressId, AddressIp}'
 ```
 
@@ -111,7 +111,7 @@ tccli vpc DescribeAddresses --Region ap-guangzhou \
 **CLI execution**:
 ```bash
 # Instances without SSH key
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   | jq '.Response.InstanceSet[] | select(.LoginSettings.KeyIds==null or .LoginSettings.KeyIds==[]) | {InstanceId, InstanceName}'
 
 # Secret key age
@@ -136,12 +136,12 @@ tccli cam DescribeSecretKeyList --TargetUin "{{user.account_id}}" \
 **CLI execution**:
 ```bash
 # Unattached disks
-tccli cbs DescribeDisks --Region ap-guangzhou \
+tccli cbs DescribeDisks --region ap-guangzhou \
   --Filters '[{"Name":"disk-state","Values":["UNATTACHED"]}]' \
   | jq '.Response.DiskSet[] | {DiskId, DiskSize, CreateTime}'
 
 # Disk type distribution
-tccli cbs DescribeDisks --Region ap-guangzhou \
+tccli cbs DescribeDisks --region ap-guangzhou \
   | jq '[.Response.DiskSet[].DiskType] | group_by(.) | map({type: .[0], count: length})'
 ```
 
@@ -162,11 +162,11 @@ tccli cbs DescribeDisks --Region ap-guangzhou \
 **CLI execution**:
 ```bash
 # Snapshot policy coverage
-tccli cbs DescribeDisks --Region ap-guangzhou \
+tccli cbs DescribeDisks --region ap-guangzhou \
   | jq '.Response.DiskSet[] | {DiskId, AttachedInstanceId, SnapshotCount: (.SnapshotCount // 0)}'
 
 # Custom images
-tccli cvm DescribeImages --Region ap-guangzhou \
+tccli cvm DescribeImages --region ap-guangzhou \
   --Filters '[{"Name":"image-type","Values":["PRIVATE_IMAGE"]}]' \
   | jq '.Response.ImageSet[] | {ImageId, ImageName, ImageSize}'
 ```
@@ -189,7 +189,7 @@ tccli cvm DescribeImages --Region ap-guangzhou \
 **CLI execution**:
 ```bash
 # Charge type distribution
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   | jq '[.Response.InstanceSet[].InstanceChargeType] | group_by(.) | map({type: .[0], count: length})'
 
 # Daily CPU avg for right-sizing
@@ -224,11 +224,11 @@ tccli monitor GetMonitorData \
 **CLI execution**:
 ```bash
 # Untagged instances
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   | jq '.Response.InstanceSet[] | select(.Tags==null or .Tags==[]) | {InstanceId, InstanceName}'
 
 # Environment tag coverage
-tccli cvm DescribeInstances --Region ap-guangzhou \
+tccli cvm DescribeInstances --region ap-guangzhou \
   | jq '[.Response.InstanceSet[].Tags[] | select(.Key=="Environment").Value] | group_by(.) | map({env: .[0], count: length})'
 ```
 
@@ -282,18 +282,18 @@ Before any `RunInstances`, `TerminateInstances`, or `ModifySecurityGroupPolicies
 echo "=== Pre-Deployment Audit ==="
 
 # 1. Check quota
-tccli cvm DescribeInstances --Limit 0 --Region ap-guangzhou | jq '.Response.TotalCount'
+tccli cvm DescribeInstances --Limit 0 --region ap-guangzhou | jq '.Response.TotalCount'
 
 # 2. Validate security group (no 0.0.0.0/0 for SSH)
-tccli vpc DescribeSecurityGroupPolicies --Region ap-guangzhou --SecurityGroupId sg-xxx \
+tccli vpc DescribeSecurityGroupPolicies --region ap-guangzhou --SecurityGroupId sg-xxx \
   | jq '.Inbound[] | select(.CidrBlock=="0.0.0.0/0" and (.PortRange|contains("22")))' \
   && echo "⚠️ WARNING: SSH is public!"
 
 # 3. Check disk quota
-tccli cbs DescribeDisks --Region ap-guangzhou --Limit 0 | jq '.Response.TotalCount'
+tccli cbs DescribeDisks --region ap-guangzhou --Limit 0 | jq '.Response.TotalCount'
 
 # 4. Verify VPC and subnet
-tccli vpc DescribeSubnets --Region ap-guangzhou --SubnetIds '["subnet-xxx"]' | jq '.Response.SubnetSet[0].AvailableIpAddressCount'
+tccli vpc DescribeSubnets --region ap-guangzhou --SubnetIds '["subnet-xxx"]' | jq '.Response.SubnetSet[0].AvailableIpAddressCount'
 ```
 
 ---
@@ -365,12 +365,12 @@ echo ""
 echo "## 1. Instance Lifecycle"
 echo ""
 echo "### Pending instances"
-tccli cvm DescribeInstances --Region $REGION \
+tccli cvm DescribeInstances --region $REGION \
   --Filters '[{"Name":"instance-status","Values":["PENDING"]}]' \
   | jq '.Response.InstanceSet[] | {InstanceId, InstanceName, CreatedTime}' || echo "None"
 echo ""
 echo "### Stopped instances > 24h"
-tccli cvm DescribeInstances --Region $REGION \
+tccli cvm DescribeInstances --region $REGION \
   --Filters '[{"Name":"instance-status","Values":["STOPPED"]}]' \
   | jq '.Response.InstanceSet[] | select(.CreatedTime < "'$(date -d '-1 day' +'%Y-%m-%dT%H:%M:%S+08:00')'") | {InstanceId, InstanceName, CreatedTime}' || echo "None"
 echo ""
@@ -378,9 +378,9 @@ echo ""
 # --- 2. Security Groups ---
 echo "## 2. Security Groups"
 echo ""
-for SG in $(tccli vpc DescribeSecurityGroups --Region $REGION | jq -r '.Response.SecurityGroupSet[].SecurityGroupId'); do
+for SG in $(tccli vpc DescribeSecurityGroups --region $REGION | jq -r '.Response.SecurityGroupSet[].SecurityGroupId'); do
   echo "### $SG"
-  tccli vpc DescribeSecurityGroupPolicies --Region $REGION --SecurityGroupId $SG \
+  tccli vpc DescribeSecurityGroupPolicies --region $REGION --SecurityGroupId $SG \
     | jq '.Response.Inbound[] | select(.CidrBlock=="0.0.0.0/0") | {PortRange, CidrBlock, Action}' || echo "No public rules"
   echo ""
 done
@@ -389,11 +389,11 @@ done
 echo "## 3. Network"
 echo ""
 echo "### Basic Network instances"
-tccli cvm DescribeInstances --Region $REGION \
+tccli cvm DescribeInstances --region $REGION \
   | jq '.Response.InstanceSet[] | select(.VirtualPrivateCloud==null) | {InstanceId, InstanceName}' || echo "None"
 echo ""
 echo "### Unassociated EIPs"
-tccli vpc DescribeAddresses --Region $REGION \
+tccli vpc DescribeAddresses --region $REGION \
   | jq '.Response.AddressSet[] | select(.InstanceId==null) | {AddressId, AddressIp}' || echo "None"
 echo ""
 
@@ -401,7 +401,7 @@ echo ""
 echo "## 4. Credential"
 echo ""
 echo "### Instances without SSH key"
-tccli cvm DescribeInstances --Region $REGION \
+tccli cvm DescribeInstances --region $REGION \
   | jq '.Response.InstanceSet[] | select(.LoginSettings.KeyIds==null or .LoginSettings.KeyIds==[]) | {InstanceId, InstanceName}' || echo "None"
 echo ""
 
@@ -409,7 +409,7 @@ echo ""
 echo "## 5. Disks"
 echo ""
 echo "### Unattached disks"
-tccli cbs DescribeDisks --Region $REGION \
+tccli cbs DescribeDisks --region $REGION \
   --Filters '[{"Name":"disk-state","Values":["UNATTACHED"]}]' \
   | jq '.Response.DiskSet[] | {DiskId, DiskSize, CreateTime}' || echo "None"
 echo ""
@@ -418,7 +418,7 @@ echo ""
 echo "## 6. Backup"
 echo ""
 echo "### Custom images"
-tccli cvm DescribeImages --Region $REGION \
+tccli cvm DescribeImages --region $REGION \
   --Filters '[{"Name":"image-type","Values":["PRIVATE_IMAGE"]}]' \
   | jq '.Response.ImageSet[] | {ImageId, ImageName, ImageSize}' || echo "None"
 echo ""
@@ -427,14 +427,14 @@ echo ""
 echo "## 7. Tagging"
 echo ""
 echo "### Untagged instances"
-tccli cvm DescribeInstances --Region $REGION \
+tccli cvm DescribeInstances --region $REGION \
   | jq '.Response.InstanceSet[] | select(.Tags==null or .Tags==[]) | {InstanceId, InstanceName}' || echo "None"
 echo ""
 
 # --- Summary ---
 echo "## Summary"
 echo ""
-TOTAL=$(tccli cvm DescribeInstances --Region $REGION --Limit 0 | jq '.Response.TotalCount')
+TOTAL=$(tccli cvm DescribeInstances --region $REGION --Limit 0 | jq '.Response.TotalCount')
 echo "- Total instances: ${TOTAL}"
 echo "- Audit report: ${OUTPUT_FILE}"
 echo ""

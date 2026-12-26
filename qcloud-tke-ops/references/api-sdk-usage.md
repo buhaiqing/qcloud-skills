@@ -63,6 +63,7 @@
 ### Initialization
 
 ```python
+import os
 from tencentcloud.common import credential
 from tencentcloud.tke import tke_client, models
 

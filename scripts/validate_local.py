@@ -254,8 +254,17 @@ def run_affected_skills(root: Path, python: str = sys.executable) -> None:
         print("no qcloud-*-ops skills affected in diff (informational)")
 
 
+DOCS_URL = "https://github.com/buhaiqing/qcloud-skills"
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            f"Docs: {DOCS_URL} (see README.md and docs/gcl-spec.md for the "
+            "gate contract)"
+        ),
+    )
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--list", action="store_true", help="Print commands without running them")
     parser.add_argument(

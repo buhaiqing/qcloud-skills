@@ -73,21 +73,21 @@ export TENCENTCLOUD_REGION="ap-guangzhou"
 
 ```bash
 # List all disks
-tccli cbs DescribeDisks --Region ap-guangzhou --Limit 100
+tccli cbs DescribeDisks --region ap-guangzhou --Limit 100
 
 # Query specific disk
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]'
 
 # Filter by status
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"disk-state","Values":["UNATTACHED"]}]'
 
 # Filter by disk type
 tccli cbs DescribeDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"disk-type","Values":["CLOUD_SSD"]}]'
 
 # Output
@@ -117,14 +117,14 @@ tccli cbs DescribeDisks \
 ```bash
 # Minimal creation
 tccli cbs CreateDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --DiskSize 100 \
   --DiskType CLOUD_PREMIUM
 
 # Full creation with options
 tccli cbs CreateDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Placement '{"Zone":"ap-guangzhou-3"}' \
   --DiskSize 500 \
   --DiskType CLOUD_SSD \
@@ -145,7 +145,7 @@ tccli cbs CreateDisks \
 
 ```bash
 tccli cbs AttachDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]' \
   --InstanceId ins-yyy
 
@@ -161,7 +161,7 @@ tccli cbs AttachDisks \
 
 ```bash
 tccli cbs DetachDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]'
 
 # Output
@@ -176,7 +176,7 @@ tccli cbs DetachDisks \
 
 ```bash
 tccli cbs ResizeDisk \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --DiskSize 200
 
@@ -192,7 +192,7 @@ tccli cbs ResizeDisk \
 
 ```bash
 tccli cbs DeleteDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskIds '["disk-xxx"]'
 
 # Output
@@ -208,19 +208,19 @@ tccli cbs DeleteDisks \
 ```bash
 # Change disk name
 tccli cbs ModifyDiskAttributes \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --DiskName "new-disk-name"
 
 # Change project
 tccli cbs ModifyDiskAttributes \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --ProjectId 0
 
 # Delete with disk
 tccli cbs ModifyDiskAttributes \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --DeleteWithInstance "TRUE"
 
@@ -240,16 +240,16 @@ tccli cbs ModifyDiskAttributes \
 
 ```bash
 # List all snapshots
-tccli cbs DescribeSnapshots --Region ap-guangzhou --Limit 100
+tccli cbs DescribeSnapshots --region ap-guangzhou --Limit 100
 
 # Query specific snapshot
 tccli cbs DescribeSnapshots \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotIds '["snap-xxx"]'
 
 # Filter by disk
 tccli cbs DescribeSnapshots \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --Filters '[{"Name":"disk-id","Values":["disk-xxx"]}]'
 
 # Output
@@ -276,7 +276,7 @@ tccli cbs DescribeSnapshots \
 
 ```bash
 tccli cbs CreateSnapshot \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --SnapshotName "backup-$(date +%Y%m%d)"
 
@@ -293,7 +293,7 @@ tccli cbs CreateSnapshot \
 
 ```bash
 tccli cbs DeleteSnapshots \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotIds '["snap-xxx"]'
 
 # Output
@@ -308,7 +308,7 @@ tccli cbs DeleteSnapshots \
 
 ```bash
 tccli cbs ApplySnapshot \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --SnapshotId snap-yyy
 
@@ -325,7 +325,7 @@ tccli cbs ApplySnapshot \
 ```bash
 # Change snapshot name
 tccli cbs ModifySnapshotAttribute \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --SnapshotId snap-xxx \
   --SnapshotName "renamed-snapshot"
 
@@ -345,7 +345,7 @@ tccli cbs ModifySnapshotAttribute \
 
 ```bash
 tccli cbs DescribeAutoSnapshotPolicies \
-  --Region ap-guangzhou
+  --region ap-guangzhou
 
 # Output
 {
@@ -371,7 +371,7 @@ tccli cbs DescribeAutoSnapshotPolicies \
 
 ```bash
 tccli cbs CreateAutoSnapshotPolicy \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --AutoSnapshotPolicyName "daily-backup" \
   --Policy '[{"DayOfWeek":[1,2,3,4,5],"Hour":[2]}]' \
   --RetentionDays 7
@@ -389,7 +389,7 @@ tccli cbs CreateAutoSnapshotPolicy \
 
 ```bash
 tccli cbs BindAutoSnapshotPolicy \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --AutoSnapshotPolicyId asp-xxx \
   --DiskIds '["disk-xxx", "disk-yyy"]'
 
@@ -405,7 +405,7 @@ tccli cbs BindAutoSnapshotPolicy \
 
 ```bash
 tccli cbs UnbindAutoSnapshotPolicy \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --AutoSnapshotPolicyId asp-xxx \
   --DiskIds '["disk-xxx"]'
 
@@ -421,7 +421,7 @@ tccli cbs UnbindAutoSnapshotPolicy \
 
 ```bash
 tccli cbs DeleteAutoSnapshotPolicies \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --AutoSnapshotPolicyIds '["asp-xxx"]'
 
 # Output
@@ -440,7 +440,7 @@ tccli cbs DeleteAutoSnapshotPolicies \
 
 ```bash
 tccli cbs DescribeDiskConfigQuota \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --InquiryType INQUIRY_CBS_CONFIG
 
 # Output
@@ -468,7 +468,7 @@ tccli cbs DescribeDiskConfigQuota \
 ### 6.2 DescribeSnapshotQuota (Snapshot Quota)
 
 ```bash
-tccli cbs DescribeSnapshotQuota --Region ap-guangzhou
+tccli cbs DescribeSnapshotQuota --region ap-guangzhou
 
 # Output
 {
@@ -494,7 +494,7 @@ tccli cbs DescribeSnapshotQuota --Region ap-guangzhou
 
 ```bash
 tccli cbs InquiryPriceCreateDisks \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskType CLOUD_SSD \
   --DiskSize 500 \
   --DiskChargeType POSTPAID_BY_HOUR
@@ -516,7 +516,7 @@ tccli cbs InquiryPriceCreateDisks \
 
 ```bash
 tccli cbs InquiryPriceResizeDisk \
-  --Region ap-guangzhou \
+  --region ap-guangzhou \
   --DiskId disk-xxx \
   --DiskSize 200
 
@@ -608,7 +608,7 @@ tccli cbs InquiryPriceResizeDisk \
 DISK_ID="disk-xxx"
 for i in $(seq 1 24); do
   STATE=$(tccli cbs DescribeDisks \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --DiskIds "[\"$DISK_ID\"]" | jq -r '.Response.DiskSet[0].DiskState')
   echo "[$i] State: $STATE"
   [ "$STATE" = "ATTACHED" ] && echo "✅ Disk attached" && break
@@ -622,10 +622,10 @@ done
 SNAPSHOT_ID="snap-xxx"
 for i in $(seq 1 120); do
   STATE=$(tccli cbs DescribeSnapshots \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --SnapshotIds "[\"$SNAPSHOT_ID\"]" | jq -r '.Response.SnapshotSet[0].SnapshotState')
   PERCENT=$(tccli cbs DescribeSnapshots \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --SnapshotIds "[\"$SNAPSHOT_ID\"]" | jq -r '.Response.SnapshotSet[0].Percent')
   echo "[$i] State: $STATE, Progress: $PERCENT%"
   [ "$STATE" = "NORMAL" ] && echo "✅ Snapshot created" && break
@@ -642,7 +642,7 @@ OFFSET=0
 LIMIT=100
 while true; do
   RESP=$(tccli cbs DescribeDisks \
-    --Region ap-guangzhou \
+    --region ap-guangzhou \
     --Offset $OFFSET \
     --Limit $LIMIT)
   

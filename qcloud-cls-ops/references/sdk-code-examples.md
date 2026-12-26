@@ -5,6 +5,7 @@
 ## CreateLogset
 
 ```python
+import os
 req = models.CreateLogsetRequest()
 req.LogsetName = os.environ.get("LOGSET_NAME", "default-logset")
 req.ClientToken = str(int(time.time() * 1000000))
@@ -17,6 +18,7 @@ print(f"\nLogsetId: {result['Response']['LogsetId']}")
 ## CreateTopic
 
 ```python
+import os
 req = models.CreateTopicRequest()
 req.LogsetId = os.environ.get("LOGSET_ID")
 req.TopicName = os.environ.get("TOPIC_NAME", "default-topic")
@@ -32,6 +34,7 @@ print(f"\nTopicId: {result['Response']['TopicId']}")
 ## CreateIndex
 
 ```python
+import os
 req = models.CreateIndexRequest()
 req.TopicId = os.environ.get("TOPIC_ID")
 rule = {
@@ -54,6 +57,7 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 ## SearchLog
 
 ```python
+import os
 req = models.SearchLogRequest()
 req.TopicId = os.environ.get("TOPIC_ID")
 req.From = int(time.time()) - 3600
@@ -70,6 +74,7 @@ for log in result['Response'].get('Results', []):
 ## CreateMachineGroup
 
 ```python
+import os
 req = models.CreateMachineGroupRequest()
 req.GroupName = os.environ.get("GROUP_NAME", "default-group")
 machine_group_type = {
@@ -86,6 +91,7 @@ print(f"\nGroupId: {result['Response'].get('GroupId', 'N/A')}")
 ## CreateConfig
 
 ```python
+import os
 req = models.CreateConfigRequest()
 req.Name = os.environ.get("CONFIG_NAME", "default-config")
 req.TopicId = os.environ.get("TOPIC_ID")
@@ -108,6 +114,7 @@ print(json.dumps(json.loads(resp.to_json_string()), indent=2))
 ## CreateCosRecharge
 
 ```python
+import os
 req = models.CreateCosRechargeRequest()
 req.TopicId = os.environ.get("TOPIC_ID")
 req.Bucket = os.environ.get("COS_BUCKET")

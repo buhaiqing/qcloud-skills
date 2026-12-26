@@ -35,7 +35,7 @@ Tencent Cloud Well-Architected Framework defines four pillars for cloud resource
 
 ```bash
 # Check instance zone distribution and DR setup
-tccli cdb DescribeDBInstances --Region ap-guangzhou | python3 -c "
+tccli cdb DescribeDBInstances --region ap-guangzhou | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 for i in d['Response']['Items']:
@@ -403,7 +403,7 @@ tccli cdb RenewDBInstance \
 
 ```bash
 # Find candidate instances for right-sizing or release
-tccli cdb DescribeDBInstances --Region ap-guangzhou | python3 -c "
+tccli cdb DescribeDBInstances --region ap-guangzhou | python3 -c "
 import sys,json
 d=json.load(sys.stdin)
 print(f'{\"Name\":<25} {\"Spec\":<15} {\"Status\":<12} {\"Created\":<20}')
@@ -751,7 +751,7 @@ echo "If max CPU > 90%, consider immediate scale-up or query optimization"
   ],
   "trace": {
     "commands": [
-      "tccli cdb DescribeDBInstances --Region ap-guangzhou (SecretKey=<masked>)"
+      "tccli cdb DescribeDBInstances --region ap-guangzhou (SecretKey=<masked>)"
     ],
     "request_ids": [
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

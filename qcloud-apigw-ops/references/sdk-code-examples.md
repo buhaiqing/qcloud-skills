@@ -32,6 +32,7 @@ if __name__ == "__main__":
 ## Create API
 
 ```python
+import os
 req = models.CreateApiRequest()
 req.ServiceId = os.environ.get("SERVICE_ID")
 req.ServiceType = "http"
@@ -47,6 +48,7 @@ resp = client.CreateApi(req)
 ## Release Service
 
 ```python
+import os
 req = models.ReleaseServiceRequest()
 req.ServiceId = os.environ.get("SERVICE_ID")
 req.EnvironmentName = "release"

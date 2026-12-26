@@ -34,7 +34,7 @@ tccli scf CreateFunction \
   --Timeout {{user.timeout}} \
   --Code.ZipFile "{{user.zip_file_path}}" \
   --Description "Serverless function deployed via agent" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -82,7 +82,7 @@ if __name__ == "__main__":
 
 ```bash
 for i in $(seq 1 30); do
-  STATUS=$(tccli scf GetFunction --Region {{env.TENCENTCLOUD_REGION}} --FunctionName "{{user.function_name}}" | jq -r '.Response.Status')
+  STATUS=$(tccli scf GetFunction --region {{env.TENCENTCLOUD_REGION}} --FunctionName "{{user.function_name}}" | jq -r '.Response.Status')
   [ "$STATUS" = "Active" ] && break
   sleep 2
 done
@@ -106,7 +106,7 @@ tccli scf UpdateFunctionCode \
   --Handler "{{user.handler}}" \
   --Code.ZipFile "{{user.zip_file_path}}" \
   --Namespace "{{user.namespace}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -154,7 +154,7 @@ if __name__ == "__main__":
 tccli scf DeleteFunction \
   --FunctionName "{{user.function_name}}" \
   --Namespace "{{user.namespace}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -194,7 +194,7 @@ if __name__ == "__main__":
 # Poll until function returns NotFound (max 60s)
 for i in $(seq 1 30); do
   RESULT=$(tccli scf GetFunction \
-    --Region {{env.TENCENTCLOUD_REGION}} \
+    --region {{env.TENCENTCLOUD_REGION}} \
     --FunctionName "{{user.function_name}}" \
     --Namespace "{{user.namespace}}" 2>&1)
   if echo "$RESULT" | grep -q "ResourceNotFound"; then
@@ -217,7 +217,7 @@ tccli scf PublishVersion \
   --FunctionName "{{user.function_name}}" \
   --Namespace "{{user.namespace}}" \
   --Description "Version published $(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -266,7 +266,7 @@ tccli scf CreateAlias \
   --FunctionVersion "{{user.version}}" \
   --Namespace "{{user.namespace}}" \
   --Description "Alias for {{user.alias_name}} environment" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -317,7 +317,7 @@ tccli scf CreateTrigger \
   --TriggerDesc '{"cron": "0 */2 * * * *"}' \
   --Enable "OPEN" \
   --Namespace "{{user.namespace}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### CLI — COS Trigger (Primary Path)
@@ -331,7 +331,7 @@ tccli scf CreateTrigger \
   --TriggerDesc '{"bucketUrl": "mybucket-example.cos.{{env.TENCENTCLOUD_REGION}}.myqcloud.com", "event": "cos:ObjectCreated:*", "filter": {"Prefix": "uploads/", "Suffix": ".jpg"}}' \
   --Enable "OPEN" \
   --Namespace "{{user.namespace}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -388,14 +388,14 @@ tccli scf GetFunctionLogs \
   --Namespace "{{user.namespace}}" \
   --Limit 100 \
   --Order "DESC" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 
 # Filter by request ID
 tccli scf GetFunctionLogs \
   --FunctionName "{{user.function_name}}" \
   --Namespace "{{user.namespace}}" \
   --FunctionRequestId "{{user.request_id}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -448,7 +448,7 @@ tccli scf CreateLayer \
   --LayerName "{{user.layer_name}}" \
   --LayerZipUri "{{user.zip_file_path}}" \
   --Description "Layer version $(date -u +%Y-%m-%d)" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -505,7 +505,7 @@ if __name__ == "__main__":
 tccli scf DeleteLayerVersion \
   --LayerName "{{user.layer_name}}" \
   --LayerVersion "{{user.version}}" \
-  --Region {{env.TENCENTCLOUD_REGION}}
+  --region {{env.TENCENTCLOUD_REGION}}
 ```
 
 ### Python SDK (Fallback Path)
@@ -551,7 +551,7 @@ if __name__ == "__main__":
 
 ```bash
 # Check CLI is installed and credentials are set
-tccli scf ListFunctions --Region {{env.TENCENTCLOUD_REGION}} --Namespace default --Limit 1
+tccli scf ListFunctions --region {{env.TENCENTCLOUD_REGION}} --Namespace default --Limit 1
 ```
 
 ### Check Function Exists
@@ -559,7 +559,7 @@ tccli scf ListFunctions --Region {{env.TENCENTCLOUD_REGION}} --Namespace default
 ```bash
 # Check if function name is available (expect ResourceNotFound = available)
 tccli scf GetFunction \
-  --Region {{env.TENCENTCLOUD_REGION}} \
+  --region {{env.TENCENTCLOUD_REGION}} \
   --FunctionName "{{user.function_name}}" \
   --Namespace "{{user.namespace}}"
 ```
