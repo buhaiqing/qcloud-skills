@@ -70,17 +70,29 @@ an owner decision / conflicts with the dirty tree).
 
 ```python
 # AUTHORITATIVE: spec self-check for this audit round (deterministic, repo-local).
+# Round 1 ran in static mode; Round 3 upgraded to mixed mode with real dynamic runs.
 import json, subprocess, sys
 
 errors = []
-# 1. AX audit stays static: every dynamic check is unknown.
 audit = json.load(open("docs/superpowers/audits/2026-12-27-ax-audit.json"))
 dynamic = {"P5", "E4", "E6", "E7", "C5", "C6", "C7", "C8",
            "M3", "M4", "M5", "M6", "A4", "K3", "K4"}
 verdicts = {c["id"]: c["verdict"] for c in audit["checks"]}
-for cid in dynamic:
-    if verdicts.get(cid) != "unknown":
-        errors.append(f"{cid}: dynamic check must be unknown in static mode")
+
+# 1. Mode matches the recorded evidence: static => all dynamic unknown;
+#    mixed => every dynamic check has a measured verdict and artifact evidence.
+if audit["mode"] == "static":
+    for cid in dynamic:
+        if verdicts.get(cid) != "unknown":
+            errors.append(f"{cid}: dynamic check must be unknown in static mode")
+elif audit["mode"] == "mixed":
+    for cid in dynamic:
+        if verdicts.get(cid) not in {"pass", "fail", "skip"}:
+            errors.append(f"{cid}: dynamic check lacks a measured verdict")
+        elif not next(c.get("evidence", "") for c in audit["checks"] if c["id"] == cid):
+            errors.append(f"{cid}: dynamic check lacks evidence")
+else:
+    errors.append(f"unknown audit mode: {audit['mode']}")
 
 # 2. The audit covers every rubric check exactly once.
 rubric = json.load(open(
@@ -96,6 +108,11 @@ scored = subprocess.run(
     capture_output=True, text=True)
 if scored.returncode != 0:
     errors.append(f"ax_score failed: {scored.stderr[-400:]}")
+else:
+    score = json.loads(scored.stdout)
+    floor = score.get("overall", {}).get("floor_level")
+    if audit["mode"] == "mixed" and floor != 4:
+        errors.append(f"mixed-mode audit floor_level={floor}, expected 4")
 
 gates = subprocess.run(["make", "gates"], capture_output=True, text=True)
 if gates.returncode != 0:

@@ -97,7 +97,8 @@ def iter_documents(root: Path, dirs: list[Path]) -> Iterator[Path]:
         for md in sorted(refs.rglob("*.md")):
             if any(part.startswith(".") for part in md.relative_to(refs).parts):
                 continue
-            yield md
+            if md.relative_to(root).as_posix() not in EXCLUDED_FILES:
+                yield md
 
 
 def iter_fenced_lines(path: Path) -> Iterator[tuple[int, str]]:

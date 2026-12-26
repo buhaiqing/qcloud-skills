@@ -5,12 +5,12 @@ description: >-
 license: Apache-2.0
 compatibility: >-
   Python 3.8+ runtime (for SDK with tencentcloud-sdk-python >= 3.0.1300),
-  tccli 3.1.211.1+ (for CLI path, auto-upgrade supported),
+  tccli 3.1.100.1+ (for CLI path, auto-upgrade supported),
   valid API credentials, network access to ags.tencentcloudapi.com.
 metadata:
   author: qcloud
-  version: "1.8.0"
-  last_updated: "2026-12-01"
+  version: "1.8.1"
+  last_updated: "2026-12-02"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "2025-09-20"
@@ -262,12 +262,13 @@ tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} 
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0.0 | 2026-05-28 | Initial skill generated from qcloud-skill-generator template |
-| 1.1.0 | 2026-06-04 | Phase 1 GCL rollout: added `## Quality Gate (GCL)` chapter, `references/rubric.md` (5 dimensions, 5 AGSX-specific safety rules incl. agent-pool cascade, active-agent deletion, force-termination no-rollback, pool config disruption, provisioning cost), `references/prompt-templates.md`. `max_iter=3` per AGENTS.md §8 |
+| 1.1.0 | 2026-06-04 | Phase 1 GCL rollout: added `## Quality Gate (GCL)` chapter, `references/rubric.md` (5 dimensions, 5 AGSX sandbox-kernel safety rules), `references/prompt-templates.md`. `max_iter=3` per AGENTS.md §8 |
 | 1.2.0 | 2026-07-09 | Added `related_skills` to frontmatter (VPC, CAM, CLS, Monitor, FinOps, TCOP) |
 | 1.5.0 | 2026-07-09 | TE-6: Error Code Reference table → `references/error-reference.md`; per-op Execution Flows → `references/execution-flows.md`; added JSON Path Conventions (TE-4); removed duplicate Prerequisites; moved Changelog earlier |
 | 1.6.0 | 2026-12-01 | Dual-path enhancement: upgraded `cli_applicability` to dual-path (tccli ags v2025-09-20, 16 actions verified); added `references/cli-usage.md`, tccli version compatibility check and auto-upgrade flow (user-confirmed `python3 -m pip install --upgrade tccli`); added missing ops coverage (AcquireSandboxInstanceToken, UpdateSandboxInstance, DescribeAPIKeyList, DescribePreCacheImageTask); updated rubric/prompt-templates/tool-call-grounding/evals for dual-path consistency; fixed stale Quality Gate template residue. |
 | 1.7.0 | 2026-12-01 | Extend to full 31-action sandbox kernel (70 ags actions total): added Snapshot (Create/DescribeList/Delete), GPU resource groups/specs/resources (Describe*/Modify/Delete empty group), PreCache cleanup policy and image list/delete (Create/Update/Delete/DescribeList, DescribePreCacheImageList/DeletePreCacheImage), and DescribeSandboxInstances; refreshed cli_support_evidence (tccli 3.1.211.1), related_skills (runtime/registry siblings), rubric/prompt-templates/tool-call-grounding/troubleshooting/evals. |
 | 1.8.0 | 2026-12-01 | TE-6: removed the 31 inline `### Operation:` stubs from SKILL.md; per-operation flows now live only in `references/execution-flows.md` (referenced by API-name anchor), with a destructive-op safety-gate table pointing at rubric §4. The `## Execution Flows` section went 15,583 -> 2,650 B (-83%); SKILL.md 41,005 -> 29,030 B (-29%). |
+| 1.8.1 | 2026-12-02 | P0 fixes: expanded `references/error-reference.md` from 10 generic codes to verified AGSX-relevant codes from `tencentcloud.ags.v20250920.errorcodes` (sandbox tool/instance/API key/precache/image/network/storage); corrected stale GCL changelog residue (removed agent-pool/SDK-only/v20190312 copy-paste text); aligned tccli minimum version in compatibility and Quick Start. |
 ---
 
 ## Execution Flows (Agent-Readable)

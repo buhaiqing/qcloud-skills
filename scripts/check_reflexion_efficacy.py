@@ -97,12 +97,20 @@ def main() -> int:
         )
         return 0
 
-    print(
-        "GATE FAIL: reflexion loop is vacuous in both live and fixture corpus "
-        "(no traces with injection). Ensure GCL traces carry failure-pattern hints — "
-        "the memory loop is not being exercised.",
-        file=sys.stderr,
-    )
+    if any(report.get("non_vacuous", False) for report in (live, fixture)):
+        print(
+            f"GATE FAIL: injected runs below reflexion_min_injected_runs={min_injected} "
+            "in both live and fixture corpus. Ensure GCL traces carry enough "
+            "failure-pattern hints.",
+            file=sys.stderr,
+        )
+    else:
+        print(
+            "GATE FAIL: reflexion loop is vacuous in both live and fixture corpus "
+            "(no traces with injection). Ensure GCL traces carry failure-pattern hints — "
+            "the memory loop is not being exercised.",
+            file=sys.stderr,
+        )
     return 1
 
 
