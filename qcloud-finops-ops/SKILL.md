@@ -12,8 +12,8 @@ compatibility: >-
 license: MIT
 metadata:
   author: HDOP
-  version: "1.0.0"
-  last_updated: "2026-07-08"
+  version: "1.0.1"
+  last_updated: "2026-12-27"
   runtime: cli+sdk
   python_version_minimum: "3.8"
   api_profile: "https://cloud.tencent.com/document/api/555"

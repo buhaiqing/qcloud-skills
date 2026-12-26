@@ -132,6 +132,23 @@ def check_json_dump_load(match, ctx):
     return True  # Always flag — no context check needed
 
 
+# --- Check 5: os.environ/os.getenv without import os ------------------------
+
+OS_NO_IMPORT_MSG = (
+    "os.environ.get()/os.getenv() used without 'import os' in the same code block. "
+    "Add 'import os' so the snippet runs as written."
+)
+
+
+@check("os-without-import", r'''(?x)
+    \bos\.(?:environ\.get|getenv)\s*\(
+''', OS_NO_IMPORT_MSG)
+def check_os_without_import(match, ctx):
+    """Flag os.environ.get/os.getenv when the block has no `import os`."""
+    block = ctx.current_block or ""
+    return not re.search(r'\bimport\s+(?:\w+\s*,\s*)*os\b|\bfrom\s+os\b', block)
+
+
 # --- Context holder -----------------------------------------------------------
 
 class BlockContext:

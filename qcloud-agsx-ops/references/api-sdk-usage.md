@@ -66,7 +66,7 @@ client = ags_client.AgsClient(cred, os.environ.get("TENCENTCLOUD_REGION", "ap-gu
 
 CLI:
 ```bash
-tccli ags CreateSandboxTool --Region ap-guangzhou --ToolName my-code-tool --ToolType code-interpreter --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h" --Description "Code sandbox"
+tccli ags CreateSandboxTool --region ap-guangzhou --ToolName my-code-tool --ToolType code-interpreter --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h" --Description "Code sandbox"
 ```
 
 SDK:
@@ -79,7 +79,7 @@ resp = client.CreateSandboxTool(req)
 
 ## DescribeSandboxToolList
 
-CLI: `tccli ags DescribeSandboxToolList --Region ap-guangzhou --Limit 20 --Offset 0`
+CLI: `tccli ags DescribeSandboxToolList --region ap-guangzhou --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -90,7 +90,7 @@ resp = client.DescribeSandboxToolList(req)
 
 ## UpdateSandboxTool
 
-CLI: `tccli ags UpdateSandboxTool --Region ap-guangzhou --ToolId stool-xxx --Description "Updated"`
+CLI: `tccli ags UpdateSandboxTool --region ap-guangzhou --ToolId stool-xxx --Description "Updated"`
 
 SDK:
 ```python
@@ -103,9 +103,9 @@ resp = client.UpdateSandboxTool(req)
 
 CLI:
 ```bash
-tccli ags DescribeSandboxInstanceList --Region ap-guangzhou --ToolId stool-xxx
+tccli ags DescribeSandboxInstanceList --region ap-guangzhou --ToolId stool-xxx
 # confirm with user
-tccli ags DeleteSandboxTool --Region ap-guangzhou --ToolId stool-xxx
+tccli ags DeleteSandboxTool --region ap-guangzhou --ToolId stool-xxx
 ```
 
 SDK:
@@ -118,7 +118,7 @@ resp = client.DeleteSandboxTool(req)
 
 ## StartSandboxInstance
 
-CLI: `tccli ags StartSandboxInstance --Region ap-guangzhou --ToolId stool-xxx --ToolName my-instance --Timeout "1h"`
+CLI: `tccli ags StartSandboxInstance --region ap-guangzhou --ToolId stool-xxx --ToolName my-instance --Timeout "1h"`
 
 SDK:
 ```python
@@ -130,7 +130,7 @@ resp = client.StartSandboxInstance(req)
 
 ## DescribeSandboxInstanceList
 
-CLI: `tccli ags DescribeSandboxInstanceList --Region ap-guangzhou --Limit 20 --Offset 0`
+CLI: `tccli ags DescribeSandboxInstanceList --region ap-guangzhou --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -140,7 +140,7 @@ resp = client.DescribeSandboxInstanceList(req)
 
 ## StopSandboxInstance (SAFETY GATE)
 
-CLI: `tccli ags StopSandboxInstance --Region ap-guangzhou --InstanceId si-xxx`
+CLI: `tccli ags StopSandboxInstance --region ap-guangzhou --InstanceId si-xxx`
 
 SDK:
 ```python
@@ -150,7 +150,7 @@ resp = client.StopSandboxInstance(req)
 
 ## UpdateSandboxInstance
 
-CLI: `tccli ags UpdateSandboxInstance --Region ap-guangzhou --InstanceId si-xxx --Timeout "1h"`
+CLI: `tccli ags UpdateSandboxInstance --region ap-guangzhou --InstanceId si-xxx --Timeout "1h"`
 
 SDK:
 ```python
@@ -160,7 +160,7 @@ resp = client.UpdateSandboxInstance(req)
 
 ## PauseSandboxInstance
 
-CLI: `tccli ags PauseSandboxInstance --Region ap-guangzhou --InstanceId si-xxx`
+CLI: `tccli ags PauseSandboxInstance --region ap-guangzhou --InstanceId si-xxx`
 
 SDK:
 ```python
@@ -170,7 +170,7 @@ resp = client.PauseSandboxInstance(req)
 
 ## ResumeSandboxInstance
 
-CLI: `tccli ags ResumeSandboxInstance --Region ap-guangzhou --InstanceId si-xxx`
+CLI: `tccli ags ResumeSandboxInstance --region ap-guangzhou --InstanceId si-xxx`
 
 SDK:
 ```python
@@ -180,7 +180,7 @@ resp = client.ResumeSandboxInstance(req)
 
 ## AcquireSandboxInstanceToken
 
-CLI: `tccli ags AcquireSandboxInstanceToken --Region ap-guangzhou --InstanceId si-xxx`
+CLI: `tccli ags AcquireSandboxInstanceToken --region ap-guangzhou --InstanceId si-xxx`
 
 SDK:
 ```python
@@ -191,7 +191,7 @@ resp = client.AcquireSandboxInstanceToken(req)
 
 ## CreateAPIKey
 
-CLI: `tccli ags CreateAPIKey --Region ap-guangzhou --Name prod-key-01`
+CLI: `tccli ags CreateAPIKey --region ap-guangzhou --Name prod-key-01`
 
 SDK:
 ```python
@@ -202,7 +202,7 @@ resp = client.CreateAPIKey(req)
 
 ## DescribeAPIKeyList
 
-CLI: `tccli ags DescribeAPIKeyList --Region ap-guangzhou`
+CLI: `tccli ags DescribeAPIKeyList --region ap-guangzhou`
 
 SDK:
 ```python
@@ -212,7 +212,7 @@ resp = client.DescribeAPIKeyList(req)
 
 ## DeleteAPIKey (SAFETY GATE)
 
-CLI: `tccli ags DeleteAPIKey --Region ap-guangzhou --KeyId ak-xxx`
+CLI: `tccli ags DeleteAPIKey --region ap-guangzhou --KeyId ak-xxx`
 
 SDK:
 ```python
@@ -222,7 +222,7 @@ resp = client.DeleteAPIKey(req)
 
 ## CreatePreCacheImageTask
 
-CLI: `tccli ags CreatePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageRegistryType personal`
+CLI: `tccli ags CreatePreCacheImageTask --region ap-guangzhou --Image img-default-python311 --ImageRegistryType personal`
 
 SDK:
 ```python
@@ -233,7 +233,7 @@ resp = client.CreatePreCacheImageTask(req)
 
 ## DescribePreCacheImageTask
 
-CLI: `tccli ags DescribePreCacheImageTask --Region ap-guangzhou --Image img-default-python311 --ImageDigest "<digest>" --ImageRegistryType personal`
+CLI: `tccli ags DescribePreCacheImageTask --region ap-guangzhou --Image img-default-python311 --ImageDigest "<digest>" --ImageRegistryType personal`
 
 SDK:
 ```python
@@ -245,7 +245,7 @@ resp = client.DescribePreCacheImageTask(req)
 
 ## DescribeSandboxInstances
 
-CLI: `tccli ags DescribeSandboxInstances --Region ap-guangzhou --InstanceIds '["si-xxx"]'`
+CLI: `tccli ags DescribeSandboxInstances --region ap-guangzhou --InstanceIds '["si-xxx"]'`
 
 SDK:
 ```python
@@ -255,7 +255,7 @@ resp = client.DescribeSandboxInstances(req)
 
 ## CreateSandboxSnapshot
 
-CLI: `tccli ags CreateSandboxSnapshot --Region ap-guangzhou --InstanceId si-xxx --SnapshotName snap1 --Memory false`
+CLI: `tccli ags CreateSandboxSnapshot --region ap-guangzhou --InstanceId si-xxx --SnapshotName snap1 --Memory false`
 
 SDK:
 ```python
@@ -265,7 +265,7 @@ resp = client.CreateSandboxSnapshot(req)
 
 ## DescribeSandboxSnapshotList
 
-CLI: `tccli ags DescribeSandboxSnapshotList --Region ap-guangzhou --Limit 20 --Offset 0`
+CLI: `tccli ags DescribeSandboxSnapshotList --region ap-guangzhou --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -275,7 +275,7 @@ resp = client.DescribeSandboxSnapshotList(req)
 
 ## DeleteSandboxSnapshot (SAFETY GATE)
 
-CLI: `tccli ags DeleteSandboxSnapshot --Region ap-guangzhou --SnapshotId snap-xxx`
+CLI: `tccli ags DeleteSandboxSnapshot --region ap-guangzhou --SnapshotId snap-xxx`
 
 SDK:
 ```python
@@ -285,7 +285,7 @@ resp = client.DeleteSandboxSnapshot(req)
 
 ## CreatePreCacheImageCleanupPolicy
 
-CLI: `tccli ags CreatePreCacheImageCleanupPolicy --Region ap-guangzhou --Name policy1 --IdleTTL "1h" --Enabled true`
+CLI: `tccli ags CreatePreCacheImageCleanupPolicy --region ap-guangzhou --Name policy1 --IdleTTL "1h" --Enabled true`
 
 SDK:
 ```python
@@ -296,7 +296,7 @@ resp = client.CreatePreCacheImageCleanupPolicy(req)
 
 ## UpdatePreCacheImageCleanupPolicy
 
-CLI: `tccli ags UpdatePreCacheImageCleanupPolicy --Region ap-guangzhou --CleanupPolicyId cpc-xxx --IdleTTL "2h" --Enabled true`
+CLI: `tccli ags UpdatePreCacheImageCleanupPolicy --region ap-guangzhou --CleanupPolicyId cpc-xxx --IdleTTL "2h" --Enabled true`
 
 SDK:
 ```python
@@ -307,7 +307,7 @@ resp = client.UpdatePreCacheImageCleanupPolicy(req)
 
 ## DeletePreCacheImageCleanupPolicy (SAFETY GATE)
 
-CLI: `tccli ags DeletePreCacheImageCleanupPolicy --Region ap-guangzhou --CleanupPolicyId cpc-xxx`
+CLI: `tccli ags DeletePreCacheImageCleanupPolicy --region ap-guangzhou --CleanupPolicyId cpc-xxx`
 
 SDK:
 ```python
@@ -317,7 +317,7 @@ resp = client.DeletePreCacheImageCleanupPolicy(req)
 
 ## DescribePreCacheImageCleanupPolicyList
 
-CLI: `tccli ags DescribePreCacheImageCleanupPolicyList --Region ap-guangzhou --Limit 20 --Offset 0`
+CLI: `tccli ags DescribePreCacheImageCleanupPolicyList --region ap-guangzhou --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -327,7 +327,7 @@ resp = client.DescribePreCacheImageCleanupPolicyList(req)
 
 ## DescribePreCacheImageList
 
-CLI: `tccli ags DescribePreCacheImageList --Region ap-guangzhou --MaxResults 20`
+CLI: `tccli ags DescribePreCacheImageList --region ap-guangzhou --MaxResults 20`
 
 SDK:
 ```python
@@ -337,7 +337,7 @@ resp = client.DescribePreCacheImageList(req)
 
 ## DeletePreCacheImage (SAFETY GATE)
 
-CLI: `tccli ags DeletePreCacheImage --Region ap-guangzhou --PreCacheImageId pci-xxx`
+CLI: `tccli ags DeletePreCacheImage --region ap-guangzhou --PreCacheImageId pci-xxx`
 
 SDK:
 ```python
@@ -348,7 +348,7 @@ resp = client.DeletePreCacheImage(req)
 
 ## DescribeGPUResourceGroups
 
-CLI: `tccli ags DescribeGPUResourceGroups --Region ap-guangzhou --Limit 20 --Offset 0`
+CLI: `tccli ags DescribeGPUResourceGroups --region ap-guangzhou --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -358,7 +358,7 @@ resp = client.DescribeGPUResourceGroups(req)
 
 ## DescribeGPUResources
 
-CLI: `tccli ags DescribeGPUResources --Region ap-guangzhou --ResourceGroupId grg-xxx --Limit 20 --Offset 0`
+CLI: `tccli ags DescribeGPUResources --region ap-guangzhou --ResourceGroupId grg-xxx --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -368,7 +368,7 @@ resp = client.DescribeGPUResources(req)
 
 ## DescribeGPUResourceSpecs
 
-CLI: `tccli ags DescribeGPUResourceSpecs --Region ap-guangzhou --Limit 20 --Offset 0`
+CLI: `tccli ags DescribeGPUResourceSpecs --region ap-guangzhou --Limit 20 --Offset 0`
 
 SDK:
 ```python
@@ -378,7 +378,7 @@ resp = client.DescribeGPUResourceSpecs(req)
 
 ## ModifyGPUResourceGroup
 
-CLI: `tccli ags ModifyGPUResourceGroup --Region ap-guangzhou --ResourceGroupId grg-xxx --Name new-name`
+CLI: `tccli ags ModifyGPUResourceGroup --region ap-guangzhou --ResourceGroupId grg-xxx --Name new-name`
 
 SDK:
 ```python
@@ -388,7 +388,7 @@ resp = client.ModifyGPUResourceGroup(req)
 
 ## DeleteGPUResourceGroup (SAFETY GATE)
 
-CLI: `tccli ags DeleteGPUResourceGroup --Region ap-guangzhou --ResourceGroupId grg-xxx`
+CLI: `tccli ags DeleteGPUResourceGroup --region ap-guangzhou --ResourceGroupId grg-xxx`
 
 SDK:
 ```python

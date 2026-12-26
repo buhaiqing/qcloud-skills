@@ -77,6 +77,9 @@ gates:
   - name: routing_eval
     command: python3 scripts/routing_eval.py
     runs_in: [local, make]
+  - name: doc_cli_flags
+    command: python3 scripts/check_doc_cli_flags.py
+    runs_in: [ci, local, make]
 
 surface_specific:
   ci:

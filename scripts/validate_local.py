@@ -25,6 +25,9 @@ class Step:
     # Steps that shell out to `tccli` need a stub on PATH; gcl_runner refuses to
     # execute anything else, so a plain `echo ...` command can no longer be used.
     needs_tccli_stub: bool = False
+    # pytest steps must not inherit the developer's autoloaded plugins (the same
+    # hermetic env scripts/check_test_collection.py uses).
+    hermetic_pytest: bool = False
 
 
 TCCLI_STUB_BODY = '#!/bin/sh\necho \'{"Response":{"RequestId":"ci-smoke"}}\'\n'
@@ -190,6 +193,7 @@ def build_steps(python: str = sys.executable, github_output: bool = False) -> li
         Step(
             "Script unit tests (pytest — collects both naming conventions)",
             (python, "-m", "pytest", "scripts", "-q"),
+            hermetic_pytest=True,
         ),
     ]
 
@@ -197,10 +201,18 @@ def build_steps(python: str = sys.executable, github_output: bool = False) -> li
 def run_step(root: Path, step: Step) -> int:
     print(f"\n==> {step.name}")
     print("$ " + shlex.join(step.argv))
-    if not step.needs_tccli_stub:
-        return subprocess.run(step.argv, cwd=root, check=False).returncode
-    with tccli_stub_env() as env:
+
+    def _run(env: dict[str, str] | None) -> int:
+        if step.hermetic_pytest:
+            env = dict(env or os.environ)
+            env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+            env.pop("PYTEST_PLUGINS", None)
         return subprocess.run(step.argv, cwd=root, env=env, check=False).returncode
+
+    if not step.needs_tccli_stub:
+        return _run(None)
+    with tccli_stub_env() as stub_env:
+        return _run(stub_env)
 
 
 def run_eval_queries(root: Path, python: str = sys.executable) -> int:

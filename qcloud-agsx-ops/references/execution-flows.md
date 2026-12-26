@@ -19,7 +19,7 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 | tccli installed | `tccli --version` | Version printed | Offer install/upgrade; fallback SDK |
 | AGS support | `tccli ags help` | Shows ags actions (v2025-09-20) | Report evidence; ask confirmation; `python3 -m pip install --upgrade tccli`; re-verify; fallback SDK |
 | Credentials | `test -n "$TENCENTCLOUD_SECRET_ID" && test -n "$TENCENTCLOUD_SECRET_KEY"` | Non-empty | HALT; configure env |
-| Region | `TENCENTCLOUD_REGION` or `--Region` | Valid region (default ap-guangzhou) | Suggest valid region |
+| Region | `TENCENTCLOUD_REGION` or `--region` | Valid region (default ap-guangzhou) | Suggest valid region |
 
 ---
 
@@ -38,7 +38,7 @@ Every operation: **Pre-flight → Execute (CLI primary, SDK fallback) → Valida
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateSandboxTool --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateSandboxTool --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --ToolName "{{user.tool_name}}" --ToolType code-interpreter \
   --NetworkConfiguration '{"InternetAccess":true}' --DefaultTimeout "1h" \
   --Description "Created by AGSX skill"
@@ -70,7 +70,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateSandboxTool.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSandboxToolList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
+tccli ags DescribeSandboxToolList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
 ```
 
 ### Execution — SDK (fallback)
@@ -101,7 +101,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxToolList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags UpdateSandboxTool --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags UpdateSandboxTool --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --ToolId "{{user.tool_id}}" --Description "Updated description"
 ```
 
@@ -135,7 +135,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § UpdateSandboxTool.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteSandboxTool --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --ToolId "{{user.tool_id}}"
+tccli ags DeleteSandboxTool --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --ToolId "{{user.tool_id}}"
 ```
 
 ### Execution — SDK (fallback)
@@ -167,7 +167,7 @@ Poll DescribeSandboxToolList until absent/ResourceNotFound (5s, 60s).
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags StartSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags StartSandboxInstance --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --ToolId "{{user.tool_id}}" --ToolName "{{user.tool_name}}" --Timeout "1h"
 ```
 
@@ -195,7 +195,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § StartSandboxInstance.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSandboxInstanceList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
+tccli ags DescribeSandboxInstanceList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Limit 20 --Offset 0
 ```
 
 ### Execution — SDK (fallback)
@@ -224,7 +224,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxInstanceList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags StopSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --InstanceId "{{user.instance_id}}"
+tccli ags StopSandboxInstance --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --InstanceId "{{user.instance_id}}"
 ```
 
 ### Execution — SDK (fallback)
@@ -256,7 +256,7 @@ Poll DescribeSandboxInstanceList until STOPPED/absent (5s, 60s).
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags UpdateSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags UpdateSandboxInstance --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --InstanceId "{{user.instance_id}}" --Timeout "1h"
 ```
 
@@ -289,7 +289,7 @@ Re-query DescribeSandboxInstanceList and confirm requested fields changed.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags PauseSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --InstanceId "{{user.instance_id}}"
+tccli ags PauseSandboxInstance --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --InstanceId "{{user.instance_id}}"
 ```
 
 ### Execution — SDK (fallback)
@@ -320,7 +320,7 @@ Poll `PauseSandboxInstance` responses until `$.Response.InstanceStatus` is `PAUS
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags ResumeSandboxInstance --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --InstanceId "{{user.instance_id}}"
+tccli ags ResumeSandboxInstance --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --InstanceId "{{user.instance_id}}"
 ```
 
 ### Execution — SDK (fallback)
@@ -351,7 +351,7 @@ Poll DescribeSandboxInstanceList until status = `RUNNING` (5s, 60s).
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags AcquireSandboxInstanceToken --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags AcquireSandboxInstanceToken --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --InstanceId "{{user.instance_id}}"
 ```
 
@@ -379,7 +379,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § AcquireSandboxInstanceToken.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateAPIKey --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Name "prod-key-01"
+tccli ags CreateAPIKey --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --Name "prod-key-01"
 ```
 
 ### Execution — SDK (fallback)
@@ -408,7 +408,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateAPIKey.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeAPIKeyList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou}
+tccli ags DescribeAPIKeyList --region ${TENCENTCLOUD_REGION:-ap-guangzhou}
 ```
 
 ### Execution — SDK (fallback)
@@ -437,7 +437,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeAPIKeyList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteAPIKey --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} --KeyId "{{user.key_id}}"
+tccli ags DeleteAPIKey --region ${TENCENTCLOUD_REGION:-ap-guangzhou} --KeyId "{{user.key_id}}"
 ```
 
 ### Execution — SDK (fallback)
@@ -469,7 +469,7 @@ Verify key no longer appears in DescribeAPIKeyList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreatePreCacheImageTask --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreatePreCacheImageTask --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Image "{{user.precache_image}}" --ImageRegistryType personal
 ```
 
@@ -502,7 +502,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreatePreCacheImageTask.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribePreCacheImageTask --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribePreCacheImageTask --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Image "{{user.precache_image}}" --ImageDigest "{{user.image_digest}}" --ImageRegistryType personal
 ```
 
@@ -531,7 +531,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribePreCacheImageTask.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSandboxInstances --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeSandboxInstances --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --InstanceIds '["{{user.instance_id}}"]'
 ```
 
@@ -570,7 +570,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxInstances.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreateSandboxSnapshot --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreateSandboxSnapshot --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --InstanceId "{{user.instance_id}}" --SnapshotName "{{user.snapshot_name}}" \
   --Memory false
 ```
@@ -601,7 +601,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreateSandboxSnapshot.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeSandboxSnapshotList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeSandboxSnapshotList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -639,7 +639,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeSandboxSnapshotList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteSandboxSnapshot --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteSandboxSnapshot --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --SnapshotId "{{user.snapshot_id}}"
 ```
 
@@ -674,7 +674,7 @@ Verify snapshot absent from DescribeSandboxSnapshotList (by SnapshotIds) or Reso
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags CreatePreCacheImageCleanupPolicy --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags CreatePreCacheImageCleanupPolicy --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Name "{{user.policy_name}}" --IdleTTL "{{user.idle_ttl}}" \
   --RegistryHost "{{user.registry_host}}" --RepoPattern "{{user.repo_pattern}}" --Enabled true
 ```
@@ -710,7 +710,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § CreatePreCacheImageCleanupPo
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags UpdatePreCacheImageCleanupPolicy --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags UpdatePreCacheImageCleanupPolicy --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --CleanupPolicyId "{{user.cleanup_policy_id}}" --IdleTTL "{{user.idle_ttl}}" --Enabled true
 ```
 
@@ -744,7 +744,7 @@ Re-query DescribePreCacheImageCleanupPolicyList and confirm changed fields.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeletePreCacheImageCleanupPolicy --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeletePreCacheImageCleanupPolicy --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --CleanupPolicyId "{{user.cleanup_policy_id}}"
 ```
 
@@ -770,7 +770,7 @@ Verify policy absent from DescribePreCacheImageCleanupPolicyList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribePreCacheImageCleanupPolicyList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribePreCacheImageCleanupPolicyList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -802,7 +802,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribePreCacheImageCleanup
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribePreCacheImageList --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribePreCacheImageList --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --MaxResults 20
 ```
 
@@ -839,7 +839,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribePreCacheImageList.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeletePreCacheImage --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeletePreCacheImage --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --PreCacheImageId "{{user.pre_cache_image_id}}"
 ```
 
@@ -866,7 +866,7 @@ Verify image absent from DescribePreCacheImageList (or query by identifier retur
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeGPUResourceGroups --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeGPUResourceGroups --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -896,7 +896,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeGPUResourceGroups.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeGPUResources --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeGPUResources --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --ResourceGroupId "{{user.gpu_resource_group_id}}" --Limit 20 --Offset 0
 ```
 
@@ -927,7 +927,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeGPUResources.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DescribeGPUResourceSpecs --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DescribeGPUResourceSpecs --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --Limit 20 --Offset 0
 ```
 
@@ -963,7 +963,7 @@ See [sdk-code-examples.md](sdk-code-examples.md) § DescribeGPUResourceSpecs.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags ModifyGPUResourceGroup --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags ModifyGPUResourceGroup --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --ResourceGroupId "{{user.gpu_resource_group_id}}" --Name "{{user.gpu_group_name}}"
 ```
 
@@ -997,7 +997,7 @@ Re-query DescribeGPUResourceGroups and confirm Name updated.
 ### Execution — CLI (primary)
 
 ```bash
-tccli ags DeleteGPUResourceGroup --Region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
+tccli ags DeleteGPUResourceGroup --region ${TENCENTCLOUD_REGION:-ap-guangzhou} \
   --ResourceGroupId "{{user.gpu_resource_group_id}}"
 ```
 

@@ -36,6 +36,15 @@ class EvidenceSchemaTests(unittest.TestCase):
                            capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_nullable_tokens_still_reject_wrong_type(self):
+        # "null" in the schema type list must mean null, not "any value".
+        bad = dict(VALID)
+        bad["cost"] = {"tokens": "abc", "usd": None}
+        r = subprocess.run([sys.executable, str(VALIDATOR), _dump(bad)],
+                           capture_output=True, text=True, check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("cost.tokens", r.stdout)
+
     def test_missing_provenance_fails(self):
         bad = dict(VALID)
         bad.pop("provenance")

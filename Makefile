@@ -39,7 +39,7 @@ kpi:
 
 # Aggregated CI gate for spec-mandated KPIs (KPI#1/#2/#3/#7).
 # - KPI#1/#2 require evidence-*.json and are skipped otherwise (informational).
-# - KPI#3 and KPI#7 are always enforced.
+# - KPI#3 and KPI#7 (KPI#7 = propensity / selection-rate gate) are always enforced.
 # Spec anchor: docs/superpowers/specs/2026-07-28-harness-engineering-optimization-design.md
 kpi-gates:
 	python3 scripts/check_kpi_gates.py

@@ -39,6 +39,8 @@ SCHEMA_PATH = ROOT / "docs" / "evidence-kernel-schema.json"
 def _type_ok(value: object, expected) -> bool:
     if isinstance(expected, list):
         return any(_type_ok(value, e) for e in expected)
+    if expected == "null":
+        return value is None
     if expected == "string":
         return isinstance(value, str)
     if expected == "integer":

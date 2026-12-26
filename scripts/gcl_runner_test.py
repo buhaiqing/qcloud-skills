@@ -23,6 +23,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -935,6 +936,38 @@ class EmitEvidenceRecordTests(unittest.TestCase):
         self.assertIsNone(record["cost"]["tokens"])
         self.assertEqual(record["cost"]["source"], "unavailable")
         self.assertIsNone(record["profile_delta"])
+
+    def test_task_cost_fields_reported(self) -> None:
+        """K2: cost carries requests / wall_clock_ms / human_interventions."""
+        trace = {
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "finished_at": "2026-01-01T00:00:01.000000+00:00",
+            "iterations": [{"critic": {"scores": self._scores()}}],
+        }
+        with unittest.mock.patch.dict(os.environ, {"HARNESS_HUMAN_INTERVENTIONS": "2"}):
+            record = self._emit(trace)
+        self.assertEqual(record["cost"]["requests"], 1)
+        self.assertEqual(record["cost"]["wall_clock_ms"], 1000)
+        self.assertEqual(record["cost"]["human_interventions"], 2)
+
+    def test_human_interventions_defaults_from_bound_token(self) -> None:
+        trace = {"iterations": [{"critic": {"scores": self._scores()}}]}
+        with unittest.mock.patch.dict(os.environ, {}, clear=True):
+            record = self._emit(trace)
+        self.assertEqual(record["cost"]["human_interventions"], 0)
+
+
+class BuildParserHelpTests(unittest.TestCase):
+    def test_run_help_states_defaults_and_docs_url(self) -> None:
+        """E2.5/P4: --help documents max-iter/timeout defaults + docs URL."""
+        proc = subprocess.run(
+            [sys.executable, str(_HERE / "gcl_runner.py"), "run", "--help"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("default: 120", proc.stdout)
+        self.assertIn("max_iterations", proc.stdout)
+        self.assertIn("https://github.com/buhaiqing/qcloud-skills", proc.stdout)
 
 
 if __name__ == "__main__":

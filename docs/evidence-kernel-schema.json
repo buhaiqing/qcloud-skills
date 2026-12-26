@@ -47,7 +47,7 @@
       "type": "object",
       "required": ["context_tokens", "tool_calls", "wall_clock_ms"],
       "properties": {
-        "context_tokens": {"type": "integer"},
+        "context_tokens": {"type": ["integer", "null"], "description": "Context tokens; null when the run has no LLM usage data."},
         "tool_calls": {"type": "integer"},
         "wall_clock_ms": {"type": "integer"}
       }
@@ -56,7 +56,7 @@
       "type": "object",
       "required": ["tokens", "usd"],
       "properties": {
-        "tokens": {"type": "integer"},
+        "tokens": {"type": ["integer", "null"], "description": "Total tokens; null when unavailable (never fabricated as 0)."},
         "usd": {"type": ["number", "null"]}
       }
     },

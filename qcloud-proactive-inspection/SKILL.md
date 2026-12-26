@@ -16,8 +16,8 @@ compatibility: >-
   Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.7.0"
-  last_updated: "2026-12-01"
+  version: "1.7.1"
+  last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   type: cross-cutting-inspection
   python_version_minimum: "3.8"

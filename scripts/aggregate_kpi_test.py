@@ -129,6 +129,8 @@ class AggregateKpiTest(unittest.TestCase):
         finally:
             Path(tmp).unlink(missing_ok=True)
 
+        self.assertEqual(cost["records"], 1)
+        self.assertEqual(cost["requests_records"], 0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -52,7 +52,13 @@ fallback, so 30/31 skills passed without any golden file. KPI was passing
 while being meaningless. Fix landed in commit `490df0a` / `041b601`:
 removed fallback, raised threshold.
 
-### KPI#7 — Router top-1 / misdelegation / fallback observable
+### KPI#7 — Propensity (router selection rate) / misdelegation / fallback observable
+
+> **Propensity gate**: the router selection rate (`top1_accuracy`) is the
+> release-time propensity metric: for a non-named task, how often does the
+> router select the owning skill? The gate fails closed when the rate drops
+> below the ratchet (`assets/shared/thresholds.json`) or misdelegation rises
+> above the ceiling; see `runbooks/kpi7-router-confusion-failure.md`.
 
 ```yaml
 observable:    audit-results/router-confusion.json (per skill)

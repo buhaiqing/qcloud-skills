@@ -1,4 +1,9 @@
-# KPI#7 Failure Runbook — router confusion matrix
+# KPI#7 Failure Runbook — router confusion matrix (propensity / selection-rate gate)
+
+The router `top1_accuracy` is this repo's propensity metric (non-named request →
+owning skill selection rate). This gate is wired as a blocking CI step
+(`.github/workflows/validate-skills.yml`, job `kpi-gates`), so a drop below the
+ratchet fails the build instead of only landing in a dashboard.
 
 ## Symptom
 
