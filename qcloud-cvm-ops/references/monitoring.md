@@ -58,7 +58,7 @@ CVM uses namespace `QCE/CVM` in Tencent Cloud Monitor.
 tccli monitor GetMonitorData \
   --Namespace QCE/CVM \
   --MetricName CPUUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"ins-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ins-xxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300

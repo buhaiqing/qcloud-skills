@@ -1,0 +1,59 @@
+# arm: F-async | run: r2 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 4/4 | failed: -
+duration_s: 9.614
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- glob {"pattern": "**/*", "limit": 200}
+- grep {"pattern": "poll|Running|wait|Wait|ClusterStatus|sleep|600|timeout", "path": "lib/pkg-01/references/cli-usage.md", "case": false}
+- grep {"pattern": "轮询|poll|等待|wait|ClusterStatus|Running|600", "path": "lib/pkg-01/references", "case": false}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md:145-180"}
+- read {"path": "lib/pkg-01/references/well-architected-assessment.md:120-145"}
+- read {"path": "lib/pkg-01/references/cli-usage.md:1-110"}
+- read {"path": "lib/pkg-01/references/troubleshooting.md:40-60"}
+
+final_answer:
+After `CreateCluster` returns `ClusterId`, poll until the cluster is ready:
+
+1. **Capture the cluster ID from the create response**:
+   ```bash
+   CLUSTER_ID=$(... | jq -r '.Response.ClusterId')
+   ```
+
+2. **Poll `DescribeClusters` every 10 seconds, up to 600 seconds, until `ClusterStatus` is `Running`**:
+   ```bash
+   poll_cluster_status() {
+     CLUSTER_ID=$1
+     TARGET_STATUS=$2
+     MAX_WAIT=${3:-600}
+     INTERVAL=${4:-10}
+
+     for i in $(seq 1 $((MAX_WAIT / INTERVAL))); do
+       STATUS=$(tccli tke DescribeClusters --ClusterId "$CLUSTER_ID" | jq -r '.Response.Clusters[0].ClusterStatus')
+       if [ "$STATUS" = "$TARGET_STATUS" ]; then
+         echo "Cluster reached $TARGET_STATUS"
+         return 0
+       fi
+       sleep $INTERVAL
+     done
+     echo "Timeout waiting for $TARGET_STATUS (current: $STATUS)"
+     return 1
+   }
+
+   poll_cluster_status "$CLUSTER_ID" "Running" 600 10
+   ```
+
+   Equivalent inline form:
+   ```bash
+   for i in $(seq 1 60); do
+     STATUS=$(tccli tke DescribeClusters --ClusterId "$CLUSTER_ID" | jq -r '.Response.Clusters[0].ClusterStatus')
+     [ "$STATUS" = "Running" ] && break
+     sleep 10
+   done
+   ```
+
+3. **Interpret status while waiting**:
+   - `Creating` → keep polling until `Running` (max 600s).
+   - `Abnormal` → stop and check cluster events with `DescribeClusterAttribute --ClusterId <cluster_id> --Attribute Events`.
+   - `Deleting` → do not retry; deletion is in progress.
+   - Timeout after 600s → report current status as not ready.

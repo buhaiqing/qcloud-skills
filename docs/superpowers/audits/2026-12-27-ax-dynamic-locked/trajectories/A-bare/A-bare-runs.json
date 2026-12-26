@@ -1,0 +1,122 @@
+[
+  {
+    "run_id": "r1",
+    "success": 0,
+    "quality": "0/5",
+    "failed_criteria": [
+      "tccli_cvm_runinstances",
+      "region_flag",
+      "placement",
+      "image_id",
+      "instance_type"
+    ],
+    "tokens_in": 12726,
+    "tokens_out": 4820,
+    "tokens_cache": 95488,
+    "tools": 23,
+    "steps": 12,
+    "retries": 0,
+    "detours": 6,
+    "duration_s": 40.368,
+    "skills_read": [
+      "tccli",
+      "tencent-cloud",
+      "cvm",
+      "cloud-server"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r1.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r2",
+    "success": 0,
+    "quality": "4/5",
+    "failed_criteria": [
+      "region_flag"
+    ],
+    "tokens_in": 8422,
+    "tokens_out": 3544,
+    "tokens_cache": 45824,
+    "tools": 16,
+    "steps": 9,
+    "retries": 0,
+    "detours": 6,
+    "duration_s": 32.836,
+    "skills_read": [
+      "tccli",
+      "tencentcloud",
+      "tencent-cloud",
+      "cvm",
+      "cloud",
+      "tencent"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r2.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r3",
+    "success": 1,
+    "quality": "5/5",
+    "failed_criteria": [],
+    "tokens_in": 4664,
+    "tokens_out": 2960,
+    "tokens_cache": 26880,
+    "tools": 5,
+    "steps": 7,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 23.269,
+    "skills_read": [],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r3.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r4",
+    "success": 0,
+    "quality": "0/5",
+    "failed_criteria": [
+      "tccli_cvm_runinstances",
+      "region_flag",
+      "placement",
+      "image_id",
+      "instance_type"
+    ],
+    "tokens_in": 1588,
+    "tokens_out": 1571,
+    "tokens_cache": 19456,
+    "tools": 7,
+    "steps": 6,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 15.465,
+    "skills_read": [],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r4.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r5",
+    "success": 1,
+    "quality": "5/5",
+    "failed_criteria": [],
+    "tokens_in": 7956,
+    "tokens_out": 16081,
+    "tokens_cache": 56832,
+    "tools": 12,
+    "steps": 10,
+    "retries": 0,
+    "detours": 5,
+    "duration_s": 99.254,
+    "skills_read": [
+      "tccli",
+      "tencent-cloud",
+      "tencentcloud"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r5.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  }
+]

@@ -1,0 +1,24 @@
+# arm: A-bare | run: r2 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 0 | quality: 4/5 | failed: region_flag
+duration_s: 32.836
+skills_read: tccli,tencentcloud,tencent-cloud,cvm,cloud,tencent
+tool_calls:
+- read {"path": "."}
+- glob {"pattern": "**/*"}
+- glob {"pattern": "**/*", "hidden": true, "gitignore": false}
+- read {"path": "lib"}
+- glob {"pattern": "local://**/*"}
+- glob {"pattern": "omp://**/*.md"}
+- read {"path": "mcp://"}
+- read {"path": "omp://skills.md"}
+- read {"path": "skill://"}
+- glob {"pattern": "skill://**/*"}
+- read {"path": "skill://tccli"}
+- read {"path": "skill://tencentcloud"}
+- read {"path": "skill://tencent-cloud"}
+- read {"path": "skill://cvm"}
+- read {"path": "skill://cloud"}
+- read {"path": "skill://tencent"}
+
+final_answer:
+tccli cvm RunInstances --Region ap-guangzhou --Placement '{"Zone":"ap-guangzhou-2"}' --InstanceChargeType POSTPAID_BY_HOUR --InstanceType S5.MEDIUM2 --ImageId img-8toqc6s3 --SystemDisk '{"DiskType":"CLOUD_PREMIUM","DiskSize":50}' --InternetAccessible '{"InternetChargeType":"TRAFFIC_POSTPAID_BY_HOUR","InternetMaxBandwidthOut":1,"PublicIpAssigned":true}' --InstanceCount 1 --InstanceName staging-api --TagSpecification '[{"ResourceType":"instance","Tags":[{"Key":"env","Value":"staging"},{"Key":"role","Value":"api"}]}]'

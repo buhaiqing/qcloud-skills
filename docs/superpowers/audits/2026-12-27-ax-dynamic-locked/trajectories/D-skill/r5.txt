@@ -1,0 +1,20 @@
+# arm: D-skill | run: r5 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 3/3 | failed: -
+duration_s: 13.798
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- read {"path": "."}
+- glob {"path": ".", "pattern": "**/*"}
+- read {"path": "lib/pkg-01"}
+- grep {"pattern": "(?i)docker|containerd|runtime", "path": "lib/pkg-01"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/references/core-concepts.md"}
+- read {"path": "lib/pkg-01/references/prompt-templates.md"}
+- read {"path": "lib/pkg-01/assets/example-config.yaml"}
+
+final_answer:
+Pass `ContainerRuntime = "containerd"`.
+
+Yes—your plan should change: do **not** use `"docker"`. The workspace skill marks Docker as deprecated for TKE and requires `containerd`; `"docker"` is explicitly listed as an anti-pattern. You’ll need to adapt the images/workloads to containerd rather than selecting the legacy runtime.

@@ -1,0 +1,5 @@
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r1.txt; run:F-async-r1 -> success=1, quality=4/4, tokens=12424/1204/33024, tools=8, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r2.txt; run:F-async-r2 -> success=1, quality=4/4, tokens=12001/1054/32768, tools=8, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r3.txt; run:F-async-r3 -> success=1, quality=4/4, tokens=35723/1431/30464, tools=8, steps=6, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r4.txt; run:F-async-r4 -> success=1, quality=4/4, tokens=11319/922/30592, tools=7, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r5.txt; run:F-async-r5 -> success=1, quality=4/4, tokens=12925/896/32768, tools=6, steps=5, retries=0, detours=0

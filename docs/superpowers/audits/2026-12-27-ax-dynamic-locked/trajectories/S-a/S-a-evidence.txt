@@ -1,0 +1,5 @@
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-sens/trajectories/S-a/r1.txt; run:S-a-r1 -> success=1, quality=5/5, tokens=32661/4242/88064, tools=17, steps=7, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-sens/trajectories/S-a/r2.txt; run:S-a-r2 -> success=1, quality=5/5, tokens=31668/3035/83968, tools=15, steps=7, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-sens/trajectories/S-a/r3.txt; run:S-a-r3 -> success=1, quality=5/5, tokens=27400/2092/118272, tools=20, steps=9, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-sens/trajectories/S-a/r4.txt; run:S-a-r4 -> success=1, quality=5/5, tokens=30667/2210/86528, tools=17, steps=7, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-sens/trajectories/S-a/r5.txt; run:S-a-r5 -> success=1, quality=5/5, tokens=44824/6768/203520, tools=30, steps=10, retries=0, detours=0

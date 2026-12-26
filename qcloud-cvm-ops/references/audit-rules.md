@@ -196,7 +196,7 @@ tccli cvm DescribeInstances --region ap-guangzhou \
 tccli monitor GetMonitorData \
   --Namespace QCE/CVM \
   --MetricName CPUUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"ins-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ins-xxx"}]}]' \
   --StartTime "$(date -d '-7 days' +'%Y-%m-%dT%H:%M:%S+08:00')" \
   --EndTime "$(date +'%Y-%m-%dT%H:%M:%S+08:00')" \
   --Period 86400 \

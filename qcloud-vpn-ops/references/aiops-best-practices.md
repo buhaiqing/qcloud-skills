@@ -24,7 +24,7 @@ VPN monitoring relies on Tencent Cloud Monitor (QCloud Monitor). Use `qcloud-mon
 tccli monitor GetMonitorData \
   --Namespace QCE/VPC \
   --MetricName VpnTunnelState \
-  --Dimensions '[{"Name":"VpnConnectionId","Value":"vpnx-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"VpnConnectionId","Value":"vpnx-xxx"}]}]' \
   --Period 60 \
   --StartTime "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -75,7 +75,7 @@ Alert when bandwidth usage exceeds 80% of gateway capacity.
 tccli monitor GetMonitorData \
   --Namespace QCE/VPC \
   --MetricName VpnTunnelOutBandwidth \
-  --Dimensions '[{"Name":"VpnConnectionId","Value":"vpnx-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"VpnConnectionId","Value":"vpnx-xxx"}]}]' \
   --Period 300 \
   --StartTime "$(date -u -d '5 min ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" | \
@@ -90,7 +90,7 @@ Dropped packets indicate MTU mismatch, firewall filtering, or peer device issues
 tccli monitor GetMonitorData \
   --Namespace QCE/VPC \
   --MetricName VpnTunnelDropPkg \
-  --Dimensions '[{"Name":"VpnConnectionId","Value":"vpnx-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"VpnConnectionId","Value":"vpnx-xxx"}]}]' \
   --Period 60 \
   --StartTime "$(date -u -d '10 min ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -125,7 +125,7 @@ For VPN gateways with predictable traffic patterns:
 tccli monitor GetMonitorData \
   --Namespace QCE/VPC \
   --MetricName VpnTunnelOutBandwidth \
-  --Dimensions '[{"Name":"VpnGatewayId","Value":"vpngw-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"VpnGatewayId","Value":"vpngw-xxx"}]}]' \
   --Period 3600 \
   --StartTime "$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"

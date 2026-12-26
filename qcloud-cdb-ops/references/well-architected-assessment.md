@@ -162,7 +162,7 @@ Read-only replicas provide horizontal read scaling but require consistency aware
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName SecondsBehindMaster \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-ro-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-ro-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 60
@@ -361,7 +361,7 @@ tccli cdb DescribeSSLStatus --InstanceId "cdb-xxxxxx"
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName CpuUseRate \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 3600
@@ -543,7 +543,7 @@ INSTANCE_ID="${1:-cdb-xxxxxx}"
 # Check CPU
 CPU=$(tccli monitor GetMonitorData \
   --Namespace QCE/CDB --MetricName CpuUseRate \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]}]" \
   --StartTime "$(date -u -v-15M +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 300 | python3 -c "import sys,json;d=json.load(sys.stdin);v=d['Response']['DataPoints'][0]['Values'];print(max(v) if v else 0)" 2>/dev/null)
@@ -560,7 +560,7 @@ fi
 # Check disk
 DISK=$(tccli monitor GetMonitorData \
   --Namespace QCE/CDB --MetricName VolumeRate \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]}]" \
   --StartTime "$(date -u -v-15M +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 300 | python3 -c "import sys,json;d=json.load(sys.stdin);v=d['Response']['DataPoints'][0]['Values'];print(max(v) if v else 0)" 2>/dev/null)
@@ -626,7 +626,7 @@ INSTANCE_ID="${1:-cdb-xxxxxx}"
 # Get current metrics
 CPU=$(tccli monitor GetMonitorData \
   --Namespace QCE/CDB --MetricName CpuUseRate \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]}]" \
   --StartTime "$(date -u -v-7d +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 86400 | python3 -c "import sys,json;d=json.load(sys.stdin);v=d['Response']['DataPoints'][0]['Values'];print(f'Avg: {sum(v)/len(v):.1f}%, Max: {max(v)}%' if v else 'N/A')" 2>/dev/null)

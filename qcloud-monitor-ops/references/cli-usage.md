@@ -76,7 +76,7 @@ tccli monitor UnBindingPolicyObject \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CVM" \
   --MetricName "CPUUsage" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"ins-xxx\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"ins-xxx\"}]}]" \
   --StartTime "2026-05-20T00:00:00+08:00" \
   --EndTime "2026-05-21T00:00:00+08:00" \
   --Period 300
@@ -165,7 +165,7 @@ for ins in ins-1 ins-2 ins-3; do
   tccli monitor GetMonitorData \
     --Namespace "QCE/CVM" \
     --MetricName "CPUUsage" \
-    --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$ins\"}]"
+    --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$ins\"}]}]"
 done
 ```
 

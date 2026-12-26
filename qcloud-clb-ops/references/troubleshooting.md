@@ -38,7 +38,7 @@ START_TIME=$(date_minus_minutes 15)
 tccli monitor GetMonitorData \
   --Namespace "QCE/LB_PUBLIC" \
   --MetricName "HttpCode5XX" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$START_TIME" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" \

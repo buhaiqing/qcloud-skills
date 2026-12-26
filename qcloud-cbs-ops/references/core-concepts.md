@@ -237,7 +237,7 @@ Example (CLOUD_SSD, 500GB):
 tccli monitor GetMonitorData \
   --Namespace QCE/CBS \
   --MetricName IopsRead \
-  --Dimensions '[{"Name":"DiskId","Value":"disk-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"DiskId","Value":"disk-xxx"}]}]' \
   --Period 300 \
   --StartTime "2026-05-28T00:00:00+08:00" \
   --EndTime "2026-05-28T23:59:59+08:00"
@@ -246,7 +246,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CBS \
   --MetricName ThroughputRead \
-  --Dimensions '[{"Name":"DiskId","Value":"disk-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"DiskId","Value":"disk-xxx"}]}]' \
   --Period 300
 ```
 

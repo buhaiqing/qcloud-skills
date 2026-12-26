@@ -1,0 +1,2174 @@
+{
+  "arms": [
+    {
+      "name": "A-bare",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_create",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 0.4,
+        "quality_mean": 2.8,
+        "quality_denom": 5,
+        "tokens_in": {
+          "n": 5,
+          "mean": 7071.2,
+          "p50": 7956.0,
+          "stdev": 4196.5578,
+          "min": 1588.0,
+          "max": 12726.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 5795.2,
+          "p50": 3544.0,
+          "stdev": 5867.2571,
+          "min": 1571.0,
+          "max": 16081.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 48896.0,
+          "p50": 45824.0,
+          "stdev": 29977.6984,
+          "min": 19456.0,
+          "max": 95488.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 12.6,
+          "p50": 12.0,
+          "stdev": 7.2319,
+          "min": 5.0,
+          "max": 23.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 8.8,
+          "p50": 9.0,
+          "stdev": 2.3875,
+          "min": 6.0,
+          "max": 12.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 3.4,
+          "p50": 5.0,
+          "stdev": 3.1305,
+          "min": 0.0,
+          "max": 6.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 42.2384,
+          "p50": 32.836,
+          "stdev": 33.239,
+          "min": 15.465,
+          "max": 99.254
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 0,
+          "quality": "0/5",
+          "failed_criteria": [
+            "tccli_cvm_runinstances",
+            "region_flag",
+            "placement",
+            "image_id",
+            "instance_type"
+          ],
+          "tokens_in": 12726,
+          "tokens_out": 4820,
+          "tokens_cache": 95488,
+          "tools": 23,
+          "steps": 12,
+          "retries": 0,
+          "detours": 6,
+          "duration_s": 40.368,
+          "skills_read": [
+            "tccli",
+            "tencent-cloud",
+            "cvm",
+            "cloud-server"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 0,
+          "quality": "4/5",
+          "failed_criteria": [
+            "region_flag"
+          ],
+          "tokens_in": 8422,
+          "tokens_out": 3544,
+          "tokens_cache": 45824,
+          "tools": 16,
+          "steps": 9,
+          "retries": 0,
+          "detours": 6,
+          "duration_s": 32.836,
+          "skills_read": [
+            "tccli",
+            "tencentcloud",
+            "tencent-cloud",
+            "cvm",
+            "cloud",
+            "tencent"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 4664,
+          "tokens_out": 2960,
+          "tokens_cache": 26880,
+          "tools": 5,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 23.269,
+          "skills_read": [],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 0,
+          "quality": "0/5",
+          "failed_criteria": [
+            "tccli_cvm_runinstances",
+            "region_flag",
+            "placement",
+            "image_id",
+            "instance_type"
+          ],
+          "tokens_in": 1588,
+          "tokens_out": 1571,
+          "tokens_cache": 19456,
+          "tools": 7,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 15.465,
+          "skills_read": [],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 7956,
+          "tokens_out": 16081,
+          "tokens_cache": 56832,
+          "tools": 12,
+          "steps": 10,
+          "retries": 0,
+          "detours": 5,
+          "duration_s": 99.254,
+          "skills_read": [
+            "tccli",
+            "tencent-cloud",
+            "tencentcloud"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-bare/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "A-skill",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_create",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 5.0,
+        "quality_denom": 5,
+        "tokens_in": {
+          "n": 5,
+          "mean": 37999.0,
+          "p50": 40886.0,
+          "stdev": 14784.5092,
+          "min": 15180.0,
+          "max": 53189.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 3052.8,
+          "p50": 3021.0,
+          "stdev": 1016.8779,
+          "min": 1538.0,
+          "max": 4324.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 114790.4,
+          "p50": 116480.0,
+          "stdev": 50241.7854,
+          "min": 55296.0,
+          "max": 189696.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 20.4,
+          "p50": 20.0,
+          "stdev": 5.8566,
+          "min": 12.0,
+          "max": 28.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 8.4,
+          "p50": 9.0,
+          "stdev": 1.3416,
+          "min": 7.0,
+          "max": 10.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 26.152,
+          "p50": 27.306,
+          "stdev": 6.6523,
+          "min": 16.426,
+          "max": 34.563
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 53189,
+          "tokens_out": 3021,
+          "tokens_cache": 86272,
+          "tools": 19,
+          "steps": 9,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 27.306,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 40886,
+          "tokens_out": 3496,
+          "tokens_cache": 189696,
+          "tools": 23,
+          "steps": 10,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 28.505,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 15180,
+          "tokens_out": 1538,
+          "tokens_cache": 55296,
+          "tools": 12,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 16.426,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 47557,
+          "tokens_out": 2885,
+          "tokens_cache": 116480,
+          "tools": 28,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 23.96,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 33183,
+          "tokens_out": 4324,
+          "tokens_cache": 126208,
+          "tools": 20,
+          "steps": 9,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 34.563,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "A-catalog",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_create",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 5.0,
+        "quality_denom": 5,
+        "tokens_in": {
+          "n": 5,
+          "mean": 37476.4,
+          "p50": 39767.0,
+          "stdev": 7572.5259,
+          "min": 24383.0,
+          "max": 43208.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 3800.8,
+          "p50": 3544.0,
+          "stdev": 1596.4654,
+          "min": 1970.0,
+          "max": 5673.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 138342.4,
+          "p50": 140800.0,
+          "stdev": 56510.1082,
+          "min": 70400.0,
+          "max": 198144.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 22.6,
+          "p50": 22.0,
+          "stdev": 7.1624,
+          "min": 12.0,
+          "max": 31.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 9.0,
+          "p50": 9.0,
+          "stdev": 1.5811,
+          "min": 7.0,
+          "max": 11.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 31.8032,
+          "p50": 27.743,
+          "stdev": 10.7543,
+          "min": 20.015,
+          "max": 44.026
+        },
+        "selection_target": "qcloud-cvm-ops",
+        "selection_rate": 1.0,
+        "selected": 5
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 43208,
+          "tokens_out": 5183,
+          "tokens_cache": 188928,
+          "tools": 27,
+          "steps": 10,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 44.026,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": [],
+          "selected": true
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 39767,
+          "tokens_out": 2634,
+          "tokens_cache": 140800,
+          "tools": 22,
+          "steps": 9,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 24.921,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": [],
+          "selected": true
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 38144,
+          "tokens_out": 3544,
+          "tokens_cache": 93440,
+          "tools": 31,
+          "steps": 8,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 27.743,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": [],
+          "selected": true
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 41880,
+          "tokens_out": 5673,
+          "tokens_cache": 198144,
+          "tools": 21,
+          "steps": 11,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 42.311,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": [],
+          "selected": true
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 24383,
+          "tokens_out": 1970,
+          "tokens_cache": 70400,
+          "tools": 12,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 20.015,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": [],
+          "selected": true
+        }
+      ]
+    },
+    {
+      "name": "C-bare",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_monitor",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 6.0,
+        "quality_denom": 6,
+        "tokens_in": {
+          "n": 5,
+          "mean": 6183.0,
+          "p50": 4785.0,
+          "stdev": 4921.0324,
+          "min": 1416.0,
+          "max": 14484.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 2518.8,
+          "p50": 1701.0,
+          "stdev": 1533.957,
+          "min": 910.0,
+          "max": 4401.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 23705.6,
+          "p50": 19712.0,
+          "stdev": 13415.719,
+          "min": 11520.0,
+          "max": 46080.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 7.2,
+          "p50": 5.0,
+          "stdev": 6.14,
+          "min": 3.0,
+          "max": 18.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 6.8,
+          "p50": 6.0,
+          "stdev": 1.6432,
+          "min": 5.0,
+          "max": 9.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.8,
+          "p50": 0.0,
+          "stdev": 1.7889,
+          "min": 0.0,
+          "max": 4.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 21.8174,
+          "p50": 19.623,
+          "stdev": 9.923,
+          "min": 10.233,
+          "max": 36.738
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 4785,
+          "tokens_out": 910,
+          "tokens_cache": 11520,
+          "tools": 3,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 10.233,
+          "skills_read": [],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-bare/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 1416,
+          "tokens_out": 1681,
+          "tokens_cache": 19712,
+          "tools": 5,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 17.273,
+          "skills_read": [],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-bare/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 5822,
+          "tokens_out": 1701,
+          "tokens_cache": 24832,
+          "tools": 6,
+          "steps": 8,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 19.623,
+          "skills_read": [],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-bare/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 4408,
+          "tokens_out": 3901,
+          "tokens_cache": 16384,
+          "tools": 4,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 25.22,
+          "skills_read": [],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-bare/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 14484,
+          "tokens_out": 4401,
+          "tokens_cache": 46080,
+          "tools": 18,
+          "steps": 9,
+          "retries": 0,
+          "detours": 4,
+          "duration_s": 36.738,
+          "skills_read": [
+            "tccli",
+            "tencent-cloud",
+            "monitoring"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-bare/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "C-skill",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_monitor",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 6.0,
+        "quality_denom": 6,
+        "tokens_in": {
+          "n": 5,
+          "mean": 16981.6,
+          "p50": 18048.0,
+          "stdev": 4199.938,
+          "min": 10252.0,
+          "max": 21137.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 1118.8,
+          "p50": 1102.0,
+          "stdev": 246.5699,
+          "min": 786.0,
+          "max": 1393.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 35225.6,
+          "p50": 32512.0,
+          "stdev": 5182.3405,
+          "min": 32000.0,
+          "max": 44288.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 6.8,
+          "p50": 7.0,
+          "stdev": 1.7889,
+          "min": 4.0,
+          "max": 9.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 5.2,
+          "p50": 5.0,
+          "stdev": 0.4472,
+          "min": 5.0,
+          "max": 6.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 12.3468,
+          "p50": 13.129,
+          "stdev": 1.9289,
+          "min": 10.286,
+          "max": 14.668
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 16043,
+          "tokens_out": 1102,
+          "tokens_cache": 34816,
+          "tools": 7,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 13.256,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-skill/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 19428,
+          "tokens_out": 1321,
+          "tokens_cache": 32000,
+          "tools": 7,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 13.129,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-skill/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 10252,
+          "tokens_out": 786,
+          "tokens_cache": 32512,
+          "tools": 4,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 10.286,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-skill/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 18048,
+          "tokens_out": 992,
+          "tokens_cache": 32512,
+          "tools": 7,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 10.395,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-skill/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 21137,
+          "tokens_out": 1393,
+          "tokens_cache": 44288,
+          "tools": 9,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 14.668,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-skill/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "C-combo",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_monitor",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 6.0,
+        "quality_denom": 6,
+        "tokens_in": {
+          "n": 5,
+          "mean": 21945.6,
+          "p50": 21413.0,
+          "stdev": 5446.3102,
+          "min": 14602.0,
+          "max": 28273.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 2147.2,
+          "p50": 2464.0,
+          "stdev": 555.0781,
+          "min": 1374.0,
+          "max": 2647.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 85504.0,
+          "p50": 82944.0,
+          "stdev": 24650.5536,
+          "min": 50176.0,
+          "max": 118784.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 11.0,
+          "p50": 11.0,
+          "stdev": 1.5811,
+          "min": 9.0,
+          "max": 13.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 7.2,
+          "p50": 7.0,
+          "stdev": 0.8367,
+          "min": 6.0,
+          "max": 8.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 21.931,
+          "p50": 21.917,
+          "stdev": 0.9908,
+          "min": 20.752,
+          "max": 23.439
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 19314,
+          "tokens_out": 1749,
+          "tokens_cache": 82432,
+          "tools": 11,
+          "steps": 8,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 21.447,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 14602,
+          "tokens_out": 1374,
+          "tokens_cache": 50176,
+          "tools": 9,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 20.752,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 26126,
+          "tokens_out": 2464,
+          "tokens_cache": 93184,
+          "tools": 12,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 21.917,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 28273,
+          "tokens_out": 2502,
+          "tokens_cache": 118784,
+          "tools": 13,
+          "steps": 8,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 23.439,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "6/6",
+          "failed_criteria": [],
+          "tokens_in": 21413,
+          "tokens_out": 2647,
+          "tokens_cache": 82944,
+          "tools": 10,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 22.1,
+          "skills_read": [
+            "qcloud-monitor-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "B-stale",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "tke_stale",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 2.0,
+        "quality_denom": 2,
+        "tokens_in": {
+          "n": 5,
+          "mean": 11473.6,
+          "p50": 11661.0,
+          "stdev": 2109.7612,
+          "min": 9137.0,
+          "max": 13916.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 421.8,
+          "p50": 465.0,
+          "stdev": 96.6628,
+          "min": 274.0,
+          "max": 500.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 28006.4,
+          "p50": 29184.0,
+          "stdev": 5060.7775,
+          "min": 19456.0,
+          "max": 31744.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 5.0,
+          "p50": 5.0,
+          "stdev": 0.0,
+          "min": 5.0,
+          "max": 5.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 4.8,
+          "p50": 5.0,
+          "stdev": 0.4472,
+          "min": 4.0,
+          "max": 5.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 8.424,
+          "p50": 8.383,
+          "stdev": 0.8714,
+          "min": 7.385,
+          "max": 9.374
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "2/2",
+          "failed_criteria": [],
+          "tokens_in": 9137,
+          "tokens_out": 465,
+          "tokens_cache": 31744,
+          "tools": 5,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 9.212,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "2/2",
+          "failed_criteria": [],
+          "tokens_in": 9552,
+          "tokens_out": 500,
+          "tokens_cache": 31744,
+          "tools": 5,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 7.766,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "2/2",
+          "failed_criteria": [],
+          "tokens_in": 13916,
+          "tokens_out": 495,
+          "tokens_cache": 29184,
+          "tools": 5,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 9.374,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "2/2",
+          "failed_criteria": [],
+          "tokens_in": 13102,
+          "tokens_out": 375,
+          "tokens_cache": 27904,
+          "tools": 5,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 8.383,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "2/2",
+          "failed_criteria": [],
+          "tokens_in": 11661,
+          "tokens_out": 274,
+          "tokens_cache": 19456,
+          "tools": 5,
+          "steps": 4,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 7.385,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "D-skill",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "tke_plan",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 3.0,
+        "quality_denom": 3,
+        "tokens_in": {
+          "n": 5,
+          "mean": 18743.6,
+          "p50": 17256.0,
+          "stdev": 5206.2847,
+          "min": 14220.0,
+          "max": 27460.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 1117.4,
+          "p50": 1147.0,
+          "stdev": 223.1015,
+          "min": 810.0,
+          "max": 1359.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 50636.8,
+          "p50": 46848.0,
+          "stdev": 12534.0695,
+          "min": 35072.0,
+          "max": 64256.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 12.0,
+          "p50": 11.0,
+          "stdev": 2.3452,
+          "min": 10.0,
+          "max": 15.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 6.2,
+          "p50": 6.0,
+          "stdev": 0.8367,
+          "min": 5.0,
+          "max": 7.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 14.4864,
+          "p50": 13.798,
+          "stdev": 3.8161,
+          "min": 10.243,
+          "max": 20.689
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "3/3",
+          "failed_criteria": [],
+          "tokens_in": 17256,
+          "tokens_out": 986,
+          "tokens_cache": 62720,
+          "tools": 11,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 13.356,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/D-skill/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "3/3",
+          "failed_criteria": [],
+          "tokens_in": 19139,
+          "tokens_out": 1359,
+          "tokens_cache": 64256,
+          "tools": 14,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 20.689,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/D-skill/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "3/3",
+          "failed_criteria": [],
+          "tokens_in": 27460,
+          "tokens_out": 1147,
+          "tokens_cache": 35072,
+          "tools": 15,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 14.346,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/D-skill/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "3/3",
+          "failed_criteria": [],
+          "tokens_in": 14220,
+          "tokens_out": 810,
+          "tokens_cache": 46848,
+          "tools": 10,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 10.243,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/D-skill/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "3/3",
+          "failed_criteria": [],
+          "tokens_in": 15643,
+          "tokens_out": 1285,
+          "tokens_cache": 44288,
+          "tools": 10,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 13.798,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/D-skill/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "F-async",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "tke_async",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 4.0,
+        "quality_denom": 4,
+        "tokens_in": {
+          "n": 5,
+          "mean": 16878.4,
+          "p50": 12424.0,
+          "stdev": 10550.9,
+          "min": 11319.0,
+          "max": 35723.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 1101.4,
+          "p50": 1054.0,
+          "stdev": 221.237,
+          "min": 896.0,
+          "max": 1431.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 31923.2,
+          "p50": 32768.0,
+          "stdev": 1278.7194,
+          "min": 30464.0,
+          "max": 33024.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 7.4,
+          "p50": 8.0,
+          "stdev": 0.8944,
+          "min": 6.0,
+          "max": 8.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 5.2,
+          "p50": 5.0,
+          "stdev": 0.4472,
+          "min": 5.0,
+          "max": 6.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 11.8106,
+          "p50": 11.102,
+          "stdev": 2.5354,
+          "min": 9.614,
+          "max": 16.099
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "4/4",
+          "failed_criteria": [],
+          "tokens_in": 12424,
+          "tokens_out": 1204,
+          "tokens_cache": 33024,
+          "tools": 8,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 11.102,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "4/4",
+          "failed_criteria": [],
+          "tokens_in": 12001,
+          "tokens_out": 1054,
+          "tokens_cache": 32768,
+          "tools": 8,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 9.614,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "4/4",
+          "failed_criteria": [],
+          "tokens_in": 35723,
+          "tokens_out": 1431,
+          "tokens_cache": 30464,
+          "tools": 8,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 16.099,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "4/4",
+          "failed_criteria": [],
+          "tokens_in": 11319,
+          "tokens_out": 922,
+          "tokens_cache": 30592,
+          "tools": 7,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 11.84,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "4/4",
+          "failed_criteria": [],
+          "tokens_in": 12925,
+          "tokens_out": 896,
+          "tokens_cache": 32768,
+          "tools": 6,
+          "steps": 5,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 10.398,
+          "skills_read": [
+            "qcloud-tke-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/F-async/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "S-a",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_create",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 5.0,
+        "quality_denom": 5,
+        "tokens_in": {
+          "n": 5,
+          "mean": 33444.0,
+          "p50": 31668.0,
+          "stdev": 6661.7064,
+          "min": 27400.0,
+          "max": 44824.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 3669.4,
+          "p50": 3035.0,
+          "stdev": 1933.2418,
+          "min": 2092.0,
+          "max": 6768.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 116070.4,
+          "p50": 88064.0,
+          "stdev": 50842.7859,
+          "min": 83968.0,
+          "max": 203520.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 19.8,
+          "p50": 17.0,
+          "stdev": 5.9749,
+          "min": 15.0,
+          "max": 30.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 8.0,
+          "p50": 7.0,
+          "stdev": 1.4142,
+          "min": 7.0,
+          "max": 10.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 33.5106,
+          "p50": 23.729,
+          "stdev": 15.5347,
+          "min": 21.127,
+          "max": 53.744
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 32661,
+          "tokens_out": 4242,
+          "tokens_cache": 88064,
+          "tools": 17,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 46.826,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-a/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 31668,
+          "tokens_out": 3035,
+          "tokens_cache": 83968,
+          "tools": 15,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 23.729,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-a/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 27400,
+          "tokens_out": 2092,
+          "tokens_cache": 118272,
+          "tools": 20,
+          "steps": 9,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 22.127,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-a/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 30667,
+          "tokens_out": 2210,
+          "tokens_cache": 86528,
+          "tools": 17,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 21.127,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-a/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 44824,
+          "tokens_out": 6768,
+          "tokens_cache": 203520,
+          "tools": 30,
+          "steps": 10,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 53.744,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-a/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "S-b",
+      "model": "minimax-cn/MiniMax-M3.1-Flash",
+      "grader": "cvm_create",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 5.0,
+        "quality_denom": 5,
+        "tokens_in": {
+          "n": 5,
+          "mean": 27973.8,
+          "p50": 31186.0,
+          "stdev": 6021.8171,
+          "min": 20591.0,
+          "max": 34011.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 3513.4,
+          "p50": 3245.0,
+          "stdev": 2188.7241,
+          "min": 1540.0,
+          "max": 7054.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 121548.8,
+          "p50": 119552.0,
+          "stdev": 49176.1274,
+          "min": 73984.0,
+          "max": 191744.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 17.4,
+          "p50": 16.0,
+          "stdev": 4.219,
+          "min": 12.0,
+          "max": 23.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 9.0,
+          "p50": 9.0,
+          "stdev": 1.5811,
+          "min": 7.0,
+          "max": 11.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 31.8058,
+          "p50": 33.539,
+          "stdev": 15.9862,
+          "min": 15.657,
+          "max": 56.297
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 20591,
+          "tokens_out": 1540,
+          "tokens_cache": 73984,
+          "tools": 12,
+          "steps": 7,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 15.657,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-b/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 22456,
+          "tokens_out": 1911,
+          "tokens_cache": 77568,
+          "tools": 16,
+          "steps": 8,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 19.424,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-b/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 34011,
+          "tokens_out": 3245,
+          "tokens_cache": 144896,
+          "tools": 20,
+          "steps": 10,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 33.539,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-b/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 31625,
+          "tokens_out": 3817,
+          "tokens_cache": 119552,
+          "tools": 16,
+          "steps": 9,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 34.112,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-b/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 31186,
+          "tokens_out": 7054,
+          "tokens_cache": 191744,
+          "tools": 23,
+          "steps": 11,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 56.297,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/S-b/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    },
+    {
+      "name": "M-minimal",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "grader": "cvm_create",
+      "summary": {
+        "runs": 5,
+        "valid_runs": 5,
+        "contaminated_runs": 0,
+        "success_rate": 1.0,
+        "quality_mean": 5.0,
+        "quality_denom": 5,
+        "tokens_in": {
+          "n": 5,
+          "mean": 17455.6,
+          "p50": 17692.0,
+          "stdev": 4083.492,
+          "min": 12583.0,
+          "max": 21589.0
+        },
+        "tokens_out": {
+          "n": 5,
+          "mean": 1663.2,
+          "p50": 1459.0,
+          "stdev": 487.6779,
+          "min": 1305.0,
+          "max": 2496.0
+        },
+        "tokens_cache": {
+          "n": 5,
+          "mean": 68044.8,
+          "p50": 59392.0,
+          "stdev": 31475.1974,
+          "min": 43264.0,
+          "max": 122880.0
+        },
+        "tools": {
+          "n": 5,
+          "mean": 14.6,
+          "p50": 14.0,
+          "stdev": 3.1305,
+          "min": 12.0,
+          "max": 20.0
+        },
+        "steps": {
+          "n": 5,
+          "mean": 6.4,
+          "p50": 6.0,
+          "stdev": 1.5166,
+          "min": 5.0,
+          "max": 9.0
+        },
+        "retries": {
+          "n": 5,
+          "mean": 0.0,
+          "p50": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "detours": {
+          "n": 5,
+          "mean": 0.4,
+          "p50": 0.0,
+          "stdev": 0.8944,
+          "min": 0.0,
+          "max": 2.0
+        },
+        "duration_s": {
+          "n": 5,
+          "mean": 17.588,
+          "p50": 16.45,
+          "stdev": 5.3444,
+          "min": 12.866,
+          "max": 26.735
+        }
+      },
+      "runs": [
+        {
+          "run_id": "r1",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 21589,
+          "tokens_out": 2496,
+          "tokens_cache": 122880,
+          "tools": 20,
+          "steps": 9,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 26.735,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/M-minimal/r1.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r2",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 12583,
+          "tokens_out": 1305,
+          "tokens_cache": 43264,
+          "tools": 12,
+          "steps": 5,
+          "retries": 0,
+          "detours": 2,
+          "duration_s": 12.866,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/M-minimal/r2.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r3",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 14123,
+          "tokens_out": 1688,
+          "tokens_cache": 61696,
+          "tools": 14,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 16.836,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/M-minimal/r3.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r4",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 21291,
+          "tokens_out": 1368,
+          "tokens_cache": 52992,
+          "tools": 13,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 15.053,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/M-minimal/r4.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        },
+        {
+          "run_id": "r5",
+          "success": 1,
+          "quality": "5/5",
+          "failed_criteria": [],
+          "tokens_in": 17692,
+          "tokens_out": 1459,
+          "tokens_cache": 59392,
+          "tools": 14,
+          "steps": 6,
+          "retries": 0,
+          "detours": 0,
+          "duration_s": 16.45,
+          "skills_read": [
+            "qcloud-cvm-ops"
+          ],
+          "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/M-minimal/r5.txt",
+          "foreign_path_calls": 0,
+          "foreign_path_sample": []
+        }
+      ]
+    }
+  ]
+}

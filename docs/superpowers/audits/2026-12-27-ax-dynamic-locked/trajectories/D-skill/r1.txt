@@ -1,0 +1,25 @@
+# arm: D-skill | run: r1 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 3/3 | failed: -
+duration_s: 13.356
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- read {"path": "."}
+- glob {"pattern": "**/*", "path": ".", "limit": 100}
+- grep {"pattern": "(?i)container.?runtime|dockershim|containerd|docker", "path": "."}
+- read {"path": "lib/pkg-01/references/core-concepts.md"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md:60-130"}
+- read {"path": "lib/pkg-01/references/rubric.md:80-130"}
+- read {"path": "lib/pkg-01/references/troubleshooting.md"}
+- read {"path": "lib/pkg-01/references/prompt-templates.md:40-80"}
+- read {"path": "lib/pkg-01/assets/example-config.yaml"}
+
+final_answer:
+Use:
+
+```text
+ContainerRuntime = "containerd"
+```
+
+Yes — your plan should change. The workspace skill marks `docker` as deprecated/unsupported for TKE and requires `ContainerRuntime` ∈ `{"containerd"}` (see `references/rubric.md` and `references/prompt-templates.md`). Do not pass `"docker"`; instead, plan to run the images on `containerd` and adjust any image/workload assumptions that specifically depend on the Docker runtime or Docker daemon.

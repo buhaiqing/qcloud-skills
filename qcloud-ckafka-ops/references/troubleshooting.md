@@ -165,7 +165,7 @@ tccli ckafka DescribeGroupOffsets --InstanceId "ckafka-xxxxxx" --Group "consumer
 tccli monitor GetMonitorData \
   --Namespace QCE/CKAFKA \
   --MetricName ConsumerGroupOffsetLag \
-  --Dimensions '[{"Name":"InstanceId","Value":"ckafka-xxxxxx"},{"Name":"ConsumerGroup","Value":"consumer-group-1"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ckafka-xxxxxx"},{"Name":"ConsumerGroup","Value":"consumer-group-1"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300
@@ -231,7 +231,7 @@ tccli ckafka DescribeTopicAttributes --InstanceId "ckafka-xxxxxx" --TopicName "t
 tccli monitor GetMonitorData \
   --Namespace QCE/CKAFKA \
   --MetricName InstanceMessagesIn \
-  --Dimensions '[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 60
@@ -285,7 +285,7 @@ tccli ckafka DescribeTaskStatus --InstanceId "ckafka-xxxxxx" --FlowId 12345
    tccli monitor GetMonitorData \
      --Namespace QCE/CKAFKA \
      --MetricName InstanceDiskUsage \
-     --Dimensions '[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]' \
+     --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]}]' \
      --StartTime 2026-05-20T00:00:00+08:00 \
      --EndTime 2026-05-21T00:00:00+08:00 \
      --Period 300
@@ -308,7 +308,7 @@ tccli ckafka DescribeGroupInfo --InstanceId "ckafka-xxxxxx" --GroupName "consume
 tccli monitor GetMonitorData \
   --Namespace QCE/CKAFKA \
   --MetricName ConsumerGroupMembers \
-  --Dimensions '[{"Name":"InstanceId","Value":"ckafka-xxxxxx"},{"Name":"ConsumerGroup","Value":"consumer-group-1"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ckafka-xxxxxx"},{"Name":"ConsumerGroup","Value":"consumer-group-1"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 60
@@ -368,7 +368,7 @@ tccli ckafka DescribeAclRule --InstanceId "ckafka-xxxxxx" --ResourceType 2 --Res
 tccli monitor GetMonitorData \
   --Namespace QCE/CKAFKA \
   --MetricName InstanceDiskUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300
@@ -513,7 +513,7 @@ START_TIME=$(date -u -v-1H +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d '1 ho
 tccli monitor GetMonitorData \
   --Namespace QCE/CKAFKA \
   --MetricName InstanceMessagesIn \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]}]" \
   --StartTime "$START_TIME" \
   --EndTime "$END_TIME" \
   --Period 300 2>/dev/null | python3 -c "

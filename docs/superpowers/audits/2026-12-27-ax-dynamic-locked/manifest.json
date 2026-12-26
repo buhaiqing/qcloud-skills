@@ -1,0 +1,30 @@
+{
+  "schema": "ax-dynamic-manifest/1.0",
+  "created_at": "2026-12-26T22:48:27Z",
+  "criteria_version": "2026-12-27.3",
+  "model": "minimax-cn/MiniMax-M3.1-Flash",
+  "os": "Darwin-arm64",
+  "harness": "omp (headless, --mode json)",
+  "judge": "none (deterministic regex graders; M3.4 skip)",
+  "runs_per_arm": 5,
+  "arms": [
+    "A-bare",
+    "A-skill",
+    "A-catalog",
+    "C-bare",
+    "C-skill",
+    "C-combo",
+    "B-stale",
+    "D-skill",
+    "F-async",
+    "S-a",
+    "S-b",
+    "M-minimal"
+  ],
+  "criteria_lock": "criteria frozen in GRADERS before scoring; criteria_version 2026-12-27.3 recorded per measurement; threshold_freeze: see docs/superpowers/specs/ax-dynamic-eval-2026-12-27-design.md",
+  "prices": {
+    "input_1m": null,
+    "output_1m": null,
+    "cache_1m": null
+  }
+}

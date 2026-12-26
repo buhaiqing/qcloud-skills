@@ -70,7 +70,7 @@ CDB uses namespace `QCE/CDB` in Tencent Cloud Monitor.
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName CpuUseRate \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300
@@ -82,7 +82,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName ConnectionUseRate \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300
@@ -108,7 +108,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName SecondsBehindMaster \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 60
@@ -120,7 +120,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName SlowQueries \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300

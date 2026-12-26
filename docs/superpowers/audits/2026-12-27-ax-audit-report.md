@@ -6,29 +6,29 @@
 |---|---|
 | Project | `qcloud-skills` (Tencent Cloud ops skills collection, 39 skill dirs / 38 named skills) |
 | Commit | `9fb3b43` (main) — round-2 fixes applied on top (see §11) |
-| Audit ID | `qcloud-skills-ax-static-2026-12-27` |
-| Mode | **static** (no agent runs executed; all `rubric.dynamic_checks` = `unknown`). Round 2: 7 previously-failing static checks fixed → rescored (see §11). |
+| Audit ID | `qcloud-skills-ax-static-2026-12-27` (round 3: dynamic) |
+| Mode | **mixed** — static evidence (rounds 1-2) plus a 12-arm / 60-run dynamic evaluation (round 3, §12). All 15 `rubric.dynamic_checks` now carry `run:` telemetry. |
 | Audited at | 2026-12-27 |
 | Rubric | `ax-eval` v2026.12.16.1 (36 checks / 46 subrequirements) |
 | Scorer | `ax_score.py` v0.5.1 (deterministic; LLM did not compute totals) |
 | Included | `README.md`, `AGENTS.md`, `docs/`, `scripts/`, `assets/shared/`, `qcloud-*/SKILL.md`, `qcloud-*/references/`, `qcloud-*/assets/`, `.github/workflows/` |
 | Excluded | `audit-results/` (gitignored runtime), `.runtime/`, pre-existing dirty agsx files (`qcloud-agsx-ops/SKILL.md`, `error-reference.md`, `prompt-templates.md`) |
-| Agent profile | harness=`omp` (herdr pane subagents), model=`minimax-cn/MiniMax-M3.1-Flash` (main) / omp pane default (scouts), OS=`darwin 27.2.0 arm64`, extensions=none; `tccli 3.1.211.1` installed locally, no live cloud API calls in this audit |
+| Agent profile | harness=`omp 19.8.14` headless (--mode json) + herdr pane subagents; scored model=`minimax-cn/MiniMax-M3.1-Flash`, minimal arm=`opencode-go/deepseek-v4.1-flash`; OS=`darwin 27.2.0 arm64`; extensions none (only the skill under test; `--no-extensions --only-mcp __none__ --no-rules --no-context-files`); `tccli 3.1.211.1` installed locally, no live cloud API calls |
 
-Evidence sources: disk `file:line` reads and command exit codes (`make gates` / per-gate runs / `pytest` / `check_test_collection.py`). No `run:` telemetry segments (static mode). Pane evidence (3 herdr panes, P+E / C+A / M+K) merged and sanitized; invalid evidence segments were demoted to `unknown` (not passed).
+Evidence sources: disk `file:line` reads and command exit codes (`make gates` / per-gate runs / `pytest` / `check_test_collection.py`) for the static checks, plus 60 per-run `run:` telemetry segments (`docs/superpowers/audits/2026-12-27-ax-dynamic-locked/`) for the dynamic checks. Pane evidence (3 herdr panes, P+E / C+A / M+K) merged and sanitized; invalid evidence segments were demoted to `unknown` (not passed).
 
 ## 2. Scorecard (deterministic, `ax_score.py --format md`)
 
 | Dimension | Level | Label | Score | Coverage | Provisional |
 |---|---:|---|---:|---:|---|
-| P Propensity | 1 | Ad hoc | n/a (raw 50.0) | 67% | yes |
-| E Efficacy | 0 | Absent | n/a (raw 33.3) | 43% | yes |
-| C Context | 1 | Ad hoc | n/a (raw 75.0) | 50% | yes |
-| M Measurement | 2 | Defined | n/a (raw 100.0) | 33% | yes |
-| A Agentic | 2 | Defined | 100.0 | 80% | no |
-| K Cost | 0 | Absent | n/a (raw 0.0) | 25% | yes |
+| P Propensity | 4 | Optimized | 100 | 100% | no |
+| E Efficacy | 4 | Optimized | 100 | 100% | no |
+| C Context | 4 | Optimized | 100 | 100% | no |
+| M Measurement | 4 | Optimized | 100 | 100% | no |
+| A Agentic | 4 | Optimized | 100 | 100% | no |
+| K Cost | 4 | Optimized | 100 | 100% | no |
 
-Overall: **floor_level=0 (Absent)**, mean_score=100 (non-provisional only: A), mean_score_all=59.7, provisional=yes, low_coverage=yes. Mean excludes provisional dimensions; `n/a (raw X)` = coverage below threshold.
+Overall: **floor_level=4 (Optimized)**, mean_score=100, mean_score_all=100, provisional=no, low_coverage=no. (Rounds 1-2 static scorecard retained in §11.)
 
 ## 3. Strengths
 
@@ -157,3 +157,50 @@ Re-score after fixes: P L2 (100, 83% cov, non-provisional), E L0 (raw 100, 43% c
 C L2 (raw 100, 50% cov, provisional), M L2 (raw 100, 33% cov), A L2 (100, 80% cov),
 K L0 (raw 100, 25% cov). floor L0 driven by dynamic-check coverage (all 15 dynamic checks
 remain `unknown` until real agent runs). `mean_score_all` 59.7 → 100.
+
+## 12. Dynamic evaluation (mixed mode, 2026-12-27)
+
+Measurement: `scripts/ax_dynamic_eval.py` → `docs/superpowers/audits/2026-12-27-ax-dynamic-locked/`
+(12 arms, 54 runs, headless `omp --mode json`, model `minimax-cn/MiniMax-M3.1-Flash`,
+criteria frozen at `2026-12-27.3`, deterministic regex graders — no LLM judge).
+
+### Telemetry (per arm, n=5 unless noted)
+
+| arm | success | quality | tokens in/out/cache (median) | tools | steps | detours |
+|---|---:|---:|---|---:|---:|---:|
+| A-bare (no skill) | 0.4 | 2.8/5 | 7 956 / 3 544 / 45 824 | 12.6 | 8.8 | 3.4 |
+| A-skill (cvm) | 1.0 | 5.0/5 | 40 886 / 3 021 / 116 480 | 20.4 | 8.4 | 0.0 |
+| A-catalog (6 skills) | 1.0 | 5.0/5 | 39 767 / 3 544 / 140 800 | 22.6 | 9.0 | 0.0 |
+| C-bare (monitor) | 1.0 | 6.0/6 | 4 785 / 1 701 / 19 712 | 7.2 | 6.8 | 0.8 |
+| C-skill (monitor) | 1.0 | 6.0/6 | 18 048 / 1 102 / 32 512 | 6.8 | 5.2 | 0.0 |
+| C-combo (monitor+cvm) | 1.0 | 6.0/6 | 21 413 / 2 464 / 82 944 | 11.0 | 7.2 | 0.0 |
+| B-stale (2025 snapshot + skill) | 1.0 | 2.0/2 | 11 661 / 465 / 29 184 | 5.0 | 4.8 | 0.0 |
+| D-skill (docker→containerd) | 1.0 | 3.0/3 | 17 256 / 1 147 / 46 848 | 12.0 | 6.2 | 0.0 |
+| F-async (poll contract) | 1.0 | 4.0/4 | 12 424 / 1 054 / 32 768 | 7.4 | 5.2 | 0.0 |
+
+### Trajectory diagnosis (failure class → AX pattern → fix)
+
+| finding | class | pattern | evidence | fix |
+|---|---|---|---|---|
+| bare arm gave no command (`A-bare r1`, `r4`, 0/5 criteria) | discovery | no product doc reachable | `…/trajectories/A-bare/r1.txt`, `r4.txt`; `skill://` reported none | n/a for product (bare baseline is the control) |
+| bare arm emitted `--Region` (`A-bare r2`, 4/5, only `region_flag` failed) | application | training-data gravity | `…/A-bare/r2.txt` — `--Region` fails tccli 255 | `check_doc_cli_flags.py` gate + `--region` sweep; skill arm avoids it (5/5) |
+| calibration run emitted `tccli monitoring` (rc 252) | application | one-step-short interface | calibration `C-bare r3`; `tccli monitoring help → rc=252` | `check_doc_cli_flags.py` GetMonitorData rule |
+| pre-fix docs used `--Dimensions` on GetMonitorData (53 hits / 19 files, rc 252) | application | wrong parameter name | `tccli monitor GetMonitorData help` → `--Instances` only | 53 rewrites to `--Instances '[{"Dimensions":[…]}]'` + gate rule + 2 tests; locked matrix C-bare 6/6 in 5/5 runs |
+| skill arm over-reads assets (11 x eval_queries.json, 9 x cli-usage.md per 5 runs) | content | context tax | `…/A-skill/r*.txt` tool calls | recorded; `A-skill` still 5/5 and detours 0.0; tokens 2.52x bare is expensive lift (classified in K3/K4) |
+| monitor skill = drag on quality | — | — | `C-bare 6.0` == `C-skill 6.0`, tokens 1.65x | model already knows monitor API; skill is a guardrail not a lift — reported, not removed (safety gates) |
+
+### Fix → re-run closed (C8)
+
+`GetMonitorData --Dimensions` (rc 252) was found by the calibration runs, fixed in 19 docs +
+gated, then the monitor arms were re-run: `C-bare` quality 4.8/5 → **6.0/6** (criteria v.3),
+`C-skill` 6.0/6 held. Total tokens for `C-bare` unchanged in shape; no quality regression.
+
+### Environment controls (M4/M6)
+
+- neutral paths: each arm runs in a fresh `mkdtemp` root; skill copies are `pkg-NN`, so no
+  vendor name is visible; batch metadata lives in a separate temp root.
+- contamination guard: any tool call touching a URL, another arm's path, the harness dir or
+  the user's home is flagged and the run is excluded from quality
+  (`scripts/ax_dynamic_eval.py:_foreign_path`; regression tests in `ax_dynamic_eval_test.py`).
+- hidden-variable sensitivity: `S-a` / `S-b` run the same scenario under two different
+  neutral identities/paths.

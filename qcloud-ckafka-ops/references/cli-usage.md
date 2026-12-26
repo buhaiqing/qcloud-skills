@@ -746,7 +746,7 @@ tccli ckafka SendMessage \
 tccli monitor GetMonitorData \
   --Namespace QCE/CKAFKA \
   --MetricName InstanceMessagesIn \
-  --Dimensions '[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ckafka-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300

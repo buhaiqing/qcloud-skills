@@ -1,0 +1,102 @@
+[
+  {
+    "run_id": "r1",
+    "success": 1,
+    "quality": "2/2",
+    "failed_criteria": [],
+    "tokens_in": 9137,
+    "tokens_out": 465,
+    "tokens_cache": 31744,
+    "tools": 5,
+    "steps": 5,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 9.212,
+    "skills_read": [
+      "qcloud-tke-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r1.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r2",
+    "success": 1,
+    "quality": "2/2",
+    "failed_criteria": [],
+    "tokens_in": 9552,
+    "tokens_out": 500,
+    "tokens_cache": 31744,
+    "tools": 5,
+    "steps": 5,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 7.766,
+    "skills_read": [
+      "qcloud-tke-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r2.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r3",
+    "success": 1,
+    "quality": "2/2",
+    "failed_criteria": [],
+    "tokens_in": 13916,
+    "tokens_out": 495,
+    "tokens_cache": 29184,
+    "tools": 5,
+    "steps": 5,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 9.374,
+    "skills_read": [
+      "qcloud-tke-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r3.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r4",
+    "success": 1,
+    "quality": "2/2",
+    "failed_criteria": [],
+    "tokens_in": 13102,
+    "tokens_out": 375,
+    "tokens_cache": 27904,
+    "tools": 5,
+    "steps": 5,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 8.383,
+    "skills_read": [
+      "qcloud-tke-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r4.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r5",
+    "success": 1,
+    "quality": "2/2",
+    "failed_criteria": [],
+    "tokens_in": 11661,
+    "tokens_out": 274,
+    "tokens_cache": 19456,
+    "tools": 5,
+    "steps": 4,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 7.385,
+    "skills_read": [
+      "qcloud-tke-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r5.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  }
+]

@@ -1,0 +1,5 @@
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r1.txt; run:A-catalog-r1 -> success=1, quality=5/5, tokens=43208/5183/188928, tools=27, steps=10, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r2.txt; run:A-catalog-r2 -> success=1, quality=5/5, tokens=39767/2634/140800, tools=22, steps=9, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r3.txt; run:A-catalog-r3 -> success=1, quality=5/5, tokens=38144/3544/93440, tools=31, steps=8, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r4.txt; run:A-catalog-r4 -> success=1, quality=5/5, tokens=41880/5673/198144, tools=21, steps=11, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-catalog/r5.txt; run:A-catalog-r5 -> success=1, quality=5/5, tokens=24383/1970/70400, tools=12, steps=7, retries=0, detours=0

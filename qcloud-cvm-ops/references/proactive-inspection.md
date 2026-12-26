@@ -121,7 +121,7 @@ resource_categories:
 tccli monitor GetMonitorData \
   --Namespace QCE/CVM \
   --MetricName CPUUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"ins-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ins-xxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300
@@ -130,7 +130,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CVM \
   --MetricName MemUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"ins-xxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"ins-xxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300
@@ -601,7 +601,7 @@ for ID in $INSTANCE_IDS; do
   tccli monitor GetMonitorData \
     --Namespace QCE/CVM \
     --MetricName CPUUsage \
-    --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$ID\"}]" \
+    --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$ID\"}]}]" \
     --StartTime "$(date -d '-24 hours' +'%Y-%m-%dT%H:%M:%S+08:00')" \
     --EndTime "$(date +'%Y-%m-%dT%H:%M:%S+08:00')" \
     --Period 300 > /tmp/metrics_$ID.json

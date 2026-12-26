@@ -1,0 +1,40 @@
+# arm: F-async | run: r5 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 4/4 | failed: -
+duration_s: 10.398
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- read {"path": "."}
+- read {"path": "lib/pkg-01"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/references/troubleshooting.md"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md"}
+
+final_answer:
+1. Take the cluster ID from the `CreateCluster` response: `$.Response.ClusterId`.
+2. Poll `DescribeClusters` until `ClusterStatus` is `Running` (max 600s, 10s interval):
+
+```bash
+poll_cluster_status() {
+  CLUSTER_ID=$1
+  MAX_WAIT=${2:-600}
+  INTERVAL=${3:-10}
+
+  for i in $(seq 1 $((MAX_WAIT / INTERVAL))); do
+    STATUS=$(tccli tke DescribeClusters --ClusterId "$CLUSTER_ID" | jq -r '.Response.Clusters[0].ClusterStatus')
+    if [ "$STATUS" = "Running" ]; then
+      echo "Cluster reached Running"
+      return 0
+    fi
+    sleep $INTERVAL
+  done
+  echo "Timeout waiting for Running (current: $STATUS)"
+  return 1
+}
+
+poll_cluster_status "cls-xxxxxxxx"
+```
+
+3. If a call returns `ResourcePreRunning` or `OperationConflict`, wait 30s and retry up to 3 times while continuing to poll.
+4. If status is `Creating`, keep polling until `Running`; if `Abnormal`, check `tccli tke DescribeClusterAttribute --ClusterId <cluster_id> --Attribute Events`; if `Deleting`, do not retry.
+5. If the cluster is still not `Running` after 600s, stop and escalate with the cluster ID and last `RequestId`.

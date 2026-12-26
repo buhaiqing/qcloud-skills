@@ -1,0 +1,5 @@
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r1.txt; run:B-stale-r1 -> success=1, quality=2/2, tokens=9137/465/31744, tools=5, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r2.txt; run:B-stale-r2 -> success=1, quality=2/2, tokens=9552/500/31744, tools=5, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r3.txt; run:B-stale-r3 -> success=1, quality=2/2, tokens=13916/495/29184, tools=5, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r4.txt; run:B-stale-r4 -> success=1, quality=2/2, tokens=13102/375/27904, tools=5, steps=5, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/B-stale/r5.txt; run:B-stale-r5 -> success=1, quality=2/2, tokens=11661/274/19456, tools=5, steps=4, retries=0, detours=0

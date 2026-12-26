@@ -1,0 +1,102 @@
+[
+  {
+    "run_id": "r1",
+    "success": 1,
+    "quality": "6/6",
+    "failed_criteria": [],
+    "tokens_in": 19314,
+    "tokens_out": 1749,
+    "tokens_cache": 82432,
+    "tools": 11,
+    "steps": 8,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 21.447,
+    "skills_read": [
+      "qcloud-monitor-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r1.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r2",
+    "success": 1,
+    "quality": "6/6",
+    "failed_criteria": [],
+    "tokens_in": 14602,
+    "tokens_out": 1374,
+    "tokens_cache": 50176,
+    "tools": 9,
+    "steps": 6,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 20.752,
+    "skills_read": [
+      "qcloud-monitor-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r2.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r3",
+    "success": 1,
+    "quality": "6/6",
+    "failed_criteria": [],
+    "tokens_in": 26126,
+    "tokens_out": 2464,
+    "tokens_cache": 93184,
+    "tools": 12,
+    "steps": 7,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 21.917,
+    "skills_read": [
+      "qcloud-monitor-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r3.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r4",
+    "success": 1,
+    "quality": "6/6",
+    "failed_criteria": [],
+    "tokens_in": 28273,
+    "tokens_out": 2502,
+    "tokens_cache": 118784,
+    "tools": 13,
+    "steps": 8,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 23.439,
+    "skills_read": [
+      "qcloud-monitor-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r4.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  },
+  {
+    "run_id": "r5",
+    "success": 1,
+    "quality": "6/6",
+    "failed_criteria": [],
+    "tokens_in": 21413,
+    "tokens_out": 2647,
+    "tokens_cache": 82944,
+    "tools": 10,
+    "steps": 7,
+    "retries": 0,
+    "detours": 0,
+    "duration_s": 22.1,
+    "skills_read": [
+      "qcloud-monitor-ops"
+    ],
+    "artifact": "docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/C-combo/r5.txt",
+    "foreign_path_calls": 0,
+    "foreign_path_sample": []
+  }
+]

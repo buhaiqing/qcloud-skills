@@ -209,7 +209,7 @@ tccli cdb DescribeSlowLogData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName CpuUseRate \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime "$(date -v-1H +'%Y-%m-%dT%H:%M:%S+08:00')" \
   --EndTime "$(date +'%Y-%m-%dT%H:%M:%S+08:00')" \
   --Period 300
@@ -251,7 +251,7 @@ tccli cdb DescribeSlowLogData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName CpuUseRate \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300
@@ -282,7 +282,7 @@ tccli cdb DescribeSlowLogData \
 tccli monitor GetMonitorData \
   --Namespace QCE/CDB \
   --MetricName DiskUseRate \
-  --Dimensions '[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"cdb-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 300

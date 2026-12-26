@@ -54,7 +54,7 @@ ES uses namespace `QCE/ES` in Tencent Cloud Monitor.
 tccli monitor GetMonitorData \
   --Namespace QCE/ES \
   --MetricName ClusterStatus \
-  --Dimensions '[{"Name":"InstanceId","Value":"es-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"es-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300
@@ -66,7 +66,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/ES \
   --MetricName JvmHeapUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"es-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"es-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300
@@ -92,7 +92,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace QCE/ES \
   --MetricName SearchQueryLatency \
-  --Dimensions '[{"Name":"InstanceId","Value":"es-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"es-xxxxxx"}]}]' \
   --StartTime 2026-05-21T00:00:00+08:00 \
   --EndTime 2026-05-21T23:59:59+08:00 \
   --Period 300

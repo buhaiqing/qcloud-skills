@@ -327,7 +327,7 @@ tccli es DescribeInstanceLogs --InstanceId "es-xxxxxx" --LogType 1 --Offset 0 --
 tccli monitor GetMonitorData \
   --Namespace QCE/ES \
   --MetricName CpuUsage \
-  --Dimensions '[{"Name":"InstanceId","Value":"es-xxxxxx"}]' \
+  --Instances '[{"Dimensions":[{"Name":"InstanceId","Value":"es-xxxxxx"}]}]' \
   --StartTime 2026-05-20T00:00:00+08:00 \
   --EndTime 2026-05-21T00:00:00+08:00 \
   --Period 3600
@@ -511,7 +511,7 @@ THRESHOLD_DISK=85
 # Check JVM heap
 JVM=$(tccli monitor GetMonitorData \
   --Namespace QCE/ES --MetricName JvmHeapUsage \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]}]" \
   --StartTime "$(date -u -v-15M +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 300 | python3 -c "import sys,json;d=json.load(sys.stdin);v=d['Response']['DataPoints'][0]['Values'];print(max(v) if v else 0)" 2>/dev/null)
@@ -524,7 +524,7 @@ fi
 # Check disk
 DISK=$(tccli monitor GetMonitorData \
   --Namespace QCE/ES --MetricName DiskUsage \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"$INSTANCE_ID\"}]}]" \
   --StartTime "$(date -u -v-15M +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 300 | python3 -c "import sys,json;d=json.load(sys.stdin);v=d['Response']['DataPoints'][0]['Values'];print(max(v) if v else 0)" 2>/dev/null)

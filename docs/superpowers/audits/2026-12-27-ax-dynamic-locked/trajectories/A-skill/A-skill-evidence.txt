@@ -1,0 +1,5 @@
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r1.txt; run:A-skill-r1 -> success=1, quality=5/5, tokens=53189/3021/86272, tools=19, steps=9, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r2.txt; run:A-skill-r2 -> success=1, quality=5/5, tokens=40886/3496/189696, tools=23, steps=10, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r3.txt; run:A-skill-r3 -> success=1, quality=5/5, tokens=15180/1538/55296, tools=12, steps=7, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r4.txt; run:A-skill-r4 -> success=1, quality=5/5, tokens=47557/2885/116480, tools=28, steps=7, retries=0, detours=0
+artifact:docs/superpowers/audits/2026-12-27-ax-dynamic-locked/trajectories/A-skill/r5.txt; run:A-skill-r5 -> success=1, quality=5/5, tokens=33183/4324/126208, tools=20, steps=9, retries=0, detours=0

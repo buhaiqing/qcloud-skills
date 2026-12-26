@@ -55,6 +55,32 @@ class CleanDocTests(CheckerTestCase):
         result = self.run_checker()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_getmonitordata_dimensions_is_flagged(self) -> None:
+        write(
+            self.root / "qcloud-x-ops" / "references" / "monitoring.md",
+            "```bash\n"
+            "tccli monitor GetMonitorData \\\n"
+            "  --Namespace QCE/CVM \\\n"
+            "  --MetricName CPUUsage \\\n"
+            "  --Dimensions '[{\"Name\":\"InstanceId\",\"Value\":\"ins-1\"}]'\n"
+            "```\n",
+        )
+        result = self.run_checker()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("GetMonitorData requires --Instances", result.stdout)
+
+    def test_getmonitordata_with_instances_passes(self) -> None:
+        write(
+            self.root / "qcloud-x-ops" / "references" / "monitoring.md",
+            "```bash\ntccli monitor GetMonitorData \\\n"
+            "  --Namespace QCE/CVM \\\n"
+            "  --MetricName CPUUsage \\\n"
+            "  --Instances '[{\"Dimensions\":[{\"Name\":\"InstanceId\","
+            "\"Value\":\"ins-1\"}]}]'\n```\n",
+        )
+        result = self.run_checker()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_agsx_dirty_skill_file_is_excluded(self) -> None:
         write(
             self.root / "qcloud-x-ops" / "SKILL.md",

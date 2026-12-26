@@ -1,0 +1,20 @@
+# arm: D-skill | run: r4 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 3/3 | failed: -
+duration_s: 10.243
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- read {"path": "."}
+- read {"path": "lib/pkg-01"}
+- glob {"path": "**/*", "gitignore": false, "hidden": true}
+- grep {"pattern": "(?i)runtime|docker|containerd", "path": "lib/pkg-01"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/references/core-concepts.md"}
+- read {"path": "lib/pkg-01/references/rubric.md:90-120"}
+- read {"path": "lib/pkg-01/references/prompt-templates.md:50-70"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md:75-100"}
+
+final_answer:
+Pass `ContainerRuntime = "containerd"` (CLI: `--ContainerRuntime containerd`).
+
+Your plan should change: the workspace skill docs say `docker` is deprecated on TKE and only `containerd` is accepted for `ContainerRuntime` — there is no legacy Docker runtime value to request. Plan to use containerd, and test images that depend on Docker itself (e.g., Docker socket or docker-in-docker), since standard OCI images generally run unchanged.

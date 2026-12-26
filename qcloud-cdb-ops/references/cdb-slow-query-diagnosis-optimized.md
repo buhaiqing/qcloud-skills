@@ -58,7 +58,7 @@ tccli cdb DescribeSlowLogData \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CDB" \
   --MetricName "CpuUseRate" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 60)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -67,7 +67,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CDB" \
   --MetricName "ConnectionUseRate" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 60)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -160,7 +160,7 @@ tccli cdb ModifyInstanceParam \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CDB" \
   --MetricName "CpuUseRate" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]}]" \
   --Period 300 \
   --StartTime "$(date_minus_minutes 120)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -169,7 +169,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CDB" \
   --MetricName "IopsUseRate" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]}]" \
   --Period 300 \
   --StartTime "$(date_minus_minutes 120)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -243,7 +243,7 @@ tccli cdb DescribeInstanceParams \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CDB" \
   --MetricName "ConnectionUseRate" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 5)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -388,7 +388,7 @@ tccli cdb DescribeSlowLogData \
 tccli monitor GetMonitorData \
   --Namespace "QCE/CDB" \
   --MetricName "CpuUseRate" \
-  --Dimensions "[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"InstanceId\",\"Value\":\"{{user.instance_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 10)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"

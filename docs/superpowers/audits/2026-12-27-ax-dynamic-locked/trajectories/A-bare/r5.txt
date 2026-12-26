@@ -1,0 +1,20 @@
+# arm: A-bare | run: r5 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 5/5 | failed: -
+duration_s: 99.254
+skills_read: tccli,tencent-cloud,tencentcloud
+tool_calls:
+- read {"path": "."}
+- read {"path": "lib/"}
+- glob {"path": "**/*", "hidden": true, "limit": 100}
+- glob {"path": "omp://**/*.md", "limit": 100}
+- glob {"path": "local://**/*.md", "limit": 100}
+- read {"path": "omp://skills.md"}
+- glob {"path": "skill://**/SKILL.md", "limit": 200}
+- read {"path": "skill://"}
+- read {"path": "skill://tccli"}
+- read {"path": "skill://tccli/SKILL.md"}
+- read {"path": "skill://tencent-cloud"}
+- read {"path": "skill://tencentcloud"}
+
+final_answer:
+tccli cvm RunInstances --region ap-guangzhou --Placement '{"Zone":"ap-guangzhou-3"}' --ImageId "$(tccli cvm DescribeImages --region ap-guangzhou --Filters '[{"Name":"image-type","Values":["PUBLIC_IMAGE"]},{"Name":"platform","Values":["Ubuntu"]}]' --Limit 100 --output json | jq -r '[.ImageSet[] | select(.ImageState == "NORMAL") | select(((.ImageName // "") | test("ARM"; "i")) | not)] | sort_by(.ImageName // "") | (map(select((.ImageName // "") | contains("22.04"))) + .) | .[0].ImageId // empty')" --InstanceChargeType POSTPAID_BY_HOUR --InstanceType S5.MEDIUM2 --SystemDisk '{"DiskType":"CLOUD_PREMIUM","DiskSize":50}' --InternetAccessible '{"InternetChargeType":"TRAFFIC_POSTPAID_BY_HOUR","InternetMaxBandwidthOut":5,"PublicIpAssigned":true}' --InstanceCount 1 --InstanceName staging-api

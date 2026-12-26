@@ -1,0 +1,62 @@
+{
+  "n": 5,
+  "budget_documented_tokens": 80000,
+  "peak_context_max": 47370,
+  "peak_context_median": 31723,
+  "peak_within_budget": true,
+  "runs": [
+    {
+      "run": "r1",
+      "rc": 0,
+      "turns": 8,
+      "peak_context": 31723,
+      "tokens_in": 28743,
+      "tokens_out": 2479,
+      "tokens_cache": 91392,
+      "buffered": true
+    },
+    {
+      "run": "r2",
+      "rc": 0,
+      "turns": 9,
+      "peak_context": 40658,
+      "tokens_in": 36618,
+      "tokens_out": 3749,
+      "tokens_cache": 142592,
+      "buffered": true
+    },
+    {
+      "run": "r3",
+      "rc": 0,
+      "turns": 11,
+      "peak_context": 47370,
+      "tokens_in": 44647,
+      "tokens_out": 7826,
+      "tokens_cache": 215808,
+      "buffered": true
+    },
+    {
+      "run": "r4",
+      "rc": 0,
+      "turns": 8,
+      "peak_context": 30600,
+      "tokens_in": 27214,
+      "tokens_out": 2024,
+      "tokens_cache": 89600,
+      "buffered": true
+    },
+    {
+      "run": "r5",
+      "rc": 0,
+      "turns": 9,
+      "peak_context": 28963,
+      "tokens_in": 25884,
+      "tokens_out": 4323,
+      "tokens_cache": 113408,
+      "buffered": true
+    }
+  ],
+  "method": "per-turn peak context = max(input+cacheRead+cacheWrite) over assistant messages in omp session jsonl; measured with the A-skill prompt, model minimax-cn/MiniMax-M3.1-Flash, --tools=read,grep,glob, cwd=isolated temp workspace; 5 runs, 2026-12-27",
+  "always_loaded_payload_tokens": 14681,
+  "harness": "omp 19.8.14"
+}

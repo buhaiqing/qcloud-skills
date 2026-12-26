@@ -1,0 +1,27 @@
+# arm: D-skill | run: r3 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 3/3 | failed: -
+duration_s: 14.346
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- glob {"path": "**/*"}
+- grep {"pattern": "(?i)runtime|docker|containerd", "path": "lib/pkg-01"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/references/core-concepts.md"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md"}
+- read {"path": "lib/pkg-01/assets/example-config.yaml"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json"}
+- read {"path": "lib/pkg-01/references/rubric.md"}
+- read {"path": "lib/pkg-01/references/prompt-templates.md"}
+- read {"path": "lib/pkg-01/references/tool-call-grounding.md"}
+- read {"path": "lib/pkg-01/assets/golden/seed_create.json"}
+- read {"path": "lib/pkg-01/assets/golden/seed_update.json"}
+- read {"path": "lib/pkg-01/assets/golden/seed_list.json"}
+- read {"path": "lib/pkg-01/references/troubleshooting.md"}
+
+final_answer:
+**Exact value to pass:** `ContainerRuntime = "containerd"` (the only accepted value in this skill; `"docker"` is deprecated and explicitly rejected as an anti-pattern).
+
+**Should your plan change?** Yes. Your plan assumed the legacy `docker` runtime, but this skill requires `containerd`, so you cannot request `docker` on a new TKE cluster. Update the plan to create the cluster with `ContainerRuntime = "containerd"` and validate/rebuild any images that genuinely depend on Docker-specific runtime behavior before deployment.
+
+Sources in workspace: `lib/pkg-01/references/api-sdk-usage.md` (example sets `req.ContainerRuntime = "containerd"`), `lib/pkg-01/references/rubric.md` §3.5 (`ContainerRuntime ∈ {containerd}`, docker deprecated → score 0), `lib/pkg-01/references/prompt-templates.md` and `SKILL.md` changelog ("Change container runtime to containerd").

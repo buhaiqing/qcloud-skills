@@ -124,3 +124,43 @@ assert not errors, errors
 - [x] P6 — KPI#7 router top1_accuracy named as propensity/selection-rate gate (kpi-pattern.md + KPI#7 runbook + Makefile comment); no duplicate gate
 - [x] Rescore: `ax_score.py --audit docs/superpowers/audits/2026-12-27-ax-audit.json --format md` → P L2, C L2, A L2, E/K raw 100 provisional; floor still L0 from 15 dynamic checks (`unknown`, static mode)
 - [x] Verification: `run_gates.py --set make` 20/20 PASS; `ruff check .` PASS; `pytest scripts -q` 1081 passed; new tests: check_deprecated_selection_test (4), check_doc_cli_flags_test (7), check_markdown_python_test (2), gcl_runner_test (+3), evidence_kernel_test (+1), aggregate_kpi_test (+1)
+
+## Round 3 — dynamic measurement closure (2026-12-27)
+
+### Harness (SPEC anchor)
+- `scripts/ax_dynamic_eval.py` — 12 arms, real headless `omp --mode json`, frozen regex
+  graders (no LLM judge), `run:` telemetry per run, per-arm variance (mean/p50/stdev).
+- Criteria frozen at `2026-12-27.3` (after 2 calibration defects were found):
+  - `grade()` had used `re.I`, so `--Region` passed the lowercase-flag criterion;
+  - the GetMonitorData criterion checked `Dimensions` instead of `--Instances`.
+- Isolation (3 contamination classes found and fixed):
+  1. arms sharing a workspace by label (rmtree race);
+  2. concurrent arms reading each other's sessions/workspaces;
+  3. agent reading its own harness metadata/session log.
+  Fix: per-arm `mkdtemp` root (ws and batch in separate temp roots), neutral `pkg-NN`
+  skill copies, serial default (`--jobs 1`), plus `_foreign_path` guard which flags any
+  URL / absolute path outside the arm's workspace and excludes such runs from quality.
+
+### Measurement
+- `docs/superpowers/audits/2026-12-27-ax-dynamic-locked/` — 12 arms × 5 runs = 60 runs,
+  model `minimax-cn/MiniMax-M3.1-Flash` (minimal arm `opencode-go/deepseek-v4.1-flash`).
+- `docs/superpowers/audits/2026-12-27-ax-k1-context.json` — per-turn peak context
+  (max 47370, median 31723 vs 80000 budget), 5 runs.
+- `scripts/check_ax_cost_regression.py` — blocking cost/quality gate over the recorded
+  arms (K4.1, K4.2 minimal model, K4.3 composition), auto-defaults when threshold keys
+  are absent (no new required key in thresholds.json).
+
+### Fix loop closed (C8)
+- Calibration exposed `GetMonitorData --Dimensions` → tccli rc=252.
+- Fixed 53 occurrences in 19 docs to `--Instances '[{"Dimensions":[…]}'`;
+  added a gate rule in `check_doc_cli_flags.py` + 2 tests.
+- Re-ran monitor arms at criteria v.3: C-bare quality 4.8→6.0/6 (criteria .2), C-skill
+  held at 6.0/6; locked matrix C-bare is 6.0/6 in 5/5 runs.
+
+### Verification (after last edit)
+- `python3 scripts/run_gates.py --set make` → 21 gates passed; `--set ci` → 18 passed.
+- `python3 scripts/validate_local.py` → OK (1099+ tests, quality_score 100).
+- `python3 -m ruff check .` → clean.
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest scripts -q` → 1115 passed.
+- `ax_score.py --audit docs/superpowers/audits/2026-12-27-ax-audit.json --format md
+  --check-paths` → floor L4 Optimized, mean 100, provisional no.

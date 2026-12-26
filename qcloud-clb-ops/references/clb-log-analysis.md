@@ -289,7 +289,7 @@ tccli monitor GetMonitorData \
   --Period 300 \
   --StartTime "$(date -d '7 days ago' -u +%Y-%m-%dT%H:%M:%S+00:00)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{lb_id}}\"}]"
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{lb_id}}\"}]}]"
 ```
 
 #### 有 CLS 的增强方案
@@ -444,7 +444,7 @@ tccli monitor GetMonitorData \
   --Period 300 \
   --StartTime "$(date -d '1 hour ago' -u +%Y-%m-%dT%H:%M:%S+00:00)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{lb_id}}\"}]"
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{lb_id}}\"}]}]"
 ```
 
 #### 有 CLS 的分层诊断（5 层逐层下钻）

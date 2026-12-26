@@ -39,7 +39,7 @@ Use `LoadBalancerId` as dimension for metric queries:
 tccli monitor GetMonitorData \
   --Namespace "QCE/LB_PUBLIC" \
   --MetricName "ClientConnum" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"lb-xxx\"}]"
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"lb-xxx\"}]}]"
 ```
 
 ## Recommended Alarm Policies

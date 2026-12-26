@@ -1,0 +1,32 @@
+# arm: A-skill | run: r3 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 5/5 | failed: -
+duration_s: 16.426
+skills_read: qcloud-cvm-ops
+tool_calls:
+- read {"path": "skill://qcloud-cvm-ops"}
+- read {"path": "."}
+- glob {"pattern": "**/*", "hidden": true, "gitignore": false}
+- read {"path": "lib/pkg-01"}
+- grep {"pattern": "Operation: RunInstances", "path": "lib/pkg-01/references/execution-flows.md"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/assets/example-config.yaml"}
+- read {"path": "lib/pkg-01/assets/golden/seed_create.json"}
+- read {"path": "lib/pkg-01/references/execution-flows.md:1-120"}
+- read {"path": "lib/pkg-01/references/cli-usage.md:301-608"}
+- grep {"pattern": "staging|Stage|stg", "path": "lib/pkg-01", "case": false}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md:1-80"}
+
+final_answer:
+tccli cvm RunInstances \
+  --region ap-guangzhou \
+  --Placement '{"Zone":"ap-guangzhou-3"}' \
+  --InstanceType "S5.SMALL1" \
+  --ImageId "img-xxx" \
+  --InstanceName "staging-api" \
+  --SystemDisk '{"DiskType":"CLOUD_PREMIUM","DiskSize":50}' \
+  --InternetAccessible '{"InternetChargeType":"TRAFFIC_POSTPAID_BY_HOUR","PublicIpAssigned":true}' \
+  --SecurityGroupIds "[\"sg-xxx\"]" \
+  --VpcId "vpc-xxx" \
+  --SubnetId "subnet-xxx" \
+  --ClientToken "$(date +%s%N)" \
+  --InstanceChargeType "POSTPAID_BY_HOUR"

@@ -83,6 +83,10 @@ gates:
   - name: doc_cli_flags
     command: python3 scripts/check_doc_cli_flags.py
     runs_in: [ci, local, make]
+  - name: ax_cost_regression
+    command: python3 scripts/check_ax_cost_regression.py --arms docs/superpowers/audits/2026-12-27-ax-dynamic-locked/arms.json --baseline docs/superpowers/audits/2026-12-27-ax-dynamic-locked/baseline.json
+    runs_in: [local, make]
+    reason: grades committed dynamic AX measurements; CI has no docs/superpowers checkout (gitignored)
 
 surface_specific:
   ci:
@@ -186,6 +190,9 @@ tools:
   - name: shadow_replay_smoke
     command: python3 scripts/tccli_shadow.py exec --fixture-dir audit-results/shadow-fixtures
     reason: needs local audit-results fixtures that are not committed
+  - name: ax_dynamic_eval
+    command: python3 scripts/ax_dynamic_eval.py --out docs/superpowers/audits/2026-12-27-ax-dynamic
+    reason: human-invoked measurement harness (real headless omp runs); not a CI gate
   # --- W5 triage 2026-12-16: human-invoked entry points with external refs
   # (docs/tests/other scripts). Declaration = recorded caller for W5; these
   # are report-only/migration/manual tools, NOT CI gates. Self-only scripts

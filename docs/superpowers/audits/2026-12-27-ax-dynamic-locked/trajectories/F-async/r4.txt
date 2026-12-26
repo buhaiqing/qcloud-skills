@@ -1,0 +1,42 @@
+# arm: F-async | run: r4 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 4/4 | failed: -
+duration_s: 11.84
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- glob {"pattern": "**/*"}
+- grep {"path": "lib/pkg-01/references/cli-usage.md", "pattern": "CreateCluster|Running|poll|sleep|ClusterStatus"}
+- grep {"path": "lib/pkg-01", "pattern": "ClusterStatus.*Running|poll.*DescribeClusters|sleep 10|600"}
+- read {"path": "lib/pkg-01/references/cli-usage.md:70-115"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md:130-200"}
+- read {"path": "lib/pkg-01/references/troubleshooting.md:35-75"}
+
+final_answer:
+```bash
+# 1. Take the cluster ID from the CreateCluster response:
+#    $.Response.ClusterId   (e.g. cls-xxxxxxxx)
+CLUSTER_ID="cls-xxxxxxxx"
+
+# 2. Poll DescribeClusters until ClusterStatus = Running
+#    Interval: 10s, Max wait: 600s
+poll_cluster_status() {
+  CLUSTER_ID=$1
+  TARGET_STATUS=$2
+  MAX_WAIT=${3:-600}
+  INTERVAL=${4:-10}
+
+  for i in $(seq 1 $((MAX_WAIT / INTERVAL))); do
+    STATUS=$(tccli tke DescribeClusters --ClusterId "$CLUSTER_ID" \
+      | jq -r '.Response.Clusters[0].ClusterStatus')
+    if [ "$STATUS" = "$TARGET_STATUS" ]; then
+      echo "Cluster reached $TARGET_STATUS"
+      return 0
+    fi
+    sleep $INTERVAL
+  done
+  echo "Timeout waiting for $TARGET_STATUS (current: $STATUS)"
+  return 1
+}
+
+poll_cluster_status "$CLUSTER_ID" "Running" 600 10
+```

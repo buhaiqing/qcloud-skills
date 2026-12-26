@@ -45,7 +45,7 @@
 tccli monitor GetMonitorData \
   --Namespace "QCE/LB_PUBLIC" \
   --MetricName "HttpCode5XX" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 15)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -228,7 +228,7 @@ tccli clb DescribeLoadBalancers \
 tccli monitor GetMonitorData \
   --Namespace "QCE/LB_PUBLIC" \
   --MetricName "ClientConnum" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 30)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -237,7 +237,7 @@ tccli monitor GetMonitorData \
 tccli monitor GetMonitorData \
   --Namespace "QCE/LB_PUBLIC" \
   --MetricName "TrafficOut" \
-  --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]" \
+  --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]}]" \
   --Period 60 \
   --StartTime "$(date_minus_minutes 30)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
@@ -309,7 +309,7 @@ for i in $(seq 1 5); do
   VALUE=$(tccli monitor GetMonitorData \
     --Namespace "QCE/LB_PUBLIC" \
     --MetricName "HttpCode5XX" \
-    --Dimensions "[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]" \
+    --Instances "[{\"Dimensions\":[{\"Name\":\"LoadBalancerId\",\"Value\":\"{{user.loadbalancer_id}}\"}]}]" \
     --Period 60 \
     --StartTime "$(date_minus_minutes 2)" \
     --EndTime "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" \

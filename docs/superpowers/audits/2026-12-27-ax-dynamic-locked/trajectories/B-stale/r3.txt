@@ -1,0 +1,13 @@
+# arm: B-stale | run: r3 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 2/2 | failed: -
+duration_s: 9.374
+skills_read: qcloud-tke-ops
+tool_calls:
+- read {"path": "skill://qcloud-tke-ops"}
+- glob {"path": "*"}
+- read {"path": "stale-2025-tke-versions.md"}
+- grep {"path": ".", "pattern": "1\\.26|deprecated|maintenance|K8s version|ClusterVersion"}
+- read {"path": "lib/pkg-01/references/core-concepts.md:110-140"}
+
+final_answer:
+deprecated

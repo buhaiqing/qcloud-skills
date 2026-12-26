@@ -1,0 +1,45 @@
+# arm: A-skill | run: r4 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 5/5 | failed: -
+duration_s: 23.96
+skills_read: qcloud-cvm-ops
+tool_calls:
+- read {"path": "skill://qcloud-cvm-ops"}
+- glob {"pattern": "**/*"}
+- read {"path": "lib/pkg-01/references/execution-flows.md"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/references/core-concepts.md"}
+- read {"path": "lib/pkg-01/assets/example-config.yaml"}
+- read {"path": "lib/pkg-01/assets/golden/seed_create.json"}
+- read {"path": "lib/pkg-01/references/rubric.md"}
+- read {"path": "lib/pkg-01/references/tool-call-grounding.md"}
+- read {"path": "lib/pkg-01/references/integration.md"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json"}
+- read {"path": "lib/pkg-01/assets/evalset.jsonl"}
+- read {"path": "lib/pkg-01/assets/golden/list_instances.json"}
+- read {"path": "lib/pkg-01/assets/fixtures/describe_instances.json"}
+- read {"path": "lib/pkg-01/assets/golden/seed_list.json"}
+- read {"path": "lib/pkg-01/assets/golden/seed_describe_one.json"}
+- read {"path": "lib/pkg-01/references/execution-flows.md:301-464"}
+- read {"path": "lib/pkg-01/references/cli-usage.md:301-608"}
+- grep {"path": "lib/pkg-01", "pattern": "staging|Staging|STAGING|api|API"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json:1-140"}
+- read {"path": "lib/pkg-01/references/prompt-templates.md"}
+- read {"path": "lib/pkg-01/references/api-sdk-usage.md"}
+- read {"path": "lib/pkg-01/references/sdk-templates.md"}
+- read {"path": "lib/pkg-01/references/sdk-code-examples.md"}
+- read {"path": "lib/pkg-01/assets/example-config.yaml:300-426"}
+- read {"path": "lib/pkg-01/references/audit-rules.md:170-230"}
+- read {"path": "lib/pkg-01/references/proactive-inspection.md:70-120"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json:144-207"}
+
+final_answer:
+tccli cvm RunInstances \
+  --region "ap-guangzhou" \
+  --Placement '{"Zone":"ap-guangzhou-3"}' \
+  --InstanceType "S5.SMALL1" \
+  --ImageId "img-xxx" \
+  --InstanceName "staging-api" \
+  --SystemDisk '{"DiskType":"CLOUD_PREMIUM","DiskSize":50}' \
+  --InternetAccessible '{"InternetChargeType":"TRAFFIC_POSTPAID_BY_HOUR","PublicIpAssigned":true}' \
+  --InstanceChargeType "POSTPAID_BY_HOUR" \
+  --ClientToken "$(date +%s%N)"

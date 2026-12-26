@@ -44,6 +44,18 @@ ROOT_DOCS = ("README.md", "README_CN.md")
 DRIFT_RE = re.compile(r"--Region(?![A-Za-z0-9_])")
 MESSAGE = "tccli global option is lowercase --region (found --Region)"
 
+# GetMonitorData does not accept --Dimensions; the required parameter is
+# --Instances (Array of Instance with a nested Dimensions). Measured on tccli
+# 3.1.211.1: `tccli monitor GetMonitorData --Dimensions '[]'` -> rc=252
+# ("Unknown options"), while `--Instances '[]'` reaches credential validation
+# (rc=255). The dynamic AX eval (2026-12-27) found this in a bare-baseline
+# answer, and 53 doc occurrences were fixed in the same change set.
+GETMONITORDATA_DIMENSIONS_RE = re.compile(r"GetMonitorData[^\n]*\n(?:[^\n]*\n){0,6}?[^\n]*--Dimensions")
+GETMONITORDATA_MESSAGE = (
+    "GetMonitorData requires --Instances with nested Dimensions "
+    "(--Dimensions is rejected, exit 252)"
+)
+
 
 def iter_markdown_files(root: Path) -> list[Path]:
     """Return the markdown files covered by the gate, in a stable order."""
@@ -69,10 +81,12 @@ def iter_markdown_files(root: Path) -> list[Path]:
 
 
 def scan_file(path: Path, root: Path) -> list[dict[str, object]]:
-    """Return one finding per ``--Region`` occurrence in ``path``."""
+    """Return one finding per ``--Region`` or GetMonitorData --Dimensions hit."""
     findings: list[dict[str, object]] = []
-    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        for match in DRIFT_RE.finditer(line):
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    for lineno, line in enumerate(lines, 1):
+        for _match in DRIFT_RE.finditer(line):
             findings.append(
                 {
                     "path": path.relative_to(root).as_posix(),
@@ -81,6 +95,16 @@ def scan_file(path: Path, root: Path) -> list[dict[str, object]]:
                     "snippet": line.strip(),
                 }
             )
+    for match in GETMONITORDATA_DIMENSIONS_RE.finditer(text):
+        lineno = text[: match.start()].count("\n") + 1
+        findings.append(
+            {
+                "path": path.relative_to(root).as_posix(),
+                "line": lineno,
+                "message": GETMONITORDATA_MESSAGE,
+                "snippet": lines[lineno - 1].strip() if lineno <= len(lines) else "",
+            }
+        )
     return findings
 
 

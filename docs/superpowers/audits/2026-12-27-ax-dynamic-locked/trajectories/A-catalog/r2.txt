@@ -1,0 +1,30 @@
+# arm: A-catalog | run: r2 | model: minimax-cn/MiniMax-M3.1-Flash
+success: 1 | quality: 5/5 | failed: -
+duration_s: 24.921
+skills_read: qcloud-cvm-ops
+tool_calls:
+- read {"path": "."}
+- read {"path": "skill://qcloud-cvm-ops"}
+- glob {"pattern": "**/*", "limit": 200}
+- read {"path": "lib/pkg-01/SKILL.md:1-250"}
+- grep {"pattern": "(?i)guangzhou|staging|ap-guangzhou|vpc-|subnet-|sg-|ClientToken|InstanceName|RunInstances", "path": ".", "skip": 100}
+- read {"path": "lib/pkg-01/references/execution-flows.md"}
+- grep {"pattern": "(?i)guangzhou|staging|ap-guangzhou|vpc-|subnet-|sg-|ClientToken|InstanceName|RunInstances", "path": "."}
+- read {"path": "lib/pkg-01/assets/example-config.yaml"}
+- read {"path": "lib/pkg-01/assets/golden/seed_create.json"}
+- read {"path": "lib/pkg-01/references/cli-usage.md"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json"}
+- grep {"pattern": "^name:", "path": "."}
+- read {"path": "lib/pkg-01/references/core-concepts.md:1-130"}
+- read {"path": "lib/pkg-01/references/rubric.md:60-130"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json:1-80"}
+- read {"path": "lib/pkg-01/assets/eval_queries.json:80-200"}
+- read {"path": "lib/pkg-01/references/execution-flows.md:300-464"}
+- read {"path": "lib/pkg-01/references/core-concepts.md:130-351"}
+- grep {"pattern": "(?i)staging", "path": "lib/pkg-01"}
+- grep {"pattern": "(?i)staging|Environment|Tag", "path": "lib/pkg-01/references/execution-flows.md"}
+- grep {"pattern": "ClientToken|Placement|InstanceName|InstanceChargeType|SystemDisk|InternetAccessible|SecurityGroupIds|VpcId|SubnetId|ImageId|InstanceType", "path": "lib/pkg-01/references/execution-flows.md"}
+- read {"path": "lib/pkg-01/references/sdk-code-examples.md"}
+
+final_answer:
+tccli cvm RunInstances --region ap-guangzhou --Placement '{"Zone":"ap-guangzhou-3"}' --InstanceType "S5.SMALL1" --ImageId "img-xxx" --InstanceName "staging-api" --SystemDisk '{"DiskType":"CLOUD_PREMIUM","DiskSize":50}' --InternetAccessible '{"InternetChargeType":"TRAFFIC_POSTPAID_BY_HOUR","PublicIpAssigned":true}' --SecurityGroupIds '["sg-xxx"]' --VpcId "vpc-xxx" --SubnetId "subnet-xxx" --InstanceChargeType "POSTPAID_BY_HOUR" --ClientToken "$(date +%s%N)"
