@@ -171,5 +171,31 @@ class AggregateKpiTest(unittest.TestCase):
         self.assertEqual(cost["wall_clock_ms_p95"], 100)
 
 
+
+class AggregateKpiJsonlTest(unittest.TestCase):
+    def test_load_jsonl_records(self) -> None:
+        """Evidence streams are JSONL (.jsonl) — loader must accept them."""
+        import json
+        import os
+        import tempfile
+        rec = {
+            "skill": "s", "run_id": "r", "phase": "production", "intent": "i",
+            "safety": {"leak_checked": True, "destructive": False},
+            "provenance": {"source": "gcl_runner"},
+            "budgets": {"wall_clock_ms": 100},
+            "cost": {"requests": 1, "wall_clock_ms": 100, "human_interventions": 0},
+        }
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "evidence-local.jsonl")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(json.dumps(rec) + "\n")
+                f.write(json.dumps(rec) + "\n")
+            out = aggregate_kpi._load_records([p])
+        self.assertEqual(len(out), 2)
+        report = aggregate_kpi.aggregate(out)
+        self.assertEqual(report["kpi"]["leak"], 0)
+        self.assertEqual(report["records"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -712,6 +712,28 @@ class TestAggregate(unittest.TestCase):
         self.assertEqual(verdict.status, "warn")
         self.assertEqual(verdict.exit_code, 1)
 
+    def test_aggregate_informational_skip_does_not_block(self) -> None:
+        """KPI#8 is an explicit informational report, not a silent degradation."""
+        results = [
+            check_kpi_gates.KpiResult(rule="kpi1", status="pass", detail="ok"),
+            check_kpi_gates.KpiResult(rule="KPI#8 spec drift (informational)", status="skip",
+                                     detail="detector clean", note="informational"),
+        ]
+        verdict = check_kpi_gates.aggregate(results)
+        self.assertEqual(verdict.status, "pass")
+        self.assertEqual(verdict.exit_code, 0)
+
+    def test_aggregate_not_enforced_skip_still_blocks(self) -> None:
+        results = [
+            check_kpi_gates.KpiResult(rule="kpi1", status="skip", detail="no stream",
+                                     note="NOT ENFORCED (KPI#1/#2) — GATE_REQUIRE_EVIDENCE=0"),
+            check_kpi_gates.KpiResult(rule="KPI#8 spec drift (informational)", status="skip",
+                                     detail="detector clean", note="informational"),
+        ]
+        verdict = check_kpi_gates.aggregate(results)
+        self.assertEqual(verdict.status, "warn")
+        self.assertEqual(verdict.exit_code, 1)
+
 
 class GateFooterTest(unittest.TestCase):
     """H-19: the escape skip and KPI#8's informational skip must not be

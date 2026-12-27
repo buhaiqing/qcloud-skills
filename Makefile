@@ -31,14 +31,14 @@ golden:
 	python3 scripts/sandbox_e2e.py --skill-dir qcloud-cvm-ops
 
 kpi:
-	@if ls audit-results/evidence-*.json >/dev/null 2>&1; then \
-		python3 scripts/aggregate_kpi.py audit-results/evidence-*.json; \
+	@if ls audit-results/evidence-*.json audit-results/evidence-*.jsonl >/dev/null 2>&1; then \
+		python3 scripts/aggregate_kpi.py $$(ls audit-results/evidence-*.json audit-results/evidence-*.jsonl 2>/dev/null); \
 	else \
 		echo "no evidence files — KPI gate skipped"; \
 	fi
 
 # Aggregated CI gate for spec-mandated KPIs (KPI#1/#2/#3/#7).
-# - KPI#1/#2 require evidence-*.json and are skipped otherwise (informational).
+# - KPI#1/#2 require evidence-*.json / evidence-*.jsonl and are skipped otherwise (informational).
 # - KPI#3 and KPI#7 (KPI#7 = propensity / selection-rate gate) are always enforced.
 # Spec anchor: docs/superpowers/specs/2026-07-28-harness-engineering-optimization-design.md
 kpi-gates:

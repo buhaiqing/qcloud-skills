@@ -113,14 +113,21 @@ def aggregate(results: list[KpiResult]) -> AggregateVerdict:
       - any status == "fail"  -> ("fail", 1, f"{n_fail} rule(s) failed")
       - any status == "skip"  -> ("warn", 1, f"{n_skip} rule(s) skipped")
       - otherwise             -> ("pass", 0, "all pass")
+
+    Exception: an explicitly informational skip (note == "informational", e.g.
+    KPI#8 spec-drift report) is visible in the table/footer but does NOT block
+    the gate — it is not a silent degradation and not a safety escape. A
+    NOT-ENFORCED / unknown skip remains blocking (fail-safe).
     """
-    statuses = [r.status for r in results]
-    n_skip = sum(1 for s in statuses if s == "skip")
-    n_fail = sum(1 for s in statuses if s == "fail")
+    n_fail = sum(1 for r in results if r.status == "fail")
+    blocking_skips = [
+        r for r in results
+        if r.status == "skip" and (r.note or "").strip().lower() != "informational"
+    ]
     if n_fail > 0:
         return AggregateVerdict("fail", 1, f"{n_fail} rule(s) failed")
-    if n_skip > 0:
-        return AggregateVerdict("warn", 1, f"{n_skip} rule(s) skipped (silent degradation)")
+    if blocking_skips:
+        return AggregateVerdict("warn", 1, f"{len(blocking_skips)} rule(s) skipped (silent degradation)")
     return AggregateVerdict("pass", 0, "all pass")
 
 

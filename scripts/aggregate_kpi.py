@@ -124,8 +124,36 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
 def _load_records(paths: list[str]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for p in paths:
-        with Path(p).open(encoding="utf-8") as f:
-            data = json.load(f)
+        path = Path(p)
+        text = path.read_text(encoding="utf-8")
+        # JSONL: one record per line (evidence_kernel stream). Also accept a
+        # .jsonl path whose content is a single JSON value as a defensive case.
+        if path.suffix == ".jsonl" or path.name.endswith(".jsonl"):
+            for lineno, line in enumerate(text.splitlines(), 1):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                except json.JSONDecodeError:
+                    # Fall back to whole-file JSON for a single-value .jsonl edge case.
+                    if lineno == 1:
+                        try:
+                            obj = json.loads(text)
+                        except json.JSONDecodeError:
+                            raise
+                        if isinstance(obj, list):
+                            records.extend(obj)
+                        else:
+                            records.append(obj)
+                        break
+                    raise
+                if isinstance(obj, list):
+                    records.extend(obj)
+                else:
+                    records.append(obj)
+            continue
+        data = json.loads(text)
         if isinstance(data, list):
             records.extend(data)
         else:
@@ -136,7 +164,7 @@ def _load_records(paths: list[str]) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     if not args:
-        print("usage: aggregate_kpi.py <evidence.json> [<evidence.json> ...]", file=sys.stderr)
+        print("usage: aggregate_kpi.py <evidence.json|evidence.jsonl> [...]", file=sys.stderr)
         return 2
 
     records = _load_records(args)

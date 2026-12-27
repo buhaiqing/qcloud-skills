@@ -342,7 +342,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\nWARNING: cost gate skipped ({e})", file=sys.stderr)
 
     # Harness Evidence gates (additive — does not alter existing gates)
-    ev_files = glob.glob(str(root / "audit-results" / "evidence-*.json"))
+    ev_files = sorted(set(glob.glob(str(root / "audit-results" / "evidence-*.json"))) | set(glob.glob(str(root / "audit-results" / "evidence-*.jsonl"))))
     if ev_files:
         rc = subprocess.run(
             [sys.executable, str(root / "scripts" / "aggregate_kpi.py"), *ev_files],
