@@ -12,6 +12,12 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 
 _TOKEN_RE = re.compile(r"[\s_\-]+|(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+_ASCII_RUN_RE = re.compile(r"[A-Za-z0-9]+")
+_CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]+")
+# A space between two CJK characters is a line-wrap artefact, not a word
+# boundary (a folded CJK term wrapped across lines). Remove it so the
+# phrase is matched as a single unit.
+_CJK_WRAP_RE = re.compile(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])")
 
 
 def _tokens(text: str) -> set:
@@ -21,20 +27,94 @@ def _tokens(text: str) -> set:
     parts = _TOKEN_RE.split(text)
     return {p.lower() for p in parts if p}
 
-def _keyword_overlap(keyword: str, query_tokens: set) -> int:
-    """Count how many word-tokens of a keyword (e.g. 'DescribeInstances') are
-    present in the query token set. Whole-word overlap, not raw substring, so
-    'describe my cvm instances' matches 'DescribeInstances' (describe+instances)."""
-    kt = _tokens(keyword)
+def _ascii_words(text: str) -> set:
+    """ASCII word tokens of `text`, ignoring non-ASCII characters.
+
+    A CJK sentence has no spaces, so splitting it on whitespace keeps the whole
+    sentence as one token and no ASCII word inside it (e.g. a CJK sentence that
+    only contains "CVM") is ever found. Extracting the ASCII runs first is what
+    lets 'CVM' inside a CJK query match the 'CVM' trigger phrase.
+    """
+    out: set = set()
+    for run in _ASCII_RUN_RE.findall(text):
+        for part in _TOKEN_RE.split(run):
+            if part:
+                out.add(part.lower())
+    return out
+
+def _cjk_fragments(text: str) -> list[str]:
+    """Maximal CJK terms of `text` (Chinese has no word boundaries, so a
+    trigger phrase is matched as a substring of the query's CJK text).
+
+    A single CJK character is dropped: it is a morpheme inside many unrelated
+    words (a single CJK char recurs inside unrelated compounds), so matching it
+    would hand a skill points for queries that never mention its product.
+    """
+    unwrapped = _CJK_WRAP_RE.sub("", text)
+    return [f for f in _CJK_RUN_RE.findall(unwrapped) if len(f) >= 2]
+
+# API verbs that appear in almost every skill's keyword list. They say nothing
+# about WHICH skill applies, so they must not earn a point on their own: with
+# them scored, 'describe my CVM instances' tied (describe in a trigger vs CVM
+# in a trigger) and lost to qcloud-ags-runtime-ops on the alphabetical tie-break.
+_STOP_TOKENS = frozenset(
+    {"describe", "create", "delete", "get", "list", "update", "modify", "set", "query"}
+)
+
+
+def _keyword_overlap(keyword: str, query_tokens: set) -> float:
+    """Share of a keyword's informative word-tokens present in the query.
+
+    Whole-word overlap, not raw substring, and normalised by the keyword's own
+    length so a long API name that happens to share one word with the query
+    ('DescribeDBInstances' vs 'describe my CVM instances' -> 'instances')
+    scores 1/2, while the exact product word ('CVM') scores 1/1 and wins.
+    Counting raw matches let a 2-word API name tie with the product name and the
+    alphabetical tie-break sent 'describe my CVM instances' to qcloud-cdb-ops.
+    Generic API verbs are dropped first (they appear in nearly every skill's
+    keyword list, so they are not evidence of anything).
+    """
+    kt = _tokens(keyword) - _STOP_TOKENS
     if not kt:
-        return 0
-    return sum(1 for t in kt if t in query_tokens)
+        return 0.0
+    return sum(1 for t in kt if t in query_tokens) / len(kt)
+
+def _trigger_score(phrase: str, q_words: set, q_cjk: str) -> int:
+    """How strongly a frontmatter trigger phrase matches the query.
+
+    A CJK term matches as a substring (Chinese has no word boundaries) and
+    scores its LENGTH, so a specific term outweighs a generic one: a 2-char
+    generic word ("service") must not beat the 4-char product name for a
+    sentence that mentions it. ASCII words match whole-word and score 1 each
+    (normalised by the phrase's informative token count), so 'cloud disk' is
+    stronger evidence than 'disk'.
+    """
+    ascii_tokens = _ascii_words(phrase) - _STOP_TOKENS
+    score = (
+        sum(1 for w in ascii_tokens if w in q_words) / len(ascii_tokens)
+        if ascii_tokens
+        else 0.0
+    )
+    for fragment in _cjk_fragments(phrase):
+        if fragment in q_cjk:
+            score += len(fragment)
+    return score
 
 def select_top1(registry: dict[str, Any], intent: str) -> dict[str, Any]:
     """Frontmatter-only candidate ranking. Scores each skill by word-token
-    overlap between its intent_keywords (CamelCase API names) and the intent
-    text; returns the best match plus the full candidate list (caller loads
+    overlap between its routing signals (CamelCase API names) AND its
+    frontmatter trigger phrases (the "User mentions ..." clause of the
+    description), plus its product alias when that alias is unique in the
+    registry; returns the best match plus the full candidate list (caller loads
     references only for top1).
+
+    Why trigger phrases: `routing_signals` alone are CamelCase API names, so a
+    natural-language or CJK request (a CJK sentence that only contains an ASCII
+    product word) matched nothing — 14 of 33 skills had no routing signals at
+    all and scored a structural 0.0, and 48% of all queries routed nowhere. The
+    trigger phrase is the vocabulary the SKILL.md author wrote for the phrases
+    users actually type, and it is metadata (not harvested from the graded
+    corpus).
 
     Deterministic tie-break: on equal score, the alphabetically-first skill name
     wins (avoids dict-order non-determinism). Returns top1_skill="" when no
@@ -42,13 +122,34 @@ def select_top1(registry: dict[str, Any], intent: str) -> dict[str, Any]:
     every keyword), never None — a no-match must not be silently delegated to
     whichever skill happens to sort first.
     """
-    q_tokens = _tokens(intent)
-    best, best_score, best_sum = "", 0, 0
+    q_words = _ascii_words(intent)
+    q_cjk = "".join(_cjk_fragments(intent))
+    # A product alias shared by several skills ('vpc' belongs to vpc/ccn/vpn)
+    # is not a discriminator, so only unique aliases are used as a signal.
+    alias_counts: dict[str, int] = {}
+    for s in registry["skills"]:
+        alias = str(s.get("product_name") or "").strip().lower()
+        if alias:
+            alias_counts[alias] = alias_counts.get(alias, 0) + 1
+    best, best_score, best_sum = "", 0.0, 0.0
     for s in sorted(registry["skills"], key=lambda x: x["name"]):
-        scores = [
-            _keyword_overlap(kw, q_tokens)
-            for kw in s.get("intent_keywords", [])
+        # The registry publishes a metadata-only `routing_signals` set (backtick
+        # API names). It is preferred over `intent_keywords` because the latter
+        # also carries `intent` labels harvested from eval_queries.json — the
+        # very corpus KPI#7 grades the router against, so scoring it would let
+        # the router mark its own answer sheet. Hand-written registries without
+        # the field fall back to intent_keywords.
+        signals = s.get("routing_signals")
+        if signals is None:
+            signals = s.get("intent_keywords", [])
+        scores = [_keyword_overlap(kw, q_words) for kw in signals]
+        scores += [
+            _trigger_score(t, q_words, q_cjk)
+            for t in s.get("trigger_phrases", [])
         ]
+        alias = str(s.get("product_name") or "").strip().lower()
+        if alias and alias_counts.get(alias) == 1 and alias in q_words:
+            scores.append(1)
         # Rank by the single best keyword match first, then by the summed
         # overlap as the tie-break. Summing alone lets a skill that merely
         # owns many Describe* actions out-score the skill that owns the
@@ -63,6 +164,39 @@ def select_top1(registry: dict[str, Any], intent: str) -> dict[str, Any]:
         "score": best_score,
         "candidates": [s["name"] for s in registry["skills"]],
     }
+
+
+def routable_skill_names(registry: dict[str, Any]) -> set[str]:
+    """Names of the skills this router can actually return.
+
+    A skill is routable when it carries at least one signal `select_top1` can
+    score: an intent keyword, a frontmatter trigger phrase, or a product alias
+    that is unique in this registry (a shared alias is not a discriminator).
+    The KPI#7 gate uses this to decide which skills it may average over: a
+    skill the router can never return would contribute a structural 0.0 and
+    would only dilute the measurement.
+    """
+    alias_counts: dict[str, int] = {}
+    for s in registry["skills"]:
+        alias = str(s.get("product_name") or "").strip().lower()
+        if alias:
+            alias_counts[alias] = alias_counts.get(alias, 0) + 1
+    out: set[str] = set()
+    for s in registry["skills"]:
+        # Read the SAME signal set select_top1 scores. Prefer `routing_signals`
+        # when the registry publishes it (metadata-only); fall back to
+        # `intent_keywords` for hand-written registries that omit the field —
+        # otherwise the gate would average in skills the router cannot return.
+        signals = s.get("routing_signals")
+        if signals is None:
+            signals = s.get("intent_keywords") or []
+        if signals or s.get("trigger_phrases"):
+            out.add(s["name"])
+            continue
+        alias = str(s.get("product_name") or "").strip().lower()
+        if alias and alias_counts.get(alias) == 1:
+            out.add(s["name"])
+    return out
 
 
 def confusion_matrix(

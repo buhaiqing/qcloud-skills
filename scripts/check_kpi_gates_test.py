@@ -193,6 +193,37 @@ def _stub_other_kpis() -> contextlib.ExitStack:
     return stack
 
 
+class RouterRegistryStaleGuardTest(unittest.TestCase):
+    """A stale gitignored registry must be detected by BOTH router keys.
+
+    The guard used to check only `trigger_phrases`, so a registry emitted
+    between the trigger-phrase wiring and the `routing_signals` split was not
+    rebuilt: the router silently fell back to the eval-derived `intent_keywords`
+    and the gate measured a different definition (OCR critic-5 MAJOR).
+    """
+
+    def test_missing_routing_signals_is_stale(self) -> None:
+        self.assertTrue(
+            check_kpi_gates.registry_lacks_router_keys(
+                [{"name": "x", "trigger_phrases": ["a"]}]
+            )
+        )
+
+    def test_missing_trigger_phrases_is_stale(self) -> None:
+        self.assertTrue(
+            check_kpi_gates.registry_lacks_router_keys(
+                [{"name": "x", "routing_signals": ["a"]}]
+            )
+        )
+
+    def test_both_keys_present_is_not_stale(self) -> None:
+        self.assertFalse(
+            check_kpi_gates.registry_lacks_router_keys(
+                [{"name": "x", "trigger_phrases": [], "routing_signals": []}]
+            )
+        )
+
+
 class Kpi7RouterThresholdTest(unittest.TestCase):
     def test_fails_below_router_min_top1_accuracy(self) -> None:
         """avg top1 = 50% against a 60% ratchet must FAIL."""

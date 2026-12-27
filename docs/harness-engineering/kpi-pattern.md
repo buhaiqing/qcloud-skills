@@ -62,14 +62,17 @@ removed fallback, raised threshold.
 
 ```yaml
 observable:    audit-results/router-confusion.json (per skill)
-threshold:     ">=0.28 ratchet, <=0.16 misdelegation ceiling (target 0.70)"
+threshold:     ">=0.72 ratchet, <=0.07 misdelegation ceiling (target 0.70)"
                # assets/shared/thresholds.json; both arms from the measured baseline
 source:        scripts/harness_router.py:confusion_matrix
-skip_when:     skill has no assets/eval_queries.json, or is not scoreable
-               (empty intent_keywords); <= half the registry scoreable fails
-aggregation:   kpi-gate-report.json (avg across *scoreable* skills; the
-               excluded skills are named in the detail string)
-failure_mode:  Improve intent_keywords in qcloud-*-ops/SKILL.md frontmatter
+skip_when:     skill has no assets/eval_queries.json, or the router cannot
+               return it (`routable_skill_names`); <= half the registry
+               scoreable fails
+aggregation:   kpi-gate-report.json (avg across *scoreable* = routable skills;
+               the excluded skills are named in the detail string)
+failure_mode:  Improve the frontmatter trigger clause (description `User mentions …` /
+               `Triggers on keywords:` / `Activates on keywords:`, top-level
+               `keywords:`) in qcloud-*-ops/SKILL.md
                (runbook: runbooks/kpi7-router-confusion-failure.md)
 ci_hook:       make kpi-gates; blocking `kpi-gates` job in
                .github/workflows/validate-skills.yml (separate job:
@@ -78,23 +81,26 @@ ci_hook:       make kpi-gates; blocking `kpi-gates` job in
 drift_check:   none — definition is self-evident
 ```
 
-**Aggregation basis (2026-09-19).** Both arms are averaged over skills the
-router can actually return — a registry skill with `intent_keywords: []`
-scores a structural 0.0 on every positive *and* a structural 0.0 on
-misdelegation, so averaging it in dilutes both arms. 15 of 31 registry skills
-are in that state, which is why the honest figures differ by 2× from the
-registry-wide average:
+**Aggregation basis (2026-12-27).** Both arms are averaged over skills the
+router can actually return — `harness_router.routable_skill_names(registry)`: a
+skill with a unique intent keyword, a frontmatter `trigger_phrase`, or a unique
+product alias. A skill the router structurally cannot return scores a 0.0 on
+every positive *and* a 0.0 on misdelegation, so averaging it in dilutes both
+arms; such a skill is excluded and named in `unmeasured:`. With frontmatter
+trigger phrases wired into the router, **33 of 33** registry skills are
+routable, so every skill is scoreable (`unmeasured: none`):
 
-| basis | skills | avg top1 | avg misdelegation |
-|---|---|---|---|
-| all registry skills (round 1) | 31 | 14.59% | 7.85% |
-| scoreable (non-empty `intent_keywords`) | 16 | **28.28%** | **15.21%** |
-| reachable (ever returned as top1) | 11 | 41.13% | 22.12% |
+| basis | skills | avg top1 | avg misdelegation | fallback |
+|---|---|---|---|---|
+| scoreable (routable) — trigger phrases wired | 33 | **72.53%** | **5.11%** | **7.56%** |
 
-Pooled over positives, the scoreable set is 46/161 = 28.57%; over the full
-36-directory corpus round 1 measured 46/466 = 9.87%. Fallback (queries
-matching no skill) is **51.64%** over the 31 registry skills — the router's
-single most informative number, and until now a hardcoded `0.0`.
+The 33 skills carry 406 positives (min 3, max 35). The router now reads the
+frontmatter `trigger_phrases` (natural-language phrases the skill author
+already writes) in addition to API-name `intent_keywords`, so queries match the
+author's domain vocabulary instead of only CamelCase API names. Fallback
+(queries matching no skill) is **7.56%** over the 33 skills — down from 47.85%
+before the trigger-phrase signal (and 51.64% on the earlier 16-scoreable-skill
+basis).
 
 **Metric-integrity case study (2026-09):** KPI#7 used to be threshold-less *and*
 its metric was a constant. `harness_router.confusion_matrix` decided correctness
@@ -113,23 +119,26 @@ KPI* — the anti-pattern below. The metric was rebuilt on owning-skill labels a
 ratcheted at the measured baseline, with an explicit 0.70 target whose gap is
 printed on every run.
 
-**Second pass (2026-09-19).** Round 1 ratcheted at 0.10 against a metric whose
-denominator was still wrong: it averaged in 15 skills the router cannot return
-(see the aggregation basis table above), so the movers sat at 15.21%
-misdelegation against a bound derived from the *aspirational* target
-(`1 - 0.70 = 30%`), i.e. 4× headroom that only the 11 reachable skills could
-ever close. Both ratchets now come from the same measured baseline
-(0.28 / 0.16) and the excluded skills are named in the detail string. Both sit
-within a percentage point of the measurement they came from (0.28 vs 28.2755%,
-0.16 vs 15.2083%). Granularity is sub-percentage-point: one flipped query moves
-the *average* by `1 / (positives × 16)`, from **0.2315pp** in the largest
-scoreable skill (`qcloud-cvm-ops`, 27 positives) to **2.0833pp** in the smallest
-(3 positives). The ratchet's headroom is only 0.2755pp, so that single query trips
-the floor in **15 of the 16 scoreable skills**; `qcloud-cvm-ops` alone absorbs one
-flip, and a second trips it. The ratchet is therefore not a guard against
-*meaningful* regression — for nearly the whole fleet it fires on the smallest
-possible move, which makes it a near-"no degradation at all" floor rather than a
-rubber stamp (obs. 8).
+**Second pass (2026-09-19 → 2026-12-27).** Round 1 ratcheted at 0.10 against a
+metric whose denominator was still wrong: it averaged in skills the router
+cannot return. Even after restricting to scoreable skills (16 back then), the
+router matched only API-name `intent_keywords`, so 47.85% of queries routed
+nowhere and the fleet sat at avg top1=19.08% / misdelegation=5.25%; the
+misdelegation bound was derived from the *aspirational* target (`1 - 0.70 =
+30%`), leaving 4× headroom. Wiring frontmatter `trigger_phrases` into the router
+and defining scoreable as `routable_skill_names` lifts the same 33-skill
+population to **avg top1=72.53%, misdelegation=5.11%, fallback=7.56%** with
+**33/33** scored. The measured router scores the registry's metadata-only `routing_signals`
+(backtick API names) plus those trigger phrases — never the `intent` labels
+harvested from `eval_queries.json`, which is the graded corpus itself (a router
+reading it would be marking its own answer sheet).
+ Both ratchets are re-baselined on that measurement
+(0.72 / 0.07) and sit within a couple of percentage points of it (0.72 vs 72.5253%,
+0.07 vs 5.1108%). The smallest skill has 3 positives, so one flipped query
+moves the 33-skill average by `1 / (3 × 33)` = **1.0101pp**; the ratchet's
+noise band (1.5pp) plus meaningful-regression band (2.5pp) still absorb a
+single flip, so the new ratchet does not turn one query edit into a red build
+(obs. 8).
 
 > ⚠️ **The ratchet is self-referential — know what that buys.** `router_min_top1_accuracy`
 > and `router_max_misdelegation` live in `assets/shared/thresholds.json`, which
@@ -176,7 +185,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 | Attribute | KPI#1 leak | KPI#2 token | KPI#3 golden | KPI#7 router |
 |-----------|------------|-------------|--------------|--------------|
 | Observable | ✅ | ✅ | ✅ | ✅ |
-| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out 550/561 records on real stream (exit 0), floor alarm via injected `--min-records 12` (exit 1); natural floor fail not seen yet (obs. 6) | ✅ same | ✅ | ✅ ratchet 0.28 / ceiling 0.16, target 0.70 (gap printed); plus a registry floor, `router_min_registry_skills` |
+| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out 550/561 records on real stream (exit 0), floor alarm via injected `--min-records 12` (exit 1); natural floor fail not seen yet (obs. 6) | ✅ same | ✅ | ✅ ratchet 0.72 / ceiling 0.07, target 0.70 (gap printed); plus a registry floor, `router_min_registry_skills` |
 | Authoritative source | ✅ | ✅ | ✅ | ✅ |
 | Skip-aware | ✅ an absent, short or aged-out stream FAILS — **unless** `GATE_REQUIRE_EVIDENCE=0`, which returns before any file is read and so skips all three; CI never sets it (obs. 4) | ✅ same | ✅ | ⚠️ never skips in practice |
 | Aggregatable | ✅ | ✅ | ✅ | ✅ |
@@ -199,8 +208,10 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 3. **KPI#7's ⚠️ rows were real, and are now closed.** The missing target was
    not a display problem: with no threshold, nothing forced anyone to notice
    that the metric underneath was a constant (see the metric-integrity case
-   study above). It now ratchets at the measured baseline (0.28 / 0.16) against
-   a 0.70 target, and prints the gap while it sits below target.
+   study above). It now ratchets at the measured baseline (0.72 / 0.07), which
+   is *above* the 0.70 target: the target line ("BELOW TARGET …") no longer
+   prints. Do not lower the ratchet back toward it — the ratchet is the
+   no-regression floor, the target is the aspiration.
 4. **"Skip-aware" was over-applied to KPI#1/#2.** Attribute 4 exists so a *new*
    repo is not red forever; it was implemented as "empty stream → ✅ skip", which
    also meant a *truncated* stream scored better than a full one — zero evidence
@@ -250,25 +261,18 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    or passed. Read job results, not a single job badge. The CI-hooked claim in
    the matrix stays conditional: wired and blocking in its own job, executed
    only when `validate` is green.
-8. **KPI#7's ratchet has sub-percentage-point granularity.** `0.28` sits
-   0.2755pp under the measured 28.2755% (the misdelegation ceiling is 0.79pp
-   under its own baseline). The smallest reachable step is one flipped query,
-   worth `1 / (positives × 16)` of the average: 0.2315pp in the largest scoreable
-   skill (`qcloud-cvm-ops`, 27 positives) and 2.0833pp in the smallest (3). No
-   scoreable skill has 5 positives (the set is 3, 4, 6, 7, 7, 8, 9, 10×7, 20,
-   27), so the ≥1.25pp figure is not a floor — it is the step for a skill size
-   that does not occur here. Because the 0.2755pp of headroom exceeds the
-   0.2315pp step and nothing above it, one flipped query trips the floor in 15 of
-   the 16 scoreable skills; `qcloud-cvm-ops` absorbs exactly one. Read literally that is "no degradation
-   at all" for nearly the whole fleet: a legitimate coverage change (a new hard
-   positive) can trip it, and the printed `BELOW TARGET 70.00%` gap understates
-   how tight the floor is. The *ceiling* arm is the loose one by contrast: its
-   0.79pp of headroom absorbs the step in the 7 skills carrying ≥10 negatives, so
-   one flipped negative trips it in only the other 9 — the ceiling is the weaker
-   of the two signals, not the tighter. Treat a first-time KPI#7 failure as "a query
-   moved" until the diff says otherwise; the value is deliberately left where
-   the measurement put it, because 0.28 is the measured 28.2755% rounded down
-   and the granularity above is exactly what makes it fire on a one-query move.
+8. **KPI#7's ratchet is re-baselined on the trigger-phrase measurement.**
+   Baseline is 72.5253% avg top1 / 5.1108% misdelegation over 33/33 routable
+   skills; the ratchet is 0.72 (0.5253pp under baseline) and the ceiling 0.07
+   (1.5892pp above — wide enough that one flipped negative in a 3-negative skill,
+   a 1.0101pp step, does not trip it). The smallest skill has 3 positives, so one flipped query
+   moves the 33-skill average by `1 / (3 × 33)` = **1.0101pp**; the largest
+   (`qcloud-finops-ops`, 35 positives) moves it 0.0866pp. The H-53 buffer zone
+   (1.5pp noise band + 2.5pp meaningful-regression band, effective floor 0.68)
+   absorbs a single query flip fleet-wide, so one query edit does not redden the
+   build — only a drop below 68% fails. The measured baseline (72.53%) is now
+   above the 0.70 target, so the `BELOW TARGET 70.00%` line no longer prints;
+   the target remains the aspiration line the gate measures against.
 
 
 

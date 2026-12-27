@@ -341,6 +341,18 @@ def kpi3_golden_coverage() -> tuple[str, str, str]:
     return "fail", proc.stdout.strip()[:600] or proc.stderr.strip()[:200], ""
 
 
+# Keys the router / gate read from an emitted registry entry. An artifact built
+# before a definition change lacks one of them and would silently make the gate
+# measure the OLD definition (before the split it also meant the eval-derived
+# `intent_keywords` fallback, i.e. a silently different metric).
+ROUTER_REGISTRY_KEYS = ("trigger_phrases", "routing_signals")
+
+
+def registry_lacks_router_keys(skills: list[dict]) -> bool:
+    """True when any emitted skill entry is missing a key the measurement reads."""
+    return any(any(k not in s for k in ROUTER_REGISTRY_KEYS) for s in skills)
+
+
 def kpi7_router_confusion() -> tuple[str, str, str]:
     """KPI#7: emit confusion matrix per skill into audit-results/router-confusion.json.
 
@@ -374,6 +386,24 @@ def kpi7_router_confusion() -> tuple[str, str, str]:
     if not REGISTRY.exists():
         return "fail", f"missing {REGISTRY.name} after --emit", ""
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    # A registry emitted before the router learned frontmatter trigger phrases,
+    # or before the router split metadata-only `routing_signals` out of the
+    # eval-derived `intent_keywords`, lacks that key — and the router would
+    # silently fall back to the older definition (a different signal set, and
+    # for the pre-split registry an eval-derived one). The artifact is
+    # gitignored, so a stale copy is a normal local state.
+    # Rebuild only when the builder is actually reachable (the gate's own
+    # fixtures run against a synthetic registry in a temp root).
+    builder = ROOT / "scripts" / "build_skill_registry.py"
+    if (
+        builder.is_file()
+        and registry.get("skills")
+        and registry_lacks_router_keys(registry["skills"])
+    ):
+        emit = _run(["python3", "scripts/build_skill_registry.py", "--emit"])
+        if emit.returncode != 0:
+            return "fail", f"stale registry rebuild failed: {emit.stderr.strip()[:200]}", ""
+        registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     skills = [s["name"] for s in registry.get("skills", [])]
 
     # Import the router module directly to avoid spawning 31 subprocesses.
@@ -400,13 +430,17 @@ def kpi7_router_confusion() -> tuple[str, str, str]:
     scored = [v for v in aggregate.values() if isinstance(v, dict) and "top1_accuracy" in v]
     if not scored:
         return "fail", "no skill produced a confusion matrix (missing eval_queries.json everywhere)", ""
-    # A skill the router can never return (empty intent_keywords) contributes a
-    # structural zero to both arms; it is a registry-frontmatter gap, not a
-    # routing measurement, so it is excluded and named instead of averaged in.
-    keyworded = {s["name"]: bool(s.get("intent_keywords")) for s in registry.get("skills", [])}
+    # A skill the router can never return contributes a structural zero to both
+    # arms; it is a registry-frontmatter gap, not a routing measurement, so it
+    # is excluded and named instead of averaged in. "Can never return" is the
+    # router's own notion (intent_keywords OR frontmatter trigger_phrases OR a
+    # unique product alias), not "has intent_keywords": since trigger phrases
+    # were added, 14 of 33 skills became routable and their previously
+    # structural zeros are now real measurements.
+    routable = harness_router.routable_skill_names(registry)
     scoreable = [
         (skill, v) for skill, v in aggregate.items()
-        if isinstance(v, dict) and "top1_accuracy" in v and keyworded.get(skill)
+        if isinstance(v, dict) and "top1_accuracy" in v and skill in routable
     ]
     unmeasured = sorted(set(skills) - {skill for skill, _ in scoreable})
     # Reference per arm, stated because they are not mirrors: the top1 arm

@@ -352,6 +352,64 @@ def main(argv: list[str] | None = None) -> int:
             print("FAIL: KPI targets unmet (see aggregate_kpi output)", file=sys.stderr)
             return 1
 
+        # Evidence freshness + record floor gate. Thresholds come from the shared
+        # thresholds file; the rule itself stays in the single authoritative
+        # validator (validate_evidence_schema.py) rather than being re-implemented.
+        # The thresholds file is repo policy, so it is resolved from the tree
+        # being validated first and falls back to this script's own repo (a
+        # temp-root run that stages no policy file still grades against the
+        # shipped policy instead of silently skipping the gate).
+        thresholds_path = root / "assets" / "shared" / "thresholds.json"
+        if not thresholds_path.is_file():
+            thresholds_path = (
+                Path(__file__).resolve().parents[1] / "assets" / "shared" / "thresholds.json"
+            )
+        if not thresholds_path.is_file():
+            print(
+                "FAIL: missing thresholds file (looked for "
+                f"{root / 'assets' / 'shared' / 'thresholds.json'})",
+                file=sys.stderr,
+            )
+            return 1
+        try:
+            thresholds = json.loads(thresholds_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            print(f"FAIL: unreadable thresholds file {thresholds_path}: {exc}", file=sys.stderr)
+            return 1
+        missing = [k for k in ("evidence_min_records", "evidence_max_age_days") if k not in thresholds]
+        if missing:
+            print(
+                f"FAIL: thresholds file {thresholds_path} is missing {', '.join(missing)}",
+                file=sys.stderr,
+            )
+            return 1
+        min_records = thresholds["evidence_min_records"]
+        max_age_days = thresholds["evidence_max_age_days"]
+        ev_argv = [
+            sys.executable,
+            str(root / "scripts" / "validate_evidence_schema.py"),
+            "--min-records",
+            str(min_records),
+            "--max-age-days",
+            str(max_age_days),
+            *ev_files,
+        ]
+        result = subprocess.run(ev_argv, capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            print(result.stdout, end="")
+            print(result.stderr, end="", file=sys.stderr)
+            print(
+                "FAIL: evidence freshness/floor gate failed "
+                f"(min-records={min_records}, max-age-days={max_age_days})",
+                file=sys.stderr,
+            )
+            return result.returncode
+        print(
+            f"PASS: evidence freshness/floor gate — {result.stdout.strip()}"
+        )
+    else:
+        print("$ evidence freshness/floor gate — SKIPPED (no audit-results/evidence-*.json* files)")
+
     print("\nOK: local validation suite passed")
     return 0
 

@@ -151,5 +151,236 @@ class HarnessRouterTest(unittest.TestCase):
             self.assertGreater(real["fallback"], 0.0)
 
 
+    def test_chinese_query_routes_to_owner_via_trigger_phrases(self) -> None:
+        """KPI#7: natural-language Chinese queries now reach the owning skill
+        through its frontmatter trigger phrases (previously 48% routed nowhere)."""
+        registry = build_skill_registry.build()
+        cvm = harness_router.select_top1(registry, "帮我创建一个CVM实例")
+        self.assertEqual(cvm["top1_skill"], "qcloud-cvm-ops", cvm)
+        self.assertGreater(cvm["score"], 0)
+        cdn = harness_router.select_top1(registry, "配置一下CDN域名")
+        self.assertEqual(cdn["top1_skill"], "qcloud-cdn-ops", cdn)
+        self.assertGreater(cdn["score"], 0)
+        # Pure-CJK queries have no ASCII product alias to fall back on, so only
+        # the trigger-phrase signal can route them.
+        cam = harness_router.select_top1(registry, "帮我配置访问管理用户")
+        self.assertEqual(cam["top1_skill"], "qcloud-cam-ops", cam)
+        self.assertGreater(cam["score"], 0)
+
+    def test_skill_without_intent_keywords_routes_via_trigger_phrases(self) -> None:
+        """A skill with no intent_keywords at all is still routable via its
+        frontmatter trigger phrases (no repo files needed)."""
+        registry = {
+            "skills": [
+                {
+                    "name": "qcloud-cam-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["CAM", "访问管理"],
+                }
+            ]
+        }
+        r = harness_router.select_top1(registry, "帮我查看访问管理里的用户")
+        self.assertEqual(r["top1_skill"], "qcloud-cam-ops")
+        # A CJK trigger scores its length (访问管理 = 4 chars): a specific term
+        # must outweigh a generic one (服务 = 2 chars) for the same query.
+        self.assertEqual(r["score"], 4)
+
+    def test_trigger_score_cjk_ascii_and_nonmatch(self) -> None:
+        # CJK fragment matches as a substring of the query's CJK text
+        self.assertGreater(
+            harness_router._trigger_score("访问管理", set(), "帮我查看访问管理用户"), 0
+        )
+        # ASCII whole-word match ('cvm' in q_words)
+        self.assertEqual(harness_router._trigger_score("CVM", {"cvm"}, ""), 1)
+        self.assertEqual(harness_router._trigger_score("CVM", {"cvms"}, ""), 0)
+        # non-matching phrase scores 0
+        self.assertEqual(harness_router._trigger_score("CAM", {"cvm"}, "中文"), 0)
+
+    def test_shared_product_alias_is_not_a_signal_unique_alias_is(self) -> None:
+        shared = {
+            "skills": [
+                {"name": "qcloud-vpc-ops", "intent_keywords": [], "trigger_phrases": [], "product_name": "vpc"},
+                {"name": "qcloud-ccn-ops", "intent_keywords": [], "trigger_phrases": [], "product_name": "vpc"},
+            ]
+        }
+        # alias shared by two skills -> neither wins on the alias alone
+        r = harness_router.select_top1(shared, "vpc")
+        self.assertEqual(r["top1_skill"], "", r)
+        unique = {
+            "skills": [
+                {"name": "qcloud-cdn-ops", "intent_keywords": [], "trigger_phrases": [], "product_name": "cdn"},
+                {"name": "qcloud-cvm-ops", "intent_keywords": [], "trigger_phrases": [], "product_name": "cvm"},
+            ]
+        }
+        r = harness_router.select_top1(unique, "cdn")
+        self.assertEqual(r["top1_skill"], "qcloud-cdn-ops", r)
+
+    def test_unmatched_query_with_trigger_phrases_still_returns_empty(self) -> None:
+        """Trigger phrases do not introduce a silent alphabetical fallback."""
+        registry = {
+            "skills": [
+                {"name": "qcloud-cam-ops", "intent_keywords": [], "trigger_phrases": ["CAM"]},
+                {"name": "qcloud-cvm-ops", "intent_keywords": [], "trigger_phrases": ["CVM"]},
+            ]
+        }
+        r = harness_router.select_top1(registry, "write me a poem")
+        self.assertEqual(r["top1_skill"], "")
+        self.assertEqual(r["score"], 0)
+
+    # --- routable_skill_names: the definition the KPI#7 gate averages over ---
+
+    def test_routable_includes_intent_keywords_only(self) -> None:
+        registry = {"skills": [{"name": "a", "intent_keywords": ["RunInstances"]}]}
+        self.assertEqual(harness_router.routable_skill_names(registry), {"a"})
+
+    def test_routable_includes_trigger_phrases_only(self) -> None:
+        registry = {"skills": [{"name": "a", "intent_keywords": [], "trigger_phrases": ["云服务器"]}]}
+        self.assertEqual(harness_router.routable_skill_names(registry), {"a"})
+
+    def test_routable_includes_unique_product_alias(self) -> None:
+        registry = {
+            "skills": [
+                {"name": "a", "intent_keywords": [], "trigger_phrases": [], "product_name": "cdn"},
+                {"name": "b", "intent_keywords": [], "trigger_phrases": [], "product_name": "cvm"},
+            ]
+        }
+        self.assertEqual(harness_router.routable_skill_names(registry), {"a", "b"})
+
+    def test_routable_excludes_shared_product_alias(self) -> None:
+        registry = {
+            "skills": [
+                {"name": "a", "intent_keywords": [], "trigger_phrases": [], "product_name": "vpc"},
+                {"name": "b", "intent_keywords": [], "trigger_phrases": [], "product_name": "vpc"},
+            ]
+        }
+        self.assertEqual(harness_router.routable_skill_names(registry), set())
+
+    def test_routable_excludes_skill_with_no_signals(self) -> None:
+        registry = {
+            "skills": [
+                {"name": "a", "intent_keywords": [], "trigger_phrases": [], "product_name": ""},
+            ]
+        }
+        self.assertEqual(harness_router.routable_skill_names(registry), set())
+
+    # --- routing_signals preferred over eval-derived intent_keywords ---
+
+    def test_select_top1_prefers_routing_signals_over_intent_keywords(self) -> None:
+        """A's eval-derived intent_keywords must not score; its metadata-only
+        routing_signals is empty, so B's routing_signals wins."""
+        registry = {
+            "skills": [
+                {
+                    "name": "qcloud-a-ops",
+                    "intent_keywords": ["RunInstances"],
+                    "routing_signals": [],
+                },
+                {
+                    "name": "qcloud-b-ops",
+                    "intent_keywords": [],
+                    "routing_signals": ["DescribeInstances"],
+                },
+            ]
+        }
+        r = harness_router.select_top1(registry, "describe instances")
+        self.assertEqual(r["top1_skill"], "qcloud-b-ops", r)
+
+        # Discriminating tie case: if intent_keywords were still scored, A
+        # (alphabetically first) would win; preferring an empty routing_signals
+        # keeps A at 0 so B wins.
+        registry2 = {
+            "skills": [
+                {
+                    "name": "qcloud-a-ops",
+                    "intent_keywords": ["DescribeInstances"],
+                    "routing_signals": [],
+                },
+                {
+                    "name": "qcloud-b-ops",
+                    "intent_keywords": [],
+                    "routing_signals": ["DescribeInstances"],
+                },
+            ]
+        }
+        r2 = harness_router.select_top1(registry2, "describe instances")
+        self.assertEqual(r2["top1_skill"], "qcloud-b-ops", r2)
+
+    # --- CJK specificity: longer term outranks a generic short one ---
+
+    def test_ascii_overlap_is_normalised_by_keyword_length(self) -> None:
+        """A long API name sharing ONE word with the query must not tie with the
+        product name: 'DescribeDBInstances' vs 'describe my CVM instances' is
+        1/2 after dropping the generic verb, while 'CVM' is 1/1. Raw counting
+        tied them and the alphabetical tie-break picked qcloud-cdb-ops."""
+        registry = {
+            "skills": [
+                {"name": "qcloud-cdb-ops", "routing_signals": ["DescribeDBInstances"],
+                 "intent_keywords": [], "trigger_phrases": []},
+                {"name": "qcloud-cvm-ops", "routing_signals": [],
+                 "intent_keywords": [], "trigger_phrases": ["CVM"]},
+            ]
+        }
+        top = harness_router.select_top1(registry, "describe my CVM instances")["top1_skill"]
+        self.assertEqual(top, "qcloud-cvm-ops", f"product name must beat a shared word, got {top}")
+
+    def test_cjk_longer_term_outranks_generic_term(self) -> None:
+        registry = {
+            "skills": [
+                {
+                    "name": "qcloud-aaa-service-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["服务"],
+                },
+                {
+                    "name": "qcloud-zzz-server-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["云服务器"],
+                },
+            ]
+        }
+        r = harness_router.select_top1(registry, "我要创建一台云服务器")
+        self.assertEqual(r["top1_skill"], "qcloud-zzz-server-ops", r)
+        self.assertGreater(r["score"], 2)
+
+    def test_single_cjk_character_trigger_scores_zero(self) -> None:
+        self.assertEqual(harness_router._trigger_score("库", set(), "修改数据库密码"), 0)
+        # Positive control: the full term still matches.
+        self.assertGreater(harness_router._trigger_score("数据库", set(), "修改数据库密码"), 0)
+        registry = {
+            "skills": [
+                {"name": "qcloud-cdb-ops", "intent_keywords": [], "trigger_phrases": ["库"]}
+            ]
+        }
+        r = harness_router.select_top1(registry, "修改数据库密码")
+        self.assertEqual(r["top1_skill"], "")
+
+    def test_cjk_line_wrap_space_is_removed(self) -> None:
+        # The wrap artefact is removed BEFORE fragmenting, so the phrase is one
+        # 4-char term (云数据库), not 云数据 (3 chars) + a dropped 库.
+        self.assertEqual(
+            harness_router._trigger_score("云数据 库 MySQL", set(), "云数据库"), 4
+        )
+        # Ranking teeth: with the wrap removed the specific 4-char skill beats
+        # the 3-char prefix skill; without it both score 3, the tie goes to the
+        # alphabetically-first qcloud-aaa skill, and this assertion fails.
+        registry = {
+            "skills": [
+                {
+                    "name": "qcloud-aaa-fragment-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["云数据"],
+                },
+                {
+                    "name": "qcloud-zzz-wrapped-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["云数据 库"],
+                },
+            ]
+        }
+        r = harness_router.select_top1(registry, "帮我查看云数据库状态")
+        self.assertEqual(r["top1_skill"], "qcloud-zzz-wrapped-ops", r)
+        self.assertEqual(r["score"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()

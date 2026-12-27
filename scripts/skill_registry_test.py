@@ -245,6 +245,91 @@ class SkillRegistryTest(unittest.TestCase):
         self.assertIn("RunInstances", entry.intent_keywords)
 
 
+class FrontmatterTriggersTest(unittest.TestCase):
+    """Frontmatter trigger clauses are the author-declared phrase vocabulary."""
+
+    def test_user_mentions_clause_extracted_and_tail_cut(self):
+        from skill_registry import _frontmatter_triggers
+
+        desc = (
+            "Use when managing access. User mentions CAM, 访问管理, IAM, policy, "
+            "or describes access control scenarios even without naming the "
+            "product directly."
+        )
+        got = _frontmatter_triggers(desc)
+        for item in ("CAM", "访问管理", "IAM", "policy"):
+            self.assertIn(item, got)
+        self.assertFalse(
+            any("describes" in x or "access control scenarios" in x for x in got),
+            f"tail prose leaked into triggers: {got}",
+        )
+
+    def test_no_trigger_clause_returns_empty(self):
+        from skill_registry import _frontmatter_triggers
+
+        self.assertEqual(
+            _frontmatter_triggers("Manages `DescribeInstances` and `RunInstances`."),
+            [],
+        )
+        self.assertEqual(_frontmatter_triggers(""), [])
+
+    def test_keywords_list_is_a_trigger_source(self):
+        """A skill may declare triggers in a top-level `keywords:` list instead
+        of a description clause (qcloud-finops-ops does)."""
+        from skill_registry import _frontmatter_triggers
+
+        got = _frontmatter_triggers("成本优化一站式 Skill。", ["账单", "费用", "FinOps"])
+        self.assertEqual(got, ["账单", "费用", "FinOps"])
+        # A clause and a keywords list merge, without duplicates.
+        merged = _frontmatter_triggers(
+            "User mentions CAM, IAM. Not for billing.", ["账单", "CAM"]
+        )
+        self.assertEqual(merged, ["CAM", "IAM", "账单"])
+
+    def test_triggers_on_keywords_clause(self):
+        from skill_registry import _frontmatter_triggers
+
+        got = _frontmatter_triggers(
+            "Monitoring and alarms. Triggers on keywords: monitor, alarm, 告警, dashboard."
+        )
+        for item in ("monitor", "alarm", "告警", "dashboard"):
+            self.assertIn(item, got)
+
+
+class RepoTriggerPhrasesTest(unittest.TestCase):
+    """Real repo registry: no-intent-keyword skills still expose triggers."""
+
+    @classmethod
+    def setUpClass(cls):
+        import build_skill_registry
+
+        cls.data = build_skill_registry.build()
+
+    def _entry(self, name: str) -> dict:
+        for s in self.data["skills"]:
+            if s["name"] == name:
+                return s
+        self.fail(f"skill {name} missing from built registry")
+
+    def test_cvm_trigger_phrases_nonempty(self) -> None:
+        cvm = self._entry("qcloud-cvm-ops")
+        self.assertTrue(cvm["trigger_phrases"])
+        self.assertIn("CVM", cvm["trigger_phrases"])
+
+    def test_cam_without_intent_keywords_has_cam_trigger(self) -> None:
+        """qcloud-cam-ops has no backtick API names and empty intent_keywords;
+        its trigger phrase is the only signal (previously a structural 0.0)."""
+        cam = self._entry("qcloud-cam-ops")
+        self.assertEqual(cam["intent_keywords"], [])
+        self.assertTrue(cam["trigger_phrases"])
+        self.assertIn("CAM", cam["trigger_phrases"])
+
+    def test_every_skill_dict_has_trigger_phrases_key(self) -> None:
+        for s in self.data["skills"]:
+            self.assertIn("trigger_phrases", s, f"{s['name']} missing key")
+            self.assertIsInstance(s["trigger_phrases"], list)
+
+
 class SkillRegistryFromRepoTest(unittest.TestCase):
     """End-to-end: scan the real repo. Asserts Spec §1.2.5 acceptance point."""
 

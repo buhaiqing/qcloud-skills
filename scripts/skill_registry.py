@@ -154,37 +154,115 @@ def parse_frontmatter(text: str) -> dict[str, Any]:
 # Intent keyword extraction
 # ---------------------------------------------------------------------------
 
+def _backtick_names(text: str) -> list[str]:
+    """Backtick-quoted API names in a SKILL.md description (one extractor, used
+    by both the legacy keyword set and the metadata-only routing signals)."""
+    return re.findall(r"`([^`]+)`", text or "")
+
+
 def _camel_split(token: str) -> list[str]:
     """Split CamelCase / PascalCase into lowercase word parts."""
     parts = re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+", token)
     return [p.lower() for p in parts if p]
 
 
-def _load_intent_keywords(skill_dir: Path, description: str) -> list[str]:
-    """backtick API names from description + curated intent from eval_queries.json."""
-    backtick = re.findall(r"`([^`]+)`", description)
+# Frontmatter trigger clauses: the product's own "when a user says X, this skill
+# applies" vocabulary, written by the skill author in SKILL.md. It is metadata,
+# so it can be used as a routing signal without borrowing the graded set: the
+# eval_queries.json `intent` field is harvested into intent_keywords too, and
+# that field IS the answer key of the KPI#7 corpus.
+_TRIGGER_CLAUSE_RE = re.compile(
+    r"(?:User mentions|Triggers on keywords|Activates on keywords)\s*:?\s*(.+?)(?:\.\s|\.$|$)",
+    re.S,
+)
+
+
+def _frontmatter_triggers(description: str, keywords: object = None) -> list[str]:
+    """Trigger phrases declared in the SKILL.md frontmatter.
+
+    Two author-facing declarations are honoured:
+    - the description's own "User mentions <product>, <keywords>, ..." clause (or
+      "Triggers on keywords: ...") — the vocabulary a user actually types;
+    - a top-level `keywords:` list (used by qcloud-finops-ops).
+
+    Both are metadata, so they can drive routing without borrowing the graded
+    set (the eval_queries.json `intent` field is the answer key of the KPI#7
+    corpus and is harvested into intent_keywords separately).
+
+    The description clause is cut at "or describes ..." — that tail is prose
+    about the skill's scope, not a phrase a user would type.
+    """
+    out: list[str] = []
+    match = _TRIGGER_CLAUSE_RE.search(description or "")
+    if match:
+        clause = re.split(r"\bor describes\b", match.group(1))[0]
+        # The clause is a folded YAML block: a line break inside a phrase arrives
+        # as a space, which would split one CJK term into two fragments. Collapse
+        # whitespace so the phrase stays one unit.
+        clause = re.sub(r"\s+", " ", clause)
+        # A folded YAML line break between two CJK characters still arrives as a
+        # single space; drop it so a stored term is one unit rather than two
+        # fragments (the router also un-wraps at match time, but any other
+        # consumer of trigger_phrases should see the clean phrase).
+        clause = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", clause)
+        for part in clause.split(","):
+            item = re.sub(r"^(and|or)\s+", "", part.strip().strip(".")).strip()
+            if item and len(item) >= 2:
+                out.append(item)
+    if isinstance(keywords, list):
+        for item in keywords:
+            text = str(item).strip()
+            if text and len(text) >= 2:
+                out.append(text)
+    seen: set[str] = set()
+    return [k for k in out if not (k in seen or seen.add(k))]
+
+
+def _load_eval_intents(skill_dir: Path) -> list[str]:
+    """Curated `intent` labels harvested from the skill's own eval_queries.json.
+
+    Kept SEPARATE from the routing signal (see `routing_signals`): that file is
+    the graded corpus of KPI#7, so a frontmatter-only router that also read it
+    would score itself on its own answer key.
+    """
     eq = skill_dir / "assets" / "eval_queries.json"
-    intents: list[str] = []
-    if eq.exists():
-        try:
-            data = json.loads(eq.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            data = {}
-        if isinstance(data, dict):
-            data = data.get("queries", [])
-        # Only POSITIVE examples contribute intent keywords. A negative example is
-        # by definition "this query is NOT mine", so harvesting its intent teaches
-        # the router to claim a neighbour's traffic: qcloud-test-ops used to index
-        # "cvm instance creation" / "billing report query" from its own negatives,
-        # and qcloud-cloudbase-ops indexed the literal string "N/A" four times.
-        intents = [
-            q["intent"]
-            for q in data
-            if isinstance(q, dict)
-            and q.get("intent")
-            and q.get("should_trigger") is not False
-            and str(q["intent"]).strip().upper() != "N/A"
-        ]
+    if not eq.exists():
+        eq = skill_dir / "eval_queries.json"
+    if not eq.exists():
+        return []
+    try:
+        data = json.loads(eq.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return []
+    if isinstance(data, dict):
+        data = data.get("queries", [])
+    # Only POSITIVE examples contribute. A negative example is by definition
+    # "this query is NOT mine", so harvesting its intent teaches the router to
+    # claim a neighbour's traffic: qcloud-test-ops used to index "cvm instance
+    # creation" / "billing report query" from its own negatives, and
+    # qcloud-cloudbase-ops indexed the literal string "N/A" four times.
+    intents = [
+        q["intent"]
+        for q in data
+        if isinstance(q, dict)
+        and q.get("intent")
+        and q.get("should_trigger") is not False
+        and str(q["intent"]).strip().upper() != "N/A"
+    ]
+    seen: set[str] = set()
+    return [k for k in intents if not (k in seen or seen.add(k))]
+
+
+def _load_intent_keywords(skill_dir: Path, description: str) -> list[str]:
+    """Legacy keyword set: backtick API names + curated eval intents.
+
+    `SkillRegistry.route()` (the runtime router) still uses this, so the
+    zero-code routing contract of a skill that only ships eval_queries.json
+    keeps working. It is NOT the signal the KPI#7 measurement router scores —
+    that one uses `routing_signals` (metadata only).
+    """
+    backtick = _backtick_names(description)
+    intents = _load_eval_intents(skill_dir)
     keywords = backtick + intents
     seen: set[str] = set()
     return [k for k in keywords if not (k in seen or seen.add(k))]
@@ -201,6 +279,17 @@ class SkillEntry:
     cli_applicability: str
     description: str
     intent_keywords: list[str]
+    # Frontmatter trigger phrases (the description's "User mentions ..." clause):
+    # the vocabulary a user actually types. Metadata, so it can drive routing
+    # without borrowing the graded corpus (eval_queries.json `intent`).
+    trigger_phrases: list[str]
+    # `intent` labels harvested from the skill's eval_queries.json. Reported for
+    # transparency only — never a routing signal (that file is the graded set).
+    eval_intent_keywords: list[str]
+    # Metadata-only routing vocabulary: backtick API names + frontmatter trigger
+    # phrases. The measurement router scores this set, so a skill is never
+    # graded on a signal harvested from the corpus it is graded against.
+    routing_signals: list[str]
     # structured list[dict] from frontmatter `delegate_to`, or [] if prose
     delegate_to: list[dict[str, Any]]
     product_name: str
@@ -238,6 +327,16 @@ class SkillRegistry:
             name = str(fm.get("name") or sk.parent.name)
             desc = str(fm.get("description", ""))
             intent = _load_intent_keywords(sk.parent, desc)
+            triggers = _frontmatter_triggers(desc, fm.get("keywords"))
+            eval_intents = _load_eval_intents(sk.parent)
+            # Metadata-only signal set (no eval-derived intent): the router the
+            # KPI#7 measurement scores must not read the graded corpus. Trigger
+            # phrases are scored separately (they need phrase-level matching).
+            backtick = _backtick_names(desc)
+            seen_signals: set[str] = set()
+            routing_signals = [
+                s for s in backtick if not (s in seen_signals or seen_signals.add(s))
+            ]
             meta = fm.get("metadata") if isinstance(fm.get("metadata"), dict) else {}
 
             # delegate_to: prefer structured YAML list at top-level; else
@@ -296,6 +395,9 @@ class SkillRegistry:
                 cli_applicability=cli_app,
                 description=desc,
                 intent_keywords=intent,
+                trigger_phrases=triggers,
+                eval_intent_keywords=eval_intents,
+                routing_signals=routing_signals,
                 delegate_to=delegate_to,
                 product_name=prod,
                 operation_aliases=op_aliases,
