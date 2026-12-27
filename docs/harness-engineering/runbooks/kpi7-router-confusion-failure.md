@@ -45,9 +45,15 @@ average over a minority. The registry itself is floored too
 (`router_min_registry_skills` = 33): deleting a skill the router cannot route
 would otherwise raise both averages, so a shrunken registry fails.
 
-The ratchet is re-baselined on the Round 4 measurement (12-skill trigger
-vocabulary on top of the Round 3 vendor filter + label fix): 0.93 is 0.1706pp
-under the measured 93.1706% avg top1, and the misdelegation ceiling 0.05 stays
+The ratchet is set by the Round 4 measurement (12-skill trigger vocabulary
+on top of the Round 3 vendor filter + label fix): 0.93 stays 0.7223pp under
+the current measured 93.7223% avg top1 (Round 5 added `snapshot backup` on CVM
+and a narrow whole-token guard for `MySQL`/`PostgreSQL` — CVM 76.92% -> 88.46%,
+4 fixed / 0 broke; bare `SSD`, `disk size` and `attach ssd` were rejected because
+held-out probes showed they steal standalone CBS SSD/disk queries). Because
+reverting only Round 5 lands at 93.17% (still >= 0.93), the ratchet alone cannot
+catch a Round 5 revert; the two pin test methods in `harness_router_test.py`
+are the guard. The misdelegation ceiling 0.05 stays
 1.8687pp above the measured 3.1313%. (Round 3 was 0.84 on 84.4461% / 3.1313%;
 Round 2 0.77 on 77.3457% / 3.4343%; Round 1 0.74 on 74.4949% / 5.1108%.) The
 smallest skill has 3 positives and 3
@@ -170,7 +176,7 @@ diff <(jq -S . audit-results/router-confusion.json) /tmp/last-known.json
 
 See also: [kpi-pattern.md § Case study](../kpi-pattern.md#case-study-scoring-qcloud-skills-kpis-against-the-8-attributes) for what
 counts as a healthy baseline. Today (measured against owning-skill ground truth,
-not the phantom `intent` key, over all 33 routable skills): avg top1=93.17%,
+not the phantom `intent` key, over all 33 routable skills): avg top1=93.72%,
 misdelegation=3.13% over 33/33 scoreable skills; 4.05% of queries route
 nowhere (`fallback` in `audit-results/router-confusion.json`). The ratchet is
 0.93, the misdelegation ceiling 0.05, the target 0.70 (now above target, so the

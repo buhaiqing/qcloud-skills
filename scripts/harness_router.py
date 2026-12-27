@@ -12,6 +12,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 
 _TOKEN_RE = re.compile(r"[\s_\-]+|(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+# Only database brands with an 'SQL' tail are tokenised whole, because splitting
+# 'MySQL' -> 'my'+'sql' let the English pronoun 'my' score CDB's 'MySQL' trigger
+# (stealing CVM queries like 'Start my stopped instance...') and 'sql' cross-
+# matched PostgreSQL. Kept narrow ON PURPOSE: merging trailing acronyms in
+# general ('EnableSSL' -> 'enablessl', 'RocketMQ' -> 'rocketmq') broke SSL API
+# triggers and spaced brand queries ('Rocket MQ', 'mutual TLS') in GCL review.
+_WHOLE_BRAND_RE = re.compile(r"mysql|postgresql", re.I)
 _ASCII_RUN_RE = re.compile(r"[A-Za-z0-9]+")
 _CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]+")
 # A space between two CJK characters is a line-wrap artefact, not a word
@@ -48,12 +55,26 @@ _TENCENT_RE = re.compile(
 _GENERIC_CJK_FRAGMENTS = frozenset({"腾讯云", "阿里云", "华为云"})
 
 
+def _word_tokens(text: str) -> set:
+    """Linear split via `_TOKEN_RE` with `_WHOLE_BRAND_RE` spans kept whole.
+    Only fixed-literal matching + original 1-char lookbehind regex: no nested
+    lookahead quantifiers, so adversarial strings cannot trigger O(n^2) scans.
+    """
+    out = {m.group(0).lower() for m in _WHOLE_BRAND_RE.finditer(text)}
+    for chunk in _WHOLE_BRAND_RE.split(text):
+        for part in _TOKEN_RE.split(chunk):
+            if part:
+                out.add(part.lower())
+    return out
+
+
 def _tokens(text: str) -> set:
     """Lowercase word tokens, splitting CamelCase / underscore boundaries so
     'DescribeInstances' -> {'describe', 'instances'} and 'Run_Health_Check'
-    -> {'run', 'health', 'check'}."""
-    parts = _TOKEN_RE.split(text)
-    return {p.lower() for p in parts if p}
+    -> {'run', 'health', 'check'}; SQL brand names stay whole ('MySQL' ->
+    {'mysql'}) while API identifiers like 'EnableSSL' still split."""
+    return _word_tokens(text)
+
 
 def _ascii_words(text: str) -> set:
     """ASCII word tokens of `text`, ignoring non-ASCII characters.
@@ -63,12 +84,7 @@ def _ascii_words(text: str) -> set:
     only contains "CVM") is ever found. Extracting the ASCII runs first is what
     lets 'CVM' inside a CJK query match the 'CVM' trigger phrase.
     """
-    out: set = set()
-    for run in _ASCII_RUN_RE.findall(text):
-        for part in _TOKEN_RE.split(run):
-            if part:
-                out.add(part.lower())
-    return out
+    return _word_tokens(" ".join(_ASCII_RUN_RE.findall(text)))
 
 def _cjk_fragments(text: str) -> list[str]:
     """Maximal CJK terms of `text` (Chinese has no word boundaries, so a

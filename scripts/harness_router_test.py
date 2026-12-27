@@ -405,6 +405,79 @@ class HarnessRouterTest(unittest.TestCase):
             "qcloud-cdn-ops",
         )
 
+    def test_acronym_tail_brand_not_split_into_pronoun_or_sql(self) -> None:
+        """'MySQL' split into {'my','sql'} scored on any query containing the
+        pronoun 'my' (stealing CVM 'Start my stopped instance...' and 'My
+        instance is stuck...') and on PostgreSQL queries via 'sql'. Brands
+        ending in an all-caps acronym must stay one token."""
+        self.assertEqual(harness_router._ascii_words("MySQL"), {"mysql"})
+        self.assertEqual(harness_router._ascii_words("PostgreSQL"), {"postgresql"})
+        # Explicit literal token sets (not built by _ascii_words) so cross-
+        # matching assertions do not depend on the query-side tokenizer.
+        self.assertEqual(harness_router._trigger_score("MySQL", {"my", "instance"}, ""), 0)
+        self.assertEqual(harness_router._trigger_score("MySQL", {"sql", "postgresql"}, ""), 0)
+        # Non-brand CamelCase API names and spaced-brand triggers must split
+        # EXACTLY as before (guards general trailing-acronym merging that broke
+        # 'EnableSSL' and 'Rocket MQ' during review).
+        self.assertEqual(harness_router._ascii_words("EnableSSL"), {"enable", "ssl"})
+        self.assertEqual(
+            harness_router._ascii_words("DescribeDBInstances"),
+            {"describe", "db", "instances"},
+        )
+        self.assertEqual(
+            harness_router._ascii_words("CreateAPIKey"), {"create", "api", "key"}
+        )
+
+        registry = build_skill_registry.build()
+        self.assertEqual(
+            harness_router.select_top1(
+                registry, "Start my stopped instance ins-xxx"
+            )["top1_skill"],
+            "qcloud-cvm-ops",
+        )
+        self.assertEqual(
+            harness_router.select_top1(
+                registry, "Enable SSL on my PostgreSQL instance"
+            )["top1_skill"],
+            "qcloud-postgres-ops",
+        )
+        # Non-brand API / spaced-brand probes unchanged from baseline.
+        self.assertEqual(
+            harness_router.select_top1(
+                registry, "EnableSSL on my load balancer"
+            )["top1_skill"],
+            "qcloud-ssl-ops",
+        )
+        self.assertEqual(
+            harness_router.select_top1(registry, "Rocket MQ cluster")["top1_skill"],
+            "qcloud-tdmq-ops",
+        )
+
+    def test_cvm_snapshot_trigger_routes_without_cbs_steal(self) -> None:
+        """CVM's 'snapshot backup' concept (in its SKILL.md description) wins
+        CVM-instance snapshot queries WITHOUT Goodhart-stealing CBS disk/SSD
+        queries that never reach eval_queries.json (GCL held-out probes showed
+        bare 'SSD', 'disk size' and 'attach ssd' all steal CBS queries)."""
+        registry = build_skill_registry.build()
+        cases = {
+            "Create a snapshot backup for my instance": "qcloud-cvm-ops",
+            # CBS positives that must stay with CBS.
+            "Attach disk disk-xxx to instance ins-xxx": "qcloud-cbs-ops",
+            "Expand disk disk-xxx to 500GB": "qcloud-cbs-ops",
+            "Create a snapshot backup for my cloud disk": "qcloud-cbs-ops",
+            # Held-out (non-eval) CBS SSD probes — must never route to CVM.
+            "Create an SSD cloud disk for my database": "qcloud-cbs-ops",
+            "Create a 200GB SSD cloud disk in Guangzhou": "qcloud-cbs-ops",
+            "Expand the SSD disk size": "qcloud-cbs-ops",
+            "Attach an SSD cloud disk to my instance": "qcloud-cbs-ops",
+            "Attach an SSD cloud disk to instance ins-xxx": "qcloud-cbs-ops",
+            "Attach an SSD disk to instance ins-xxx": "qcloud-cbs-ops",
+            "Create a Tencent Cloud LB instance": "qcloud-clb-ops",
+        }
+        for q, want in cases.items():
+            got = harness_router.select_top1(registry, q)["top1_skill"]
+            self.assertEqual(got, want, q)
+
     # --- routing_signals preferred over eval-derived intent_keywords ---
 
     def test_select_top1_prefers_routing_signals_over_intent_keywords(self) -> None:

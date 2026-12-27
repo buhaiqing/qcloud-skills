@@ -5,7 +5,7 @@ description: >-
   Cloud CVM (Cloud Virtual Machine) instances, CBS disks, snapshots, and images.
   User mentions CVM, 云服务器, 腾讯云服务器, Tencent Cloud instance, virtual machine,
   cloud server, 服务器, 机器, terminate, custom image, instance type, cpu memory,
-  or describes product-specific scenarios (e.g., instance creation, CPU/memory
+  snapshot backup, or describes product-specific scenarios (e.g., instance creation, CPU/memory
   issues, disk expansion, snapshot backup, image management, network configuration,
   SSH access problems, instance migration, performance tuning) even without naming
   the product directly. Not for billing, CAM, VPC-only operations, CLB, or related
@@ -17,7 +17,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.4.3"
+  version: "1.4.4"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
