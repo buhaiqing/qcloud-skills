@@ -26,6 +26,7 @@ import io
 import json
 import os
 import sys
+import tempfile
 import unittest
 import uuid
 from pathlib import Path
@@ -102,32 +103,24 @@ def _other_kpis_stubbed():
 class PerRuleEvidenceFixtureTest(unittest.TestCase):
     """One fixture per rule, each graded on its own.
 
-    Staging mirrors what CI does: the committed fixture is copied into the
-    repo's `audit-results/` under a unique name, `GATE_EVIDENCE_GLOB` names that
-    one file (so no other stream in the directory can supply the verdict), and
-    both the staged copy and any `kpi-gate-report.json` overwritten by main() are
-    restored/removed on the way out.
+    Staging mirrors what CI does: the committed fixture is copied into an
+    isolated temp ``audit-results/`` dir, `GATE_EVIDENCE_GLOB` names that one
+    file (so no other stream in the directory can supply the verdict), and
+    ``check_kpi_gates.AUDIT`` is patched so main() writes its report there.
+    The real repo ``audit-results/`` is never touched.
     """
 
     @contextlib.contextmanager
     def _graded(self, fixture_name: str):
-        audit: Path = check_kpi_gates.AUDIT
-        audit.mkdir(parents=True, exist_ok=True)
-        staged = audit / f"evidence-h50-{Path(fixture_name).stem}-{uuid.uuid4().hex[:8]}.jsonl"
-        staged.write_text((FIXTURES / fixture_name).read_text(encoding="utf-8"),
-                          encoding="utf-8")
-        report = audit / "kpi-gate-report.json"
-        saved = report.read_bytes() if report.exists() else None
-        try:
-            with mock.patch.dict(os.environ, {"GATE_EVIDENCE_GLOB": staged.name}):
+        with tempfile.TemporaryDirectory() as td:
+            audit = Path(td) / "audit-results"
+            audit.mkdir(parents=True, exist_ok=True)
+            staged = audit / f"evidence-h50-{Path(fixture_name).stem}-{uuid.uuid4().hex[:8]}.jsonl"
+            staged.write_text((FIXTURES / fixture_name).read_text(encoding="utf-8"),
+                              encoding="utf-8")
+            with mock.patch.object(check_kpi_gates, "AUDIT", audit), \
+                    mock.patch.dict(os.environ, {"GATE_EVIDENCE_GLOB": staged.name}):
                 yield staged
-        finally:
-            staged.unlink(missing_ok=True)
-            if saved is None:
-                report.unlink(missing_ok=True)
-            else:
-                report.write_bytes(saved)
-            self.assertFalse(staged.exists(), f"staging leaked: {staged}")
 
     def test_each_fixture_trips_exactly_its_own_rule(self) -> None:
         """The core assertion: fire side, one rule named, other two silent."""
@@ -162,6 +155,24 @@ class PerRuleEvidenceFixtureTest(unittest.TestCase):
             self.assertNotIn(rule, detail)
         with self._graded(CLEAN_FIXTURE), _other_kpis_stubbed(), _quiet():
             self.assertEqual(check_kpi_gates.main(), 0)
+
+    def test_graded_leaves_real_audit_results_unchanged(self) -> None:
+        """Regression: fixture grading must not write into the real audit-results/."""
+        real_audit = ROOT / "audit-results"
+
+        def _snapshot() -> dict[str, tuple[int, bytes]]:
+            if not real_audit.exists():
+                return {}
+            return {
+                path.relative_to(real_audit).as_posix(): (path.stat().st_size, path.read_bytes())
+                for path in sorted(real_audit.rglob("*"))
+                if path.is_file()
+            }
+
+        before = _snapshot()
+        with self._graded(CLEAN_FIXTURE), _other_kpis_stubbed(), _quiet():
+            self.assertEqual(check_kpi_gates.main(), 0)
+        self.assertEqual(_snapshot(), before)
 
     def test_fixtures_carry_the_floor_and_a_single_violation(self) -> None:
         """The fixtures' own data contract, independent of the gate: >= the fresh

@@ -226,6 +226,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    [rb1](./runbooks/kpi1-leak-checked-failure.md) V4/V5 before touching them.
    Both are genuinely exercised by `scripts/fixtures/evidence/`: 12 fresh records
    (above the floor) and 3 dated 2020 (aged out, reported and not counted).
+   Bounded multi-generation rotation (5 MB x 3 generations) in `evidence_kernel.post_record` keeps local `audit-results/` evidence bounded; rotated `.jsonl.N` archives are gitignored local-only artifacts, not committed KPI fixtures.
 7. **For KPI#1/#2, "CI-hooked" now means a fixture, not the fleet.** Evidence
    records are *output* of the code under review, so no CI job can grade the
    fleet's behaviour offline. What CI can prove — and the blocking "KPI gates"

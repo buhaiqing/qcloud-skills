@@ -6,6 +6,11 @@ validate_evidence_schema.py). This module provides:
   - preflight(): gate before execution (destructive op requires a token)
   - post_record(): persist an EvidenceRecord under audit-results/
   - plan_hash() / is_destructive() / mask_trace(): helpers
+
+Local-path policy (H-11): evidence is written under ``audit-results/`` (gitignored,
+machine-local). Reproducibility comes from committed fixtures and schema/gate tests,
+not from local evidence files. ``post_record`` applies bounded multi-generation
+rotation so local evidence cannot grow without bound.
 """
 from __future__ import annotations
 
@@ -19,6 +24,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "audit-results"
+
+# Bounded local evidence rotation (H-11). Rotated `.jsonl.N` archives stay under
+# audit-results/ (gitignored) and are not committed KPI fixtures; CI grades
+# committed fixtures via GATE_EVIDENCE_GLOB.
+EVIDENCE_MAX_BYTES = 5 * 1024 * 1024
+EVIDENCE_KEEP_GENERATIONS = 3
 
 # The value is usually separated from the key by quotes, colons, `=` or spaces
 # (`--secretKey abc`, `"secretKey": "abc"`); requiring it to be concatenated
@@ -73,6 +84,25 @@ def mask_trace(trace: dict) -> dict:
     return json.loads(text)
 
 
+def _rotate_evidence(out: Path) -> None:
+    """Rotate ``out`` into bounded ``.N`` generations (1 = newest archive).
+
+    Shift order: delete oldest (> ``EVIDENCE_KEEP_GENERATIONS``), then
+    ``.N-1 -> .N`` ... ``.1 -> .2``, finally ``base -> .1``. Deterministic and
+    never overwrites an existing generation outside retention. OSError is
+    allowed to propagate to the caller, which treats rotation as best-effort.
+    """
+    keep = max(1, int(EVIDENCE_KEEP_GENERATIONS))
+    oldest = out.with_name(out.name + f".{keep}")
+    if oldest.exists():
+        oldest.unlink()
+    for n in range(keep - 1, 0, -1):
+        src = out.with_name(out.name + f".{n}")
+        if src.exists():
+            src.replace(out.with_name(out.name + f".{n + 1}"))
+    out.replace(out.with_name(out.name + ".1"))
+
+
 def post_record(record: dict, span_id: str | None = None) -> Path:
     """Persist an EvidenceRecord under audit-results/.
 
@@ -84,11 +114,25 @@ def post_record(record: dict, span_id: str | None = None) -> Path:
     Multiple calls with the same ``run_id`` are appended to the same JSONL file
     (one JSON object per line). This makes the record idempotent for retry
     scenarios where the same run emits evidence multiple times.
+
+    Rotation (local-only, H-11): before appending, if the base file exceeds
+    ``EVIDENCE_MAX_BYTES`` it is shifted into bounded ``.N`` generations
+    (``EVIDENCE_KEEP_GENERATIONS``). Rotation starts a fresh lineage chain in the
+    new base file; rotated archives remain under ``audit-results/`` (gitignored)
+    and are not committed KPI fixtures.
     """
     if span_id is not None:
         record = {**record, "span_id": span_id}
     AUDIT.mkdir(parents=True, exist_ok=True)
     out = AUDIT / f"evidence-{record['run_id']}.jsonl"
+    # Rotation: keep individual evidence files bounded. Rotate before reading
+    # prev_hash so a rotated-away base starts a fresh lineage chain.
+    if out.exists():
+        try:
+            if out.stat().st_size > EVIDENCE_MAX_BYTES:
+                _rotate_evidence(out)
+        except OSError:
+            pass
     # Lineage: chain records via sha256 of the previous line (tamper evidence).
     prev_hash = None
     if out.exists() and out.stat().st_size > 0:
@@ -105,13 +149,6 @@ def post_record(record: dict, span_id: str | None = None) -> Path:
             prev_hash = None
     if prev_hash is not None:
         record = {**record, "prev_hash": prev_hash}
-    # Rotation: keep individual evidence files under ~5 MB.
-    if out.exists() and out.stat().st_size > 5 * 1024 * 1024:
-        rotated = out.with_suffix(out.suffix + ".1")
-        try:
-            out.replace(rotated)
-        except OSError:
-            pass
     masked = mask_trace(record)
     with out.open("a", encoding="utf-8") as f:
         f.write(json.dumps(masked, ensure_ascii=False) + "\n")

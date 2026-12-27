@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -98,6 +99,9 @@ def validate_record(record: dict, idx: int, errors: list) -> None:
         )
 
 
+_ROTATED_JSONL_RE = re.compile(r"\.jsonl(?:\.\d+)?$")
+
+
 def _parse_jsonl(path: str, text: str, errors: list) -> list:
     """One EvidenceRecord per non-blank line. A malformed line is an error, never
     a silent skip — a gap in the audit stream must fail the gate, not shrink it."""
@@ -155,7 +159,7 @@ def main(argv: list) -> int:
         except OSError as exc:
             errors.append(f"{path}: cannot read ({exc})")
             continue
-        if path.endswith(".jsonl"):
+        if _ROTATED_JSONL_RE.search(path):
             records = _parse_jsonl(path, text, errors)
         else:
             try:
