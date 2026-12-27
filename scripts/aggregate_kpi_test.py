@@ -196,6 +196,31 @@ class AggregateKpiJsonlTest(unittest.TestCase):
         self.assertEqual(report["kpi"]["leak"], 0)
         self.assertEqual(report["records"], 2)
 
+    def test_empty_jsonl_fails_closed(self) -> None:
+        import os
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "evidence-empty.jsonl")
+            Path(p).write_text("", encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(SCRIPT), p], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no evidence records", proc.stderr)
+
+    def test_malformed_jsonl_line_names_file_and_line(self) -> None:
+        import json
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "evidence-bad.jsonl")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(json.dumps({"safety": {"leak_checked": True}}) + "\n")
+                f.write("{bad json}\n")
+            with self.assertRaises(ValueError) as ctx:
+                aggregate_kpi._load_records([p])
+        self.assertIn(f"{p}:2:", str(ctx.exception))
+        self.assertIn("cannot parse JSONL", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

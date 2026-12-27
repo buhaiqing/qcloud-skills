@@ -215,6 +215,26 @@ class EvidenceProvenanceTests(unittest.TestCase):
             self.assertEqual(records[0]["skill"], "qcloud-cvm-ops")
 
 
+    def test_read_evidence_records_parses_multiline_jsonl(self):
+        """A multi-line evidence-*.jsonl stream must yield every record, not be skipped."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _write_evidence(root, "qcloud-cvm-ops")
+            audit = root / "audit-results"
+            rows = [
+                {"skill": "qcloud-cvm-ops", "run_id": "j1",
+                 "provenance": {"source": "gcl_runner"}},
+                {"skill": "qcloud-cdb-ops", "run_id": "j2",
+                 "provenance": {"source": "gcl_runner"}},
+            ]
+            (audit / "evidence-test.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            records = read_evidence_records(root)
+            self.assertEqual(len(records), 3)
+            filtered = read_evidence_records(root, skill="qcloud-cvm-ops")
+            self.assertEqual(len(filtered), 2)
+
+
 class UpgradeSignalTests(unittest.TestCase):
     """upgrade_signal triggers below quality threshold (default 0.6)."""
 

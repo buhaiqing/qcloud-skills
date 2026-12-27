@@ -130,24 +130,23 @@ def _load_records(paths: list[str]) -> list[dict[str, Any]]:
         # .jsonl path whose content is a single JSON value as a defensive case.
         if path.suffix == ".jsonl" or path.name.endswith(".jsonl"):
             for lineno, line in enumerate(text.splitlines(), 1):
-                line = line.strip()
-                if not line:
+                if not line.strip():
                     continue
                 try:
                     obj = json.loads(line)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as exc:
                     # Fall back to whole-file JSON for a single-value .jsonl edge case.
                     if lineno == 1:
                         try:
                             obj = json.loads(text)
                         except json.JSONDecodeError:
-                            raise
+                            raise ValueError(f"{path}:{lineno}: cannot parse JSONL ({exc})") from exc
                         if isinstance(obj, list):
                             records.extend(obj)
                         else:
                             records.append(obj)
                         break
-                    raise
+                    raise ValueError(f"{path}:{lineno}: cannot parse JSONL ({exc})") from exc
                 if isinstance(obj, list):
                     records.extend(obj)
                 else:
@@ -168,6 +167,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     records = _load_records(args)
+    if not records:
+        print("FAIL: no evidence records loaded (empty evidence is a gap, not a pass)", file=sys.stderr)
+        return 1
     report = aggregate(records)
     print(json.dumps(report, indent=2))
 

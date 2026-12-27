@@ -127,5 +127,26 @@ class MainTests(unittest.TestCase):
         self.assertIn("informational", stderr.getvalue())
 
 
+    def test_evidence_glob_includes_jsonl(self) -> None:
+        """validate_local must grade .jsonl evidence streams, not just .json."""
+        import json
+        rec = {
+            "skill": "s", "run_id": "r", "phase": "production", "intent": "i",
+            "safety": {"leak_checked": True, "destructive": False},
+            "provenance": {"source": "gcl_runner"},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            ev = Path(tmp) / "audit-results"
+            ev.mkdir()
+            (ev / "evidence-local.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8")
+            completed = Mock(returncode=0, stdout='{"by_skill":{}}', stderr="")
+            with patch.object(validate_local.subprocess, "run", return_value=completed) as run:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(validate_local.main(["--root", tmp]), 0)
+            called = [str(c.args[0]) for c in run.call_args_list if "aggregate_kpi.py" in str(c.args[0])]
+            self.assertEqual(len(called), 1, called)
+            self.assertIn("evidence-local.jsonl", called[0])
+
+
 if __name__ == "__main__":
     unittest.main()

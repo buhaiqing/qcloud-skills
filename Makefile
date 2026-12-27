@@ -31,8 +31,9 @@ golden:
 	python3 scripts/sandbox_e2e.py --skill-dir qcloud-cvm-ops
 
 kpi:
-	@if ls audit-results/evidence-*.json audit-results/evidence-*.jsonl >/dev/null 2>&1; then \
-		python3 scripts/aggregate_kpi.py $$(ls audit-results/evidence-*.json audit-results/evidence-*.jsonl 2>/dev/null); \
+	@ev=$$(ls audit-results/evidence-*.json audit-results/evidence-*.jsonl 2>/dev/null); \
+	if [ -n "$$ev" ]; then \
+		python3 scripts/aggregate_kpi.py $$ev; \
 	else \
 		echo "no evidence files — KPI gate skipped"; \
 	fi

@@ -104,6 +104,13 @@ class AggregateVerdict:
     note: str
 
 
+def is_informational_skip(r: KpiResult) -> bool:
+    """Single source for the informational-skip predicate (footer + aggregate)."""
+    return r.status == "informational" or (
+        r.status == "skip" and (r.note or "").strip().lower() == "informational"
+    )
+
+
 def aggregate(results: list[KpiResult]) -> AggregateVerdict:
     """H-50: downgrade any non-pass status. A single skipped rule used to let a
     CI job go green while one of its guards never ran — the silent-skip defect
@@ -122,7 +129,7 @@ def aggregate(results: list[KpiResult]) -> AggregateVerdict:
     n_fail = sum(1 for r in results if r.status == "fail")
     blocking_skips = [
         r for r in results
-        if r.status == "skip" and (r.note or "").strip().lower() != "informational"
+        if r.status == "skip" and not is_informational_skip(r)
     ]
     if n_fail > 0:
         return AggregateVerdict("fail", 1, f"{n_fail} rule(s) failed")
@@ -564,7 +571,7 @@ def main() -> int:
     # on the last line a CI reader sees, over a skipped *safety* KPI (H-19).
     informative = sum(
         1 for _label, (s, _d, note) in results.items()
-        if s in ("skip", "informational") and "NOT ENFORCED" not in note
+        if is_informational_skip(KpiResult(_label, s, _d, note))
     )
     not_enforced = sum(
         1 for _label, (_s, _d, note) in results.items() if "NOT ENFORCED" in note

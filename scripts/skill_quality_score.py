@@ -10,7 +10,7 @@ CLI:
 The score is a weighted sum of four components, each in [0, 1]:
 
   gcl_pass_rate (40%)              — fraction of PASS over total traces
-  evidence_kernel_provenance (20%) — fraction of evidence-*.json with
+  evidence_kernel_provenance (20%) — fraction of evidence-*.json / evidence-*.jsonl with
                                      provenance.source ∈ KNOWN_SOURCES
   reflexion_failure_recurrence (20%) — 1.0 - clamp(recurring_pattern_count /
                                                   threshold, 0, 1)
@@ -120,11 +120,11 @@ def _load_traces(paths: list[Path], since_hours: int | None) -> list[dict[str, A
 def read_evidence_records(
     root: Path, skill: str | None = None, since_hours: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Load evidence-*.json under audit-results/, optionally filtered by skill."""
+    """Load evidence-*.json / evidence-*.jsonl under audit-results/, optionally filtered by skill."""
     audit = root / "audit-results"
     if not audit.is_dir():
         return []
-    paths = sorted(audit.glob("evidence-*.json"))
+    paths = sorted(set(audit.glob("evidence-*.json")) | set(audit.glob("evidence-*.jsonl")))
     out: list[dict[str, Any]] = []
     for p in paths:
         if since_hours is not None:
@@ -136,14 +136,32 @@ def read_evidence_records(
             if ts < cutoff:
                 continue
         try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
+            text = p.read_text(encoding="utf-8")
+        except OSError:
             continue
-        if not isinstance(data, dict):
-            continue
-        if skill is not None and data.get("skill") != skill:
-            continue
-        out.append(data)
+        records: list[dict[str, Any]] = []
+        if p.suffix == ".jsonl":
+            for line in text.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(obj, dict):
+                    records.append(obj)
+        else:
+            try:
+                data = json.loads(text)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict):
+                records = [data]
+        for data in records:
+            if skill is not None and data.get("skill") != skill:
+                continue
+            out.append(data)
     return out
 
 
@@ -261,7 +279,7 @@ def compute_components(
 
     Args:
         traces:   gcl-trace entries matching this skill
-        evidence: evidence-*.json entries matching this skill
+        evidence: evidence-*.json / evidence-*.jsonl entries matching this skill
         patterns: {skill: recurring_pattern_count} for reflexion
         drift:    {skill: degraded_dim_count} for distribution drift
     """
