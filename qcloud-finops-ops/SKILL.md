@@ -6,13 +6,13 @@ description: >-
   账户余额与代金券、订单/收支、成本分摊（Tag）、预算与告警、
   闲置识别与优化建议、月度/季度报告、异常账单自动巡检。
   与 27 个产品 skill 联动实现"为什么花 → 怎么省"闭环。
-keywords: [账单, 费用, 计费, FinOps, 成本优化, 预算, 代金券, 订单, 收支明细, 成本分析, 异常账单]
+keywords: [账单, 费用, 计费, FinOps, 成本优化, 预算, 代金券, 订单, 收支明细, 成本分析, 异常账单, 余额, 成本, 资源包, 可用金]
 compatibility: >-
   tccli >= 3.0 + tencentcloud-sdk-python >= 4.0
 license: MIT
 metadata:
   author: HDOP
-  version: "1.0.1"
+  version: "1.0.2"
   last_updated: "2026-12-27"
   runtime: cli+sdk
   python_version_minimum: "3.8"

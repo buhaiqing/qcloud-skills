@@ -5,7 +5,7 @@ description: >-
   Service Mesh (TCM), Istio-based service mesh, Sidecar injection, traffic
   governance, canary deployment, mTLS, or distributed tracing. User mentions
   服务网格, TCM, Istio, Sidecar, 流量治理, 灰度发布, mTLS, 链路追踪,
-  service mesh, traffic management. Not for K8s cluster node management (use
+  service mesh, traffic management, 服务间, 金丝雀. Not for K8s cluster node management (use
   `qcloud-tke-ops`), application monitoring (use `qcloud-monitor-ops`), or
   network ACLs (use `qcloud-vpc-ops`).
 license: MIT
@@ -15,7 +15,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.1.1"
+  version: "1.1.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

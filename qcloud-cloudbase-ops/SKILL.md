@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Tencent
   Cloud CloudBase (云开发 TCB) — environment lifecycle, cloud database, cloud
   storage, cloud functions, static hosting, auth domains, and API keys. User
-  mentions CloudBase, 云开发, TCB, cloudbase, or describes app backend,
+  mentions CloudBase, 云开发, TCB, cloudbase, auth domain, function call, or describes app backend,
   serverless database, static site deployment, or mini-program backend. Not for
   CAM, billing, or compute-only tasks (use qcloud-scf-ops for standalone cloud
   functions).
@@ -15,7 +15,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.0.2"
+  version: "1.0.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

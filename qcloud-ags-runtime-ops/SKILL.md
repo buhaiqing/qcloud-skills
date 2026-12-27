@@ -5,7 +5,7 @@ description: >-
   resources: Deployment, SessionSpace, Session, Event, or Quota. Covers creating,
   describing, modifying, deleting deployments; managing session spaces and sessions;
   appending/querying events; acquiring deployment tokens; and querying quota overview.
-  Activates on keywords: AGS Runtime, Deployment, SessionSpace, Session, Event, Quota,
+  Activates on keywords: AGS Runtime, Deployment, deployments, SessionSpace, Session, Event, Quota,
   部署, 会话空间, 会话, 事件, 配额, deployment token, scaling configuration, lifecycle
   configuration, AppendEvent, DescribeEventCenterEvents, DescribeQuotaOverview.
   Triggers on API names: AcquireDeploymentToken, AppendEvent, CreateDeployment,
@@ -22,7 +22,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.1.1"
+  version: "1.1.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

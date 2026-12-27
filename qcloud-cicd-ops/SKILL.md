@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to create, configure, trigger, or troubleshoot CI/CD
   pipelines, code repositories, artifact repositories, or automated deployments
   on Tencent Cloud. User mentions CI/CD, 流水线, 持续集成, 持续部署, DevOps,
-  自动化部署, pipeline, build, deploy automation. Not for application runtime
+  自动化部署, pipeline, build, deploy automation, 构建日志, 代码仓库, 制品库. Not for application runtime
   monitoring (use `qcloud-monitor-ops`), K8s cluster operations (use
   `qcloud-tke-ops`), or serverless function deployment (use `qcloud-scf-ops`).
 license: MIT
@@ -14,8 +14,8 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.0.0"
-  last_updated: "2026-07-03"
+  version: "1.0.1"
+  last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "https://cloud.tencent.com/document/product/"

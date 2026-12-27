@@ -1,7 +1,7 @@
 ---
 name: qcloud-agsx-ops
 description: >-
-  Use when the user asks to operate Tencent Cloud Agent Sandbox (AGSX / Agent Runtime), including creating, describing, updating, or deleting sandbox tools and sandbox instances; managing API keys; acquiring sandbox instance tokens; integrating with e2b-code-interpreter SDK; troubleshooting sandbox startup failures, quota errors, or connection issues; or performing well-architected assessments on agent sandbox deployments. Covers browser sandboxes, code sandboxes, and custom sandboxes. Activates on keywords: AGSX, Agent Runtime, agent sandbox, 代码沙箱, 浏览器沙箱, 沙箱实例, sandbox tool, sandbox instance, e2b sandbox, tencentags. Triggers on API names: CreateSandboxTool, DescribeSandboxToolList, UpdateSandboxTool, DeleteSandboxTool, StartSandboxInstance, DescribeSandboxInstanceList, StopSandboxInstance, PauseSandboxInstance, ResumeSandboxInstance, UpdateSandboxInstance, AcquireSandboxInstanceToken, CreateAPIKey, DeleteAPIKey, DescribeAPIKeyList, CreatePreCacheImageTask, DescribePreCacheImageTask.
+  Use when the user asks to operate Tencent Cloud Agent Sandbox (AGSX / Agent Runtime), including creating, describing, updating, or deleting sandbox tools and sandbox instances; managing API keys; acquiring sandbox instance tokens; integrating with e2b-code-interpreter SDK; troubleshooting sandbox startup failures, quota errors, or connection issues; or performing well-architected assessments on agent sandbox deployments. Covers browser sandboxes, code sandboxes, and custom sandboxes. Activates on keywords: AGSX, Agent Runtime, agent sandbox, 代码沙箱, 浏览器沙箱, 沙箱实例, sandbox tool, sandbox instance, e2b sandbox, pre-cache image, sandbox snapshot, GPU, tencentags. Triggers on API names: CreateSandboxTool, DescribeSandboxToolList, UpdateSandboxTool, DeleteSandboxTool, StartSandboxInstance, DescribeSandboxInstanceList, StopSandboxInstance, PauseSandboxInstance, ResumeSandboxInstance, UpdateSandboxInstance, AcquireSandboxInstanceToken, CreateAPIKey, DeleteAPIKey, DescribeAPIKeyList, CreatePreCacheImageTask, DescribePreCacheImageTask.
 license: Apache-2.0
 compatibility: >-
   Python 3.8+ runtime (for SDK with tencentcloud-sdk-python >= 3.0.1300),
@@ -9,8 +9,8 @@ compatibility: >-
   valid API credentials, network access to ags.tencentcloudapi.com.
 metadata:
   author: qcloud
-  version: "1.8.1"
-  last_updated: "2026-12-02"
+  version: "1.8.2"
+  last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "2025-09-20"

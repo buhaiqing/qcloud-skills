@@ -9,7 +9,7 @@ description: >-
   (trends, anomalies, waste detection), resource optimization (right-sizing, idle detection,
   lifecycle management), and architecture review (reliability, security, cost, efficiency).
   Triggers on keywords: TCOP, 云优化平台, 优化平台, cost optimization, 成本优化,
-  资源优化, 架构优化, 架构评估, 架构评审, 成本分析, 闲置资源, 闲置, 降本增效,
+  资源优化, 架构优化, 架构评估, 架构评审, 成本分析, 闲置资源, 闲置, 降配, 浪费, 降本增效,
   规格推荐, right-sizing, savings plan, 预留实例,
   Well-Architected review, 卓越架构评估.
 license: MIT
@@ -18,7 +18,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.2.1"
+  version: "1.2.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

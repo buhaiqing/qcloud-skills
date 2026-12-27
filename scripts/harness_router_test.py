@@ -370,6 +370,41 @@ class HarnessRouterTest(unittest.TestCase):
         r = harness_router.select_top1(registry, "Create a Tencent Cloud LB instance")
         self.assertEqual(r["top1_skill"], "qcloud-clb-ops", r)
 
+    def test_round4_vocabulary_routes_low_skills(self) -> None:
+        """Representative misses fixed by the Round 4 trigger vocabulary (one
+        per edited skill family; each phrase is worded from the skill's own
+        SKILL.md concept list, not copied from the eval file)."""
+        registry = build_skill_registry.build()
+        cases = {
+            "Create a logset for application logs": "qcloud-cls-ops",
+            "Create a log topic in my logset": "qcloud-cls-ops",
+            "List all logsets in my account": "qcloud-cls-ops",
+            "配置防盗链": "qcloud-cdn-ops",
+            "账户余额还有多少": "qcloud-finops-ops",
+            "在命名空间 ns-prod 下新建一个 topic": "qcloud-tdmq-ops",
+            "配置服务间 mTLS": "qcloud-service-mesh-ops",
+            "Check pre-cache image task status for image img-default-python311": "qcloud-agsx-ops",
+        }
+        for q, want in cases.items():
+            got = harness_router.select_top1(registry, q)["top1_skill"]
+            self.assertEqual(got, want, q)
+
+    def test_cdn_certificate_trigger_does_not_steal_ssl_query(self) -> None:
+        """CDN's bare '证书' trigger gets its own CDN certificate query without
+        taking the SSL skill's HTTPS-certificate query (adding 'HTTPS 证书'
+        instead broke that ssl item, so the bare form is the tested choice)."""
+        registry = build_skill_registry.build()
+        self.assertEqual(
+            harness_router.select_top1(
+                registry, "Enable HTTPS on my CDN with SSL cert"
+            )["top1_skill"],
+            "qcloud-ssl-ops",
+        )
+        self.assertEqual(
+            harness_router.select_top1(registry, "配置CDN的HTTPS证书")["top1_skill"],
+            "qcloud-cdn-ops",
+        )
+
     # --- routing_signals preferred over eval-derived intent_keywords ---
 
     def test_select_top1_prefers_routing_signals_over_intent_keywords(self) -> None:

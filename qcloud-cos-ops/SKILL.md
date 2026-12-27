@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to manage, configure, or operate Tencent Cloud COS
   (Cloud Object Storage) — Bucket lifecycle, object upload/download, storage
   class management, access control, and diagnostics. User mentions COS, 对象存储,
-  Object Storage, Bucket, 存储桶, 生命周期, or describes storage-related scenarios (e.g., file
+  Object Storage, Bucket, 存储桶, 生命周期, 静态网站, 文件存储, 存储分类, or describes storage-related scenarios (e.g., file
   upload, backup storage, static website hosting) even without naming the
   product directly. Not for billing, CAM, CDN, or related products that have
   their own ops skills.
@@ -16,7 +16,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud COS endpoints.
 metadata:
   author: qcloud
-  version: "1.2.2"
+  version: "1.2.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

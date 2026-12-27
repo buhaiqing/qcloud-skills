@@ -20,7 +20,7 @@ ratchet fails the build instead of only landing in a dashboard.
 
 Or — when KPI#7 passes but the avg `top1_accuracy` drops sharply vs
 `audit-results/router-confusion.json` history — the gate is thresholded
-(`assets/shared/thresholds.json`: ratchet 0.84, misdelegation ceiling 0.05,
+(`assets/shared/thresholds.json`: ratchet 0.93, misdelegation ceiling 0.05,
 target 0.70) and **blocks CI**, so a drop below the ratchet fails the build
 while a drop that stays above it is only visible in the detail string and the
 trend.
@@ -45,18 +45,18 @@ average over a minority. The registry itself is floored too
 (`router_min_registry_skills` = 33): deleting a skill the router cannot route
 would otherwise raise both averages, so a shrunken registry fails.
 
-The ratchet is re-baselined on the Round 3 measurement (vendor-only CJK filter
-+ clb/migration/scf/vpc/cvm trigger vocabulary + cbs-owned label move): 0.84 is
-0.4461pp under the measured 84.4461% avg top1, and the misdelegation ceiling
-0.05 stays 1.8687pp above the measured 3.1313%. (Round 2 was 0.77 / 0.05 on
-77.3457% / 3.4343%; Round 1 was 0.74 / 0.07 on 74.4949% / 5.1108%.) The smallest
-skill has 3 positives and 3
+The ratchet is re-baselined on the Round 4 measurement (12-skill trigger
+vocabulary on top of the Round 3 vendor filter + label fix): 0.93 is 0.1706pp
+under the measured 93.1706% avg top1, and the misdelegation ceiling 0.05 stays
+1.8687pp above the measured 3.1313%. (Round 3 was 0.84 on 84.4461% / 3.1313%;
+Round 2 0.77 on 77.3457% / 3.4343%; Round 1 0.74 on 74.4949% / 5.1108%.) The
+smallest skill has 3 positives and 3
 negatives, so one flipped query moves the 33-skill average by `1 / (3 × 33)` =
 1.0101pp — on either arm. The H-53 buffer zone (1.5pp noise band + 2.5pp
-meaningful-regression band, effective floor 0.80) absorbs a single flip on the
+meaningful-regression band, effective floor 0.89) absorbs a single flip on the
 top1 arm, and the ceiling's 1.8687pp headroom absorbs it on the misdelegation
 arm, so a one-query edit does not trip the build on either.
-A first-time KPI#7 failure below the 0.80 effective floor is still worth reading
+A first-time KPI#7 failure below the 0.89 effective floor is still worth reading
 as "something larger than a single query moved" — read the diff before touching
 `thresholds.json`, and remember that lowering a ratchet without a runbook note is
 a KPI weakening, not a fix.
@@ -170,8 +170,8 @@ diff <(jq -S . audit-results/router-confusion.json) /tmp/last-known.json
 
 See also: [kpi-pattern.md § Case study](../kpi-pattern.md#case-study-scoring-qcloud-skills-kpis-against-the-8-attributes) for what
 counts as a healthy baseline. Today (measured against owning-skill ground truth,
-not the phantom `intent` key, over all 33 routable skills): avg top1=84.45%,
-misdelegation=3.13% over 33/33 scoreable skills; 6.38% of queries route
+not the phantom `intent` key, over all 33 routable skills): avg top1=93.17%,
+misdelegation=3.13% over 33/33 scoreable skills; 4.05% of queries route
 nowhere (`fallback` in `audit-results/router-confusion.json`). The ratchet is
-0.84, the misdelegation ceiling 0.05, the target 0.70 (now above target, so the
+0.93, the misdelegation ceiling 0.05, the target 0.70 (now above target, so the
 BELOW TARGET gap line no longer prints).

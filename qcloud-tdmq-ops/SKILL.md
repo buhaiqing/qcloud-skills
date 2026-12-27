@@ -7,7 +7,7 @@ description: >-
   subscription/group management, message production and consumption, offset
   reset, message rewind, and dead-letter queue handling. Triggers on keywords:
   TDMQ, 消息队列, RocketMQ, Pulsar, RabbitMQ, CMQ, 消息回溯, 主题, 订阅,
-  topic, subscription, consumer group, 死信队列, dead-letter queue. Not for
+  topic, subscription, consumer group, 命名空间, 消费位点, 死信队列, dead-letter queue. Not for
   Kafka (use `qcloud-ckafka-ops`) or general CVM/network operations.
 license: MIT
 compatibility: >-
@@ -16,7 +16,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.0.1"
+  version: "1.0.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
