@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Tencent
   Cloud SCF (Serverless Cloud Function) - function lifecycle management, version
   control, trigger configuration, layer management, and serverless function diagnostics.
-  User mentions SCF, 云函数, Serverless Cloud Function, 函数计算, Lambda, or describes
+  User mentions SCF, 云函数, Serverless Cloud Function, 函数计算, Lambda, function, or describes
   function deployment, serverless architecture, event-driven computing, function
   triggers (API Gateway, COS, CMQ, Timer), even without naming the product directly.
   Not for billing, CAM, or container-based serverless (use qcloud-tke-ops for EKS).
@@ -15,7 +15,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.5.2"
+  version: "1.5.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

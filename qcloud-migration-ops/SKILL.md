@@ -5,7 +5,7 @@ description: >-
   projects — host migration (CVM online/offline migration), database migration
   (DTS), storage migration (COS Migration Tool), or migration assessment.
   User mentions 迁移上云, 主机迁移, 数据库迁移, DTS, 存储迁移,
-  migration to cloud, CVM migration, database transmission. Not for
+  migration to cloud, CVM migration, database transmission, 迁移. Not for
   application deployment (use `qcloud-cicd-ops`), runtime monitoring
   (use `qcloud-monitor-ops`), or post-migration resource operations
   (use product-specific ops skills).
@@ -16,7 +16,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.1.1"
+  version: "1.1.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

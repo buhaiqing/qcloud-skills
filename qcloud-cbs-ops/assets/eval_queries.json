@@ -95,6 +95,11 @@
     "reason": "Not Tencent Cloud product"
   },
   {
+    "query": "Resize the CBS disk attached to ins-xxx",
+    "should_trigger": true,
+    "intent": "ResizeDisk"
+  },
+  {
     "query": "AWS EBS volume creation",
     "should_trigger": false,
     "reason": "Not Tencent Cloud product"

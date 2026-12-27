@@ -5,6 +5,7 @@ description: >-
   Cloud VPC (Virtual Private Cloud) — VPC, Subnet, Route Table, and VPC Peering
   Connection lifecycle, configuration, and diagnostics. User mentions VPC,
   私有网络, Private Network, VPC peering, 同地域对等连接, peering connection,
+  子网, 网络, 可用区,
   or describes network-related scenarios (e.g., subnet creation, CIDR planning,
   routing configuration, cross-VPC connectivity, connectivity issues) even
   without naming the product directly. Not for billing, CAM, multi-region /
@@ -18,7 +19,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.3.2"
+  version: "1.3.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

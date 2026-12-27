@@ -70,11 +70,6 @@
     "intent": "ResizeInstanceDisks"
   },
   {
-    "query": "Resize the CBS disk attached to ins-xxx",
-    "should_trigger": true,
-    "intent": "ResizeInstanceDisks"
-  },
-  {
     "query": "Create a snapshot backup for my instance",
     "should_trigger": true,
     "intent": "CreateSnapshot"

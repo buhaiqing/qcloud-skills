@@ -328,15 +328,47 @@ class HarnessRouterTest(unittest.TestCase):
             self.assertEqual(
                 harness_router.select_top1(registry, q)["top1_skill"], "", q
             )
-        # Migration queries that name a Tencent product line still route.
+        # Migration queries that name a Tencent product line still route (the
+        # migration vocabulary now owns the data-migration phrasing).
         self.assertEqual(
             harness_router.select_top1(registry, "将阿里云OSS数据迁移到COS")["top1_skill"],
-            "qcloud-cos-ops",
+            "qcloud-migration-ops",
         )
         self.assertEqual(
             harness_router.select_top1(registry, "Migrate from AWS EC2 to CVM")["top1_skill"],
             "qcloud-cvm-ops",
         )
+
+    def test_vendor_only_cjk_fragment_scores_zero(self) -> None:
+        """A vendor prefix ('腾讯云') inside a trigger phrase is not a product
+        discriminator: '腾讯云CKafka' must not score from '腾讯云' alone, while a
+        query naming the product still routes through the product's own phrase."""
+        self.assertEqual(
+            harness_router._trigger_score("腾讯云CKafka", set(), "腾讯云部署"), 0
+        )
+        self.assertGreater(
+            harness_router._trigger_score("腾讯云CKafka", {"kafka"}, "腾讯云部署"), 0
+        )
+
+    def test_vendor_prefixed_real_queries_route_to_product(self) -> None:
+        """Real-registry teeth: the vendor fragment alone must not hand
+        vendor-prefixed product queries (VPC / cvm) to qcloud-ckafka-ops."""
+        registry = build_skill_registry.build()
+        self.assertEqual(
+            harness_router.select_top1(registry, "创建一个腾讯云VPC")["top1_skill"],
+            "qcloud-vpc-ops",
+        )
+        self.assertEqual(
+            harness_router.select_top1(registry, "在腾讯云部署一个服务器")["top1_skill"],
+            "qcloud-cvm-ops",
+        )
+
+    def test_tencent_cloud_lb_instance_routes_to_clb_not_cvm(self) -> None:
+        """Round 2 accepted regression: clb must own its own 'Tencent Cloud LB'
+        query even though cvm's phrases also match 'cloud' and 'instance'."""
+        registry = build_skill_registry.build()
+        r = harness_router.select_top1(registry, "Create a Tencent Cloud LB instance")
+        self.assertEqual(r["top1_skill"], "qcloud-clb-ops", r)
 
     # --- routing_signals preferred over eval-derived intent_keywords ---
 

@@ -5,7 +5,7 @@
   "gcl_structural_critic_only": true,
   "reflexion_max_lines": 200,
   "agents_md_max_lines": 500,
-  "router_min_top1_accuracy": 0.77,
+  "router_min_top1_accuracy": 0.84,
   "router_max_misdelegation": 0.05,
   "router_target_top1_accuracy": 0.7,
   "router_min_registry_skills": 33,

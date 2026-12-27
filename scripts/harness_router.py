@@ -41,6 +41,12 @@ _TENCENT_RE = re.compile(
     re.I,
 )
 
+# Vendor-only CJK fragments: they appear in any Tencent-related query, so they
+# are not product discriminators. Without this filter a trigger phrase such as
+# '腾讯云CKafka' earns 3 points for the vendor prefix alone and beats 'VPC' /
+# '服务器' on queries like '创建一个腾讯云VPC' or '在腾讯云部署一个服务器'.
+_GENERIC_CJK_FRAGMENTS = frozenset({"腾讯云", "阿里云", "华为云"})
+
 
 def _tokens(text: str) -> set:
     """Lowercase word tokens, splitting CamelCase / underscore boundaries so
@@ -118,6 +124,8 @@ def _trigger_score(phrase: str, q_words: set, q_cjk: str) -> int:
         else 0.0
     )
     for fragment in _cjk_fragments(phrase):
+        if fragment in _GENERIC_CJK_FRAGMENTS:
+            continue
         if fragment in q_cjk:
             score += len(fragment)
     return score

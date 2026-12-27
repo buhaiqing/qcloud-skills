@@ -62,7 +62,7 @@ removed fallback, raised threshold.
 
 ```yaml
 observable:    audit-results/router-confusion.json (per skill)
-threshold:     ">=0.77 ratchet, <=0.05 misdelegation ceiling (target 0.70)"
+threshold:     ">=0.84 ratchet, <=0.05 misdelegation ceiling (target 0.70)"
                # assets/shared/thresholds.json; both arms from the measured baseline
 source:        scripts/harness_router.py:confusion_matrix
 skip_when:     skill has no assets/eval_queries.json, or the router cannot
@@ -92,18 +92,19 @@ routable, so every skill is scoreable (`unmeasured: none`):
 
 | basis | skills | avg top1 | avg misdelegation | fallback |
 |---|---|---|---|---|
-| scoreable (routable) — trigger phrases wired + foreign-cloud guard | 33 | **77.35%** | **3.43%** | **7.15%** |
+| scoreable (routable) — trigger phrases + foreign-cloud guard + vendor filter | 33 | **84.45%** | **3.13%** | **6.38%** |
 
 The 33 skills carry 406 positives (min 3, max 35). The router now reads the
 frontmatter `trigger_phrases` (natural-language phrases the skill author
 already writes) in addition to API-name `intent_keywords`, so queries match the
 author's domain vocabulary instead of only CamelCase API names. Fallback
-(queries matching no skill) is **7.15%** over the 33 skills — down from 47.85%
+(queries matching no skill) is **6.38%** over the 33 skills — down from 47.85%
 before the trigger-phrase signal (and 51.64% on the earlier 16-scoreable-skill
-basis); the net rise of 0.63pp (6.52% -> 7.15%) is two effects: the guard
-alone adds 1.34pp (6.52% -> 7.86%: 11 foreign-cloud negatives now correctly
-route nowhere instead of leaking into a Tencent skill, misdelegation
-5.11% -> 3.43%), while the added vocabulary cuts 0.70pp (7.86% -> 7.15%).
+basis). It moved through three effects: the Round 2 foreign-cloud guard adds
+1.34pp (6.52% -> 7.86%: 11 foreign-cloud negatives now correctly route nowhere
+instead of leaking into a Tencent skill, misdelegation 5.11% -> 3.43%); the
+Round 2 vocabulary cut 0.70pp (7.86% -> 7.15%); the Round 3 vendor-only CJK
+filter plus clb/migration/scf/vpc/cvm vocabulary brought it to 6.38%.
 
 **Metric-integrity case study (2026-09):** KPI#7 used to be threshold-less *and*
 its metric was a constant. `harness_router.confusion_matrix` decided correctness
@@ -163,6 +164,28 @@ and ceiling 0.05 (1.5657pp above measured; ceiling 0.05 also fails on the old
 inside the buffer zone because the effective floor is 0.77 - 0.015 - 0.025 = 0.73.
 No scoring-formula change and no eval_queries edits.
 
+**Round 3 (2026-12-27).** Three loose ends from Round 2: (1) the accepted clb
+regression (`Create a Tencent Cloud LB instance` was edged out by cvm's
+`cloud server` partial score); (2) one label error in cvm's eval corpus
+(`Resize the CBS disk attached to ins-xxx` is CBS-owned: cbs triggers include
+CBS, 云硬盘, cloud disk) — moved from cvm positives to cbs positives with its
+`intent` preserved; (3) low scores migration 0.50, scf 0.50, vpc 0.50, cvm 0.52,
+clb 0.87 — root cause partly a vendor prefix: a trigger phrase like
+`腾讯云CKafka` earned 3 points when only `腾讯云` matched. Round 3 therefore
+adds `_GENERIC_CJK_FRAGMENTS` (`腾讯云`, `阿里云`, `华为云` skipped inside
+`_trigger_score`; a vendor name is not a product discriminator) and the omitted
+product-concept trigger phrases: clb `LB, health check, listener, traffic
+distribution`; migration `迁移`; scf `function`; vpc `子网, 网络, 可用区`; cvm
+`terminate, custom image, instance type, cpu memory`. Measured on the same
+33 skills: **avg top1=84.4461%, misdelegation=3.1313%, fallback=6.3781%** (was
+77.3457% / 3.4343% / 7.1545%); zero broken eval items (Round 2 had 1). Ratchet
+re-baselined to 0.84 (0.4461pp under measured); ceiling 0.05 unchanged
+(1.8687pp above measured; effective floor = 0.84 - 0.015 - 0.025 = 0.80).
+Mutation: reverting the five trigger edits drops top1 to 78.91% and the gate
+then **fails** the effective floor (80.00%); removing clb `LB` fails the clb
+test (84.24%); removing the vendor filter fails its unit test; reverting the
+label move drops to 84.33%.
+
 > ⚠️ **The ratchet is self-referential — know what that buys.** `router_min_top1_accuracy`
 > and `router_max_misdelegation` live in `assets/shared/thresholds.json`, which
 > ships in the same tree the gate grades: the commit that measures a new value
@@ -208,7 +231,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 | Attribute | KPI#1 leak | KPI#2 token | KPI#3 golden | KPI#7 router |
 |-----------|------------|-------------|--------------|--------------|
 | Observable | ✅ | ✅ | ✅ | ✅ |
-| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out classification fires on real stream (exit 0), floor alarm verified by injecting a floor one above the fresh count (`--min-records N+1` ⇒ exit 1; fresh count grows per pipeline run); natural floor fail = 90d without evidence production (observation closed, obs. 6) | ✅ same | ✅ | ✅ ratchet 0.77 / ceiling 0.05, target 0.70 (above target, gap line no longer prints); plus a registry floor, `router_min_registry_skills` |
+| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out classification fires on real stream (exit 0), floor alarm verified by injecting a floor one above the fresh count (`--min-records N+1` ⇒ exit 1; fresh count grows per pipeline run); natural floor fail = 90d without evidence production (observation closed, obs. 6) | ✅ same | ✅ | ✅ ratchet 0.84 / ceiling 0.05, target 0.70 (above target, gap line no longer prints); plus a registry floor, `router_min_registry_skills` |
 | Authoritative source | ✅ | ✅ | ✅ | ✅ |
 | Skip-aware | ✅ an absent, short or aged-out stream FAILS — **unless** `GATE_REQUIRE_EVIDENCE=0`, which returns before any file is read and so skips all three; CI never sets it (obs. 4) | ✅ same | ✅ | ⚠️ never skips in practice |
 | Aggregatable | ✅ | ✅ | ✅ | ✅ |
@@ -231,7 +254,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 3. **KPI#7's ⚠️ rows were real, and are now closed.** The missing target was
    not a display problem: with no threshold, nothing forced anyone to notice
    that the metric underneath was a constant (see the metric-integrity case
-   study above). It now ratchets at the measured baseline (0.77 / 0.05), which
+   study above). It now ratchets at the measured baseline (0.84 / 0.05), which
    is *above* the 0.70 target: the target line ("BELOW TARGET …") no longer
    prints. Do not lower the ratchet back toward it — the ratchet is the
    no-regression floor, the target is the aspiration.
@@ -291,20 +314,22 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    or passed. Read job results, not a single job badge. The CI-hooked claim in
    the matrix stays conditional: wired and blocking in its own job, executed
    only when `validate` is green.
-8. **KPI#7's ratchet is re-baselined on the trigger-phrase measurement (Round 2,
-   2026-12-27).** Baseline is 77.3457% avg top1 / 3.4343% misdelegation over
-   33/33 routable skills; the ratchet is 0.77 (0.3457pp under baseline) and the
-   ceiling 0.05 (1.5657pp above — wide enough that one flipped negative in a
-   3-negative skill, a 1.0101pp step, does not trip it). The smallest skill has
-   3 positives, so one flipped query moves the 33-skill average by
+8. **KPI#7's ratchet is re-baselined on the Round 3 measurement (2026-12-27).**
+   Baseline is 84.4461% avg top1 / 3.1313% misdelegation over 33/33 routable
+   skills; the ratchet is 0.84 (0.4461pp under baseline) and the ceiling 0.05
+   unchanged (1.8687pp above measured — wide enough that one flipped negative in
+   a 3-negative skill, a 1.0101pp step, does not trip it). The smallest skill
+   has 3 positives, so one flipped query moves the 33-skill average by
    `1 / (3 × 33)` = **1.0101pp**; the largest (`qcloud-finops-ops`, 35 positives)
    moves it 0.0866pp. The H-53 buffer zone (1.5pp noise band + 2.5pp
-   meaningful-regression band, effective floor 0.73) absorbs a single query flip
-   fleet-wide, so one query edit does not redden the build — only a drop below
-   73% fails. The measured baseline (77.35%) is above the 0.70 target, so the
+   meaningful-regression band, effective floor 0.80) absorbs a single query flip
+   fleet-wide, so one query edit does not redden the build — a drop below 80%
+   fails (reverting the five Round 3 trigger edits lands at 78.91% and DOES
+   fail). The measured baseline (84.45%) is above the 0.70 target, so the
    `BELOW TARGET 70.00%` line no longer prints; the target remains the
-   aspiration line the gate measures against. *(Round 1 baseline was
-   74.4949% / 5.1108% at ratchet 0.74 / ceiling 0.07; kept in git history.)*
+   aspiration line the gate measures against. *(Earlier baselines: Round 1
+   74.4949% / 5.1108% at 0.74 / 0.07; Round 2 77.3457% / 3.4343% at 0.77 /
+   0.05; kept in git history.)*
 
 
 

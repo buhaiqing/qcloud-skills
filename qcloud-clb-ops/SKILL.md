@@ -4,7 +4,8 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Tencent
   Cloud CLB (Cloud Load Balancer, 负载均衡) — LoadBalancer instances, listeners,
   backend servers, and health checks. User mentions CLB, 负载均衡, Load Balancer,
-  Tencent Cloud LB, or describes product-specific scenarios (e.g., traffic distribution,
+  Tencent Cloud LB, LB, listener, health check, traffic distribution,
+  or describes product-specific scenarios (e.g., traffic distribution,
   backend binding, listener configuration, health check failures, SSL certificates,
   cross-region binding, performance issues) even without naming the product directly.
   Not for billing, CAM, VPC-only operations, CVM instance management, or related
@@ -16,7 +17,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.3.2"
+  version: "1.3.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
