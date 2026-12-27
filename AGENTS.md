@@ -239,6 +239,17 @@ Requires `tccli` (pip-installable) and Python 3.8+. `qcloud-finops-ops` addition
 2. Clean up: `git worktree remove ../<repo>-<feature> --force` then `git branch -d feature/<feature>`
 3. Verify: `git worktree list` shows only `main` checkout.
 
+## Handoff Anchor (R-HANDOFF, P0)
+
+绑定（语义单源：`skill://handoff-anchor`；本仓只写绑定，不复制语义）：
+
+- 锚点路径：仓根 `handoff/R0.md`（滚动单文件；开新一轮 `handoff/R{n}.md` 递增，旧轮次留 git 历史）。禁止并存第二套（`docs/superpowers/handoffs/*`、仓根 `HANDOFF.md`、`handoff/index.md`）。
+- 门禁命令：`python3 scripts/check_handoff_anchor.py`（9 条 §4 断言，下限不可删减）。
+- retro 目录：`docs/superpowers/retros/<date>-<topic>-retro.md`。
+- 指针：`skill://handoff-anchor`（机制、4 个触发点、ticket 表、负向对照、语义 backlog 全在该 skill）。
+
+触发（自动，不等用户提醒）：轮次第一动作读 R0；派任何 Generator/Critic/审计 agent 前 R0 必须落盘；收 findings 后回填；收口写门禁计数 + retro。`todo` 只是会话队列，持久源是 R0 ticket 表。
+
 ## CADL — 复利资产沉淀机制 (P0)
 
 实质任务完成 = 走完 CADL 闭环。长篇规范 → `docs/cadl-spec.md`；本节只列硬规则。

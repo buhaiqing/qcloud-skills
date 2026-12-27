@@ -87,6 +87,9 @@ gates:
     command: python3 scripts/check_ax_cost_regression.py --arms docs/superpowers/audits/2026-12-27-ax-dynamic-locked/arms.json --baseline docs/superpowers/audits/2026-12-27-ax-dynamic-locked/baseline.json
     runs_in: [local, make]
     reason: grades committed dynamic AX measurements; CI has no docs/superpowers checkout (gitignored)
+  - name: handoff_anchor
+    command: python3 scripts/check_handoff_anchor.py
+    runs_in: [ci, local, make]
 
 surface_specific:
   ci:
