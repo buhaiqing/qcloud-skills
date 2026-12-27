@@ -57,7 +57,7 @@ def _build_runner(board_dir: Path) -> PlanDispatcher:
     """PlanDispatcher that bypasses tccli / SDK; cruise/alert runners stubbed."""
 
     class _StubbedDispatcher(PlanDispatcher):
-        def _execute_step(self, step, plan, blackboard, session_id, *, l2_confirmed=False):
+        def _execute_step(self, step, plan, blackboard, session_id, *, l2_confirmed=False, evolution_context=None):
             from time import time as _time
 
             start = _time()

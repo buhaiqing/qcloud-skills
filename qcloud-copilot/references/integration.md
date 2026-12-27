@@ -50,4 +50,5 @@ Schema: `ts`, `skill`, `operation`, `status`, `duration_ms`, `trace_id`, `error_
 
 ## Audit Trail
 
-GCL traces persisted to `~/.omo/memor/copilot/audit/<session_id>/step-<id>-trace-<ts>.json`.
+Copilot audit records are appended to `<runtime_root>/.runtime/gcl/copilot/audit/<run_id>/_index.jsonl`
+(one JSON record per step). Legacy `step-*.json` files are still read for compatibility.

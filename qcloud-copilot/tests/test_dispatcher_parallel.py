@@ -49,7 +49,7 @@ def test_parallel_group_faster_than_serial(tmp_path):
     )
 
     class SlowDispatcher(PlanDispatcher):
-        def _execute_step(self, step, plan, blackboard, session_id, *, l2_confirmed=False):
+        def _execute_step(self, step, plan, blackboard, session_id, *, l2_confirmed=False, evolution_context=None):
             if step.id == "cruise-1":
                 time.sleep(SLEEP_SEC)
                 return StepResult(step_id=step.id, status="success", output={"inspected": []})
@@ -62,7 +62,7 @@ def test_parallel_group_faster_than_serial(tmp_path):
                     status="success",
                     output={"report": None, "has_critical": False},
                 )
-            return super()._execute_step(step, plan, blackboard, session_id)
+            return super()._execute_step(step, plan, blackboard, session_id, evolution_context=evolution_context)
 
     dispatcher = SlowDispatcher(skill_dispatcher=skill)
     plan = _parallel_plan()
@@ -97,11 +97,12 @@ def test_parallel_group_order(tmp_path):
     waves: list[int] = []
 
     class WaveDispatcher(PlanDispatcher):
-        def _execute_batch(self, batch, plan, blackboard, session_id, completed, *, parallel, l2_confirmed=False):
+        def _execute_batch(self, batch, plan, blackboard, session_id, completed, *, parallel, l2_confirmed=False, evolution_context=None):
             if batch:
                 waves.append(batch[0].parallel_group)
             return super()._execute_batch(
-                batch, plan, blackboard, session_id, completed, parallel=parallel, l2_confirmed=l2_confirmed
+                batch, plan, blackboard, session_id, completed, parallel=parallel,
+                l2_confirmed=l2_confirmed, evolution_context=evolution_context,
             )
 
     PlanDispatcher(skill_dispatcher=skill).execute(

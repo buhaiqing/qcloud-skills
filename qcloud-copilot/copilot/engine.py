@@ -369,6 +369,7 @@ class CopilotEngine:
         if dry_run:
             return self._dry_run_plan(plan, session_id)
 
+        self._session_id = session_id
         self._init_evolution_policy()
         skill = (plan.intent.targets or ["qcloud-copilot"])[0]
         evo_signals = self._query_evolution(skill, plan.intent)

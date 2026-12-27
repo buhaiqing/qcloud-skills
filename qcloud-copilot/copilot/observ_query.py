@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 METRICS_JSONL = Path.cwd() / ".runtime" / "metrics" / "metrics.jsonl"
 LEGACY_HEALTH_JSONL = Path.cwd() / ".runtime" / "health" / "skill-metrics.jsonl"
@@ -148,15 +151,30 @@ def read_audit_records(
     *,
     runtime_root: Path | None = None,
 ) -> list[dict]:
-    """Read legacy audit JSON files for a run_id (one JSON per step).
+    """Read audit records for a run_id: current `_index.jsonl` + legacy `step-*.json`.
 
-    Files live at <runtime_root>/.runtime/gcl/copilot/audit/<run_id>/step-*.json
+    Current records live at <runtime_root>/.runtime/gcl/copilot/audit/<run_id>/_index.jsonl
+    (one JSON line per step). Legacy per-step files (`step-*.json`) are still read
+    for backward compatibility with records written before the JSONL switch.
     Returns list of decoded record dicts in arbitrary order.
     """
     base = (runtime_root or Path.cwd()) / ".runtime" / "gcl" / "copilot" / "audit" / run_id
     if not base.exists():
         return []
     out: list[dict] = []
+    index_path = base / "_index.jsonl"
+    if index_path.exists():
+        for lineno, line in enumerate(index_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                logger.warning(
+                    "skipping malformed audit line run_id=%s line_no=%d", run_id, lineno,
+                    exc_info=True,
+                )
+                continue
     for f in sorted(base.glob("step-*.json")):
         try:
             out.append(json.loads(f.read_text(encoding="utf-8")))

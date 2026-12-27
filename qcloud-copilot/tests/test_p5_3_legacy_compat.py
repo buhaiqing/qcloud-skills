@@ -121,3 +121,56 @@ def test_legacy_round_trip_via_observ_query_returns_observation():
         assert len(recs) == 1
         assert recs[0]["skill"] == "qcloud-cvm-ops"
         assert recs[0]["status"] == "success"
+
+def test_audit_trace_index_jsonl_roundtrip_and_legacy_coexist(tmp_path):
+    """audit_trace appends to _index.jsonl; read_audit_records reads it + legacy step files."""
+    import json
+
+    from copilot.observ_query import read_audit_records
+    from copilot.quality.audit import audit_trace
+
+    run_dir = tmp_path / ".runtime" / "gcl" / "copilot" / "audit" / "ses-new"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "step-legacy-0-20260101T000000.json").write_text(
+        json.dumps({"trace_id": "ses-new", "session_id": "ses-new", "step_id": "legacy-0",
+                    "status": "legacy"}),
+        encoding="utf-8",
+    )
+    audit_trace(
+        session_id="ses-new",
+        step_id="s1",
+        trace_data={"status": "pass", "duration_ms": 5},
+        runtime_root=tmp_path,
+    )
+    audit_trace(
+        session_id="ses-new",
+        step_id="s2",
+        trace_data={"status": "pass", "duration_ms": 7},
+        runtime_root=tmp_path,
+    )
+    index_path = run_dir / "_index.jsonl"
+    assert index_path.is_file()
+    assert len(index_path.read_text(encoding="utf-8").splitlines()) == 2
+
+    recs = read_audit_records(run_id="ses-new", runtime_root=tmp_path)
+    assert sorted(r["step_id"] for r in recs) == ["legacy-0", "s1", "s2"]
+    by_step = {r["step_id"]: r for r in recs}
+    assert by_step["s1"]["status"] == "pass"
+    assert by_step["legacy-0"]["status"] == "legacy"
+
+
+def test_read_audit_records_logs_and_skips_malformed_index_line(tmp_path, caplog):
+    import logging
+
+    from copilot.observ_query import read_audit_records
+
+    run_dir = tmp_path / ".runtime" / "gcl" / "copilot" / "audit" / "ses-bad"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "_index.jsonl").write_text(
+        '{"step_id": "ok-1"}\n{not json}\n', encoding="utf-8"
+    )
+    with caplog.at_level(logging.WARNING, logger="copilot.observ_query"):
+        recs = read_audit_records(run_id="ses-bad", runtime_root=tmp_path)
+    assert [r["step_id"] for r in recs] == ["ok-1"]
+    assert any("malformed audit line" in m for m in caplog.messages)
+    assert any("line_no=2" in m for m in caplog.messages)

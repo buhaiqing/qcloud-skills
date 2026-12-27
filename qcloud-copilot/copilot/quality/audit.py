@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -56,6 +57,8 @@ def audit_trace(
     if runtime_info is not None:
         record["runtime"] = runtime_info.to_dict() if hasattr(runtime_info, "to_dict") else runtime_info
     index_path = audit_dir / "_index.jsonl"
+    with index_path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     # Emit a span only for non-step (system) traces: per-step dispatcher
     # traces already get a skill-keyed span from dispatcher._emit_span, so

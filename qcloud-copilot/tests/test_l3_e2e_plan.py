@@ -108,18 +108,21 @@ def test_e2e_plan_execution_order(board_dir):
             alert_runner.analyze.side_effect = fake_analyze
             self._plan_dispatcher._alert_runner = alert_runner
 
-        def _run_execution(self, plan, *, audience, l3_reviewed, l2_confirmed=False):
+        def _run_execution(self, plan, *, audience, l3_reviewed, l2_confirmed=False, evo_signals=None):
             import time
 
             original = self._plan_dispatcher._execute_step
 
-            def tracked(step, p, bb, sid, *, l2_confirmed=False):
-                result = original(step, p, bb, sid, l2_confirmed=l2_confirmed)
+            def tracked(step, p, bb, sid, *, l2_confirmed=False, evolution_context=None):
+                result = original(step, p, bb, sid, l2_confirmed=l2_confirmed, evolution_context=evolution_context)
                 finish_times[step.id] = time.time()
                 return result
 
             self._plan_dispatcher._execute_step = tracked
-            return super()._run_execution(plan, audience=audience, l3_reviewed=l3_reviewed, l2_confirmed=l2_confirmed)
+            return super()._run_execution(
+                plan, audience=audience, l3_reviewed=l3_reviewed,
+                l2_confirmed=l2_confirmed, evo_signals=evo_signals,
+            )
 
     with patch("copilot.engine.SessionManager") as sm_mock:
         sm = sm_mock.return_value

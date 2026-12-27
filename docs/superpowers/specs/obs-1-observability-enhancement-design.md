@@ -3,7 +3,7 @@
 ## 背景
 
 当前 `qcloud-copilot` 已具备基础埋点能力：
-- `copilot/quality/audit.py::audit_trace` — 按 step 写独立 JSON（`step-{id}-{ts}.json`）
+- `copilot/quality/audit.py::audit_trace` — append 到 `.runtime/gcl/copilot/audit/<run_id>/_index.jsonl`（旧 `step-{id}-{ts}.json` 仅保留只读兼容）
 - `copilot/quality/health.py::record_health` — append 到 `.runtime/health/skill-metrics.jsonl`
 - `copilot/quality/reflexion.py` — 失败 pattern 落 scratch 后聚合进 `docs/failure-patterns.md`
 - `integration/gcl.py` — 通过 `trace_id == run_id` 与 GCL 轨迹 join

@@ -14,12 +14,20 @@ from copilot.models import PlanStep, StepResult
 
 def _load_l2_traces(session_id: str) -> list[dict]:
     # audit_trace spreads trace_data keys to the top level of the record.
+    # Records are appended to _index.jsonl (current) or step-*.json (legacy).
     audit_dir = Path.cwd() / ".runtime" / "gcl" / "copilot" / "audit" / session_id
     records: list[dict] = []
     if not audit_dir.exists():
         return records
+    raw: list[dict] = []
+    index_path = audit_dir / "_index.jsonl"
+    if index_path.exists():
+        for line in index_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                raw.append(json.loads(line))
     for f in audit_dir.glob("*.json"):
-        rec = json.loads(f.read_text(encoding="utf-8"))
+        raw.append(json.loads(f.read_text(encoding="utf-8")))
+    for rec in raw:
         prov = rec.get("provenance") or {}
         if prov.get("rule") == "safety.l2_confirm":
             records.append(rec)

@@ -423,6 +423,75 @@ class TestSourceIdempotence(unittest.TestCase):
             self.assertIn("run-new", text)
 
 
+class TestFullScanProvenance(unittest.TestCase):
+
+    def _trace(self, trace_id="trace-abc"):
+        return {
+            "trace_id": trace_id,
+            "skill": "cvm",
+            "iterations": [{"generator": {"command": _PENDING_CMD}}],
+            "final": {"status": "PASS", "iter": 1},
+        }
+
+    def test_full_scan_pending_is_idempotent_on_replay(self):
+        """Pending built by full_scan carries provenance so replay does not inflate count."""
+        import json
+        import tempfile
+        import success_pattern_mine as spm
+
+        captured = []
+        real_merge = spm.merge_batch
+
+        def spy_merge(pending, hot, warm, cold):
+            captured.extend(pending)
+            return real_merge(pending, hot, warm, cold)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            audit_dir = Path(tmpdir) / "audit-results"
+            audit_dir.mkdir()
+            (audit_dir / "gcl-trace-20260101T000000.json").write_text(
+                json.dumps(self._trace()), encoding="utf-8"
+            )
+            old_root = spm.ROOT
+            spm.ROOT = Path(tmpdir)
+            spm.merge_batch = spy_merge
+            try:
+                spm.full_scan()
+            finally:
+                spm.ROOT = old_root
+                spm.merge_batch = real_merge
+
+        self.assertEqual(len(captured), 1)
+        # Replaying the very same pending entries into existing layers must not inflate count.
+        h, w, c = real_merge(captured, {}, {}, {})
+        h, w, c = real_merge(captured, h, w, c)
+        key = make_key(e())
+        self.assertEqual(h[key].count, 1)
+        self.assertEqual(sorted(h[key].sources), ["trace-abc"])
+
+    def test_full_scan_falls_back_to_filename_stem(self):
+        """Empty trace_id falls back to the trace filename stem as source."""
+        import json
+        import tempfile
+        import success_pattern_mine as spm
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            audit_dir = Path(tmpdir) / "audit-results"
+            audit_dir.mkdir()
+            (audit_dir / "gcl-trace-20260102T000000.json").write_text(
+                json.dumps(self._trace(trace_id="")), encoding="utf-8"
+            )
+            old_root = spm.ROOT
+            spm.ROOT = Path(tmpdir)
+            try:
+                h, _, _ = spm.full_scan()
+            finally:
+                spm.ROOT = old_root
+
+        key = make_key(e())
+        self.assertEqual(sorted(h[key].sources), ["gcl-trace-20260102T000000"])
+
+
 class TestWritePending(unittest.TestCase):
 
     def test_write_and_load_roundtrip(self):

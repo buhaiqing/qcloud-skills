@@ -634,6 +634,7 @@ def full_scan() -> tuple[dict[str, SuccessEntry], dict[str, SuccessEntry], dict[
 
         if not skill:
             continue
+        source_id = (data.get("trace_id") or "").strip() or tf.stem
         pending.append({
             "skill": skill,
             "operation": operation,
@@ -641,6 +642,7 @@ def full_scan() -> tuple[dict[str, SuccessEntry], dict[str, SuccessEntry], dict[
             "iter": final.get("iter", 1),
             "scores": {},
             "timestamp": tf.stem.split("gcl-trace-")[1] if "gcl-trace-" in tf.stem else today_str(),
+            "run_id": source_id,
         })
 
     print(f"Found {len(pending)} PASS traces.")
