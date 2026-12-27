@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to configure, manage, or troubleshoot Tencent Cloud
   Monitoring (云监控, 腾讯云可观测平台) — alarm policies, metrics, dashboards,
   and observability. User mentions Monitor, 云监控, 腾讯云可观测平台, TCOP,
-  alarm, alert, 告警, metric, 指标, dashboard, 监控, observability, or describes
+  alarm, alert, 告警, alarm policy, notification template, metric data, metric, 指标, dashboard, 监控, observability, or describes
   product-specific scenarios (e.g., setting up alerts, querying metrics,
   alarm policy configuration, dashboard creation, event monitoring, AIOps,
   proactive inspection) even without naming the product directly. Not for
@@ -16,7 +16,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.1.1"
+  version: "1.1.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"

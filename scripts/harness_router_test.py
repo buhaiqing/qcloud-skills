@@ -263,6 +263,81 @@ class HarnessRouterTest(unittest.TestCase):
         }
         self.assertEqual(harness_router.routable_skill_names(registry), set())
 
+    # --- foreign-cloud guard: another provider's query owns no Tencent skill ---
+
+    def test_foreign_cloud_query_is_not_routed_to_tencent_skill(self) -> None:
+        """A query naming another cloud provider (without naming Tencent) owns
+        no Tencent skill, so shared generic words ('cloud', 'instance') must not
+        leak it. A query naming both providers (migration) still routes, and a
+        plain Tencent query is unaffected."""
+        registry = {
+            "skills": [
+                {
+                    "name": "qcloud-cvm-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["Tencent Cloud instance", "CVM"],
+                },
+            ]
+        }
+        for q in ("My Alibaba Cloud ECS instance is slow", "AWS EC2 instance creation"):
+            r = harness_router.select_top1(registry, q)
+            self.assertEqual(r["top1_skill"], "", q)
+            self.assertEqual(r["score"], 0, q)
+            self.assertEqual(r["candidates"], ["qcloud-cvm-ops"])
+        # Positive controls: naming Tencent (vendor or its product line) keeps
+        # the route (migration), and a plain Tencent query is unchanged.
+        for q in (
+            "Migrate my Alibaba Cloud instance to Tencent Cloud",
+            "Migrate from AWS EC2 to CVM",
+            "Create a Tencent Cloud instance",
+        ):
+            r = harness_router.select_top1(registry, q)
+            self.assertEqual(r["top1_skill"], "qcloud-cvm-ops", q)
+            self.assertGreater(r["score"], 0, q)
+
+    def test_foreign_cloud_guard_ignores_azure_identity_context(self) -> None:
+        """'Azure AD' / 'Azure DevOps' are identity integrations a CAM query
+        legitimately mentions; the guard must not block them as foreign-cloud
+        resource queries."""
+        registry = {
+            "skills": [
+                {
+                    "name": "qcloud-cam-ops",
+                    "intent_keywords": [],
+                    "trigger_phrases": ["CAM", "SAML", "SSO", "OIDC", "role"],
+                },
+            ]
+        }
+        for q in (
+            "Configure SAML SSO with Azure AD for our team",
+            "Set up OIDC role for Azure DevOps in CAM",
+        ):
+            r = harness_router.select_top1(registry, q)
+            self.assertEqual(r["top1_skill"], "qcloud-cam-ops", q)
+            # Azure as a resource provider is still blocked.
+        r = harness_router.select_top1(registry, "Azure VM SAML role setup")
+        self.assertEqual(r["top1_skill"], "", r)
+
+    def test_foreign_cloud_guard_holds_on_real_registry(self) -> None:
+        registry = build_skill_registry.build()
+        for q in (
+            "My Alibaba Cloud ECS instance is slow",
+            "AWS EC2 instance creation",
+            "阿里云账单对一下",
+        ):
+            self.assertEqual(
+                harness_router.select_top1(registry, q)["top1_skill"], "", q
+            )
+        # Migration queries that name a Tencent product line still route.
+        self.assertEqual(
+            harness_router.select_top1(registry, "将阿里云OSS数据迁移到COS")["top1_skill"],
+            "qcloud-cos-ops",
+        )
+        self.assertEqual(
+            harness_router.select_top1(registry, "Migrate from AWS EC2 to CVM")["top1_skill"],
+            "qcloud-cvm-ops",
+        )
+
     # --- routing_signals preferred over eval-derived intent_keywords ---
 
     def test_select_top1_prefers_routing_signals_over_intent_keywords(self) -> None:

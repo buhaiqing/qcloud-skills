@@ -19,6 +19,28 @@ _CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]+")
 # phrase is matched as a single unit.
 _CJK_WRAP_RE = re.compile(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])")
 
+# A query that names a non-Tencent cloud provider (and does not name Tencent)
+# is not a request for any Tencent Cloud skill. Without this guard, generic
+# words in trigger phrases ('cloud', 'instance') leak cross-cloud negatives
+# such as 'My Alibaba Cloud ECS instance is slow' or 'AWS EC2 instance
+# creation' into a Tencent skill. `azure` is ignored in identity-integration
+# contexts (Azure AD / Azure DevOps / Entra), which legitimately appear in
+# CAM SSO/OIDC queries.
+_FOREIGN_CLOUD_RE = re.compile(
+    r"(alibaba|阿里云|\baws\b|amazon|\bec2\b|"
+    r"\bazure\b(?!\s+(?:ad\b|active\s+directory|devops|entra))|"
+    r"google\s+cloud|\bgcp\b|huawei\s+cloud|华为云|oracle\s+cloud)",
+    re.I,
+)
+# Naming Tencent — the vendor, a qcloud token, or one of its product lines —
+# means the request is (at least partly) about Tencent Cloud, e.g. a migration
+# 'from AWS EC2 to CVM' or '将阿里云OSS数据迁移到COS'.
+_TENCENT_RE = re.compile(
+    r"(tencent|腾讯云|腾讯|qcloud|"
+    r"(?<![A-Za-z0-9])(?:cvm|cos|clb|cdb|cbs|ckafka|tke|scf|cls|cdn|cam|vpc|ccn)(?![A-Za-z0-9]))",
+    re.I,
+)
+
 
 def _tokens(text: str) -> set:
     """Lowercase word tokens, splitting CamelCase / underscore boundaries so
@@ -122,6 +144,11 @@ def select_top1(registry: dict[str, Any], intent: str) -> dict[str, Any]:
     every keyword), never None — a no-match must not be silently delegated to
     whichever skill happens to sort first.
     """
+    candidates = [s["name"] for s in registry["skills"]]
+    if _FOREIGN_CLOUD_RE.search(intent) and not _TENCENT_RE.search(intent):
+        # A foreign-cloud request owns no Tencent skill; returning empty is the
+        # same no-match shape select_top1 already uses for an unmatched query.
+        return {"top1_skill": "", "score": 0, "candidates": candidates}
     q_words = _ascii_words(intent)
     q_cjk = "".join(_cjk_fragments(intent))
     # A product alias shared by several skills ('vpc' belongs to vpc/ccn/vpn)
@@ -162,7 +189,7 @@ def select_top1(registry: dict[str, Any], intent: str) -> dict[str, Any]:
     return {
         "top1_skill": best,
         "score": best_score,
-        "candidates": [s["name"] for s in registry["skills"]],
+        "candidates": candidates,
     }
 
 

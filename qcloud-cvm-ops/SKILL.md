@@ -4,6 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Tencent
   Cloud CVM (Cloud Virtual Machine) instances, CBS disks, snapshots, and images.
   User mentions CVM, 云服务器, 腾讯云服务器, Tencent Cloud instance, virtual machine,
+  cloud server, 服务器, 机器,
   or describes product-specific scenarios (e.g., instance creation, CPU/memory
   issues, disk expansion, snapshot backup, image management, network configuration,
   SSH access problems, instance migration, performance tuning) even without naming
@@ -16,7 +17,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.4.1"
+  version: "1.4.2"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
