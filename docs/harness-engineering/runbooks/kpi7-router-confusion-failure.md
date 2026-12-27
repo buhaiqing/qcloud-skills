@@ -13,14 +13,14 @@ ratchet fails the build instead of only landing in a dashboard.
 ❌ fail | KPI#7 router confusion matrix | missing skill-registry.json; run build_skill_registry --emit first
 ❌ fail | KPI#7 router confusion matrix | no skill produced a confusion matrix (missing eval_queries.json everywhere)
 ❌ fail | KPI#7 router confusion matrix | 16/33 skills scored; avg top1=48.10% avg misdelegation=5.11%; unmeasured: … — below ratchet 60.00%
-❌ fail | KPI#7 router confusion matrix | 33/33 skills scored; avg top1=72.53% avg misdelegation=9.00%; unmeasured: none — above misdelegation ceiling 9.00%
+❌ fail | KPI#7 router confusion matrix | 33/33 skills scored; avg top1=74.49% avg misdelegation=9.00%; unmeasured: none — above misdelegation ceiling 9.00%
 ❌ fail | KPI#7 router confusion matrix | only 12/33 skills are scoreable (need >= half); unmeasured: qcloud-agsx-ops, …
 ❌ fail | KPI#7 router confusion matrix | registry has 32 skill(s), below the recorded floor of 33; …
 ```
 
 Or — when KPI#7 passes but the avg `top1_accuracy` drops sharply vs
 `audit-results/router-confusion.json` history — the gate is thresholded
-(`assets/shared/thresholds.json`: ratchet 0.72, misdelegation ceiling 0.07,
+(`assets/shared/thresholds.json`: ratchet 0.74, misdelegation ceiling 0.07,
 target 0.70) and **blocks CI**, so a drop below the ratchet fails the build
 while a drop that stays above it is only visible in the detail string and the
 trend.
@@ -45,15 +45,15 @@ average over a minority. The registry itself is floored too
 (`router_min_registry_skills` = 33): deleting a skill the router cannot route
 would otherwise raise both averages, so a shrunken registry fails.
 
-The ratchet is re-baselined on the trigger-phrase measurement: 0.72 is 0.5253pp
-under the measured 72.5253% avg top1, and the misdelegation ceiling 0.07 is
+The ratchet is re-baselined on the trigger-phrase measurement: 0.74 is 0.4949pp
+under the measured 74.4949% avg top1, and the misdelegation ceiling 0.07 is
 1.5892pp above the measured 5.1108%. The smallest skill has 3 positives and 3
 negatives, so one flipped query moves the 33-skill average by `1 / (3 × 33)` =
 1.0101pp — on either arm. The H-53 buffer zone (1.5pp noise band + 2.5pp
-meaningful-regression band, effective floor 0.68) absorbs a single flip on the
+meaningful-regression band, effective floor 0.70) absorbs a single flip on the
 top1 arm, and the ceiling's 1.5892pp headroom absorbs it on the misdelegation
 arm, so a one-query edit does not trip the build on either.
-A first-time KPI#7 failure below the 0.68 effective floor is still worth reading
+A first-time KPI#7 failure below the 0.70 effective floor is still worth reading
 as "something larger than a single query moved" — read the diff before touching
 `thresholds.json`, and remember that lowering a ratchet without a runbook note is
 a KPI weakening, not a fix.
@@ -167,8 +167,8 @@ diff <(jq -S . audit-results/router-confusion.json) /tmp/last-known.json
 
 See also: [kpi-pattern.md § Case study](../kpi-pattern.md#case-study-scoring-qcloud-skills-kpis-against-the-8-attributes) for what
 counts as a healthy baseline. Today (measured against owning-skill ground truth,
-not the phantom `intent` key, over all 33 routable skills): avg top1=72.53%,
-misdelegation=5.11% over 33/33 scoreable skills; 7.56% of queries still route
+not the phantom `intent` key, over all 33 routable skills): avg top1=74.49%,
+misdelegation=5.11% over 33/33 scoreable skills; 6.52% of queries still route
 nowhere (`fallback` in `audit-results/router-confusion.json`). The ratchet is
-0.72, the misdelegation ceiling 0.07, the target 0.70 (now above target, so the
+0.74, the misdelegation ceiling 0.07, the target 0.70 (now above target, so the
 BELOW TARGET gap line no longer prints).

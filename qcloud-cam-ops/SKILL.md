@@ -4,8 +4,9 @@ description: >-
   Use when the user needs to manage Tencent Cloud CAM (Cloud Access Management) —
   policy CRUD, user/group/role management, permission audit, API key rotation,
   SAML/OIDC configuration, access review, or least-privilege enforcement. User
-  mentions CAM, 访问管理, 权限策略, IAM, policy, role, SSO, or describes access
-  control scenarios even without naming the product directly. Not for billing,
+  mentions CAM, 访问管理, 权限策略, 权限, 密钥, 角色, IAM, policy, role, SSO, MFA,
+  OIDC, SAML, or describes access control scenarios even without naming the product
+  directly. Not for billing,
   VPC/CLB/CVM resource operations, or application-level authentication that has
   its own ops skill.
 license: MIT
@@ -15,8 +16,8 @@ compatibility: >-
   Tencent Cloud CAM endpoints.
 metadata:
   author: qcloud
-  version: "1.2.0"
-  last_updated: "2026-07-06"
+  version: "1.3.0"
+  last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "https://cloud.tencent.com/document/api/598"

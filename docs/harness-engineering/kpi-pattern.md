@@ -62,7 +62,7 @@ removed fallback, raised threshold.
 
 ```yaml
 observable:    audit-results/router-confusion.json (per skill)
-threshold:     ">=0.72 ratchet, <=0.07 misdelegation ceiling (target 0.70)"
+threshold:     ">=0.74 ratchet, <=0.07 misdelegation ceiling (target 0.70)"
                # assets/shared/thresholds.json; both arms from the measured baseline
 source:        scripts/harness_router.py:confusion_matrix
 skip_when:     skill has no assets/eval_queries.json, or the router cannot
@@ -92,13 +92,13 @@ routable, so every skill is scoreable (`unmeasured: none`):
 
 | basis | skills | avg top1 | avg misdelegation | fallback |
 |---|---|---|---|---|
-| scoreable (routable) — trigger phrases wired | 33 | **72.53%** | **5.11%** | **7.56%** |
+| scoreable (routable) — trigger phrases wired | 33 | **74.49%** | **5.11%** | **6.52%** |
 
 The 33 skills carry 406 positives (min 3, max 35). The router now reads the
 frontmatter `trigger_phrases` (natural-language phrases the skill author
 already writes) in addition to API-name `intent_keywords`, so queries match the
 author's domain vocabulary instead of only CamelCase API names. Fallback
-(queries matching no skill) is **7.56%** over the 33 skills — down from 47.85%
+(queries matching no skill) is **6.52%** over the 33 skills — down from 47.85%
 before the trigger-phrase signal (and 51.64% on the earlier 16-scoreable-skill
 basis).
 
@@ -127,13 +127,13 @@ nowhere and the fleet sat at avg top1=19.08% / misdelegation=5.25%; the
 misdelegation bound was derived from the *aspirational* target (`1 - 0.70 =
 30%`), leaving 4× headroom. Wiring frontmatter `trigger_phrases` into the router
 and defining scoreable as `routable_skill_names` lifts the same 33-skill
-population to **avg top1=72.53%, misdelegation=5.11%, fallback=7.56%** with
+population to **avg top1=74.49%, misdelegation=5.11%, fallback=6.52%** with
 **33/33** scored. The measured router scores the registry's metadata-only `routing_signals`
 (backtick API names) plus those trigger phrases — never the `intent` labels
 harvested from `eval_queries.json`, which is the graded corpus itself (a router
 reading it would be marking its own answer sheet).
  Both ratchets are re-baselined on that measurement
-(0.72 / 0.07) and sit within a couple of percentage points of it (0.72 vs 72.5253%,
+(0.74 / 0.07) and sit within a couple of percentage points of it (0.74 vs 74.4949%,
 0.07 vs 5.1108%). The smallest skill has 3 positives, so one flipped query
 moves the 33-skill average by `1 / (3 × 33)` = **1.0101pp**; the ratchet's
 noise band (1.5pp) plus meaningful-regression band (2.5pp) still absorb a
@@ -185,7 +185,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 | Attribute | KPI#1 leak | KPI#2 token | KPI#3 golden | KPI#7 router |
 |-----------|------------|-------------|--------------|--------------|
 | Observable | ✅ | ✅ | ✅ | ✅ |
-| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out 550/561 records on real stream (exit 0), floor alarm via injected `--min-records 12` (exit 1); natural floor fail not seen yet (obs. 6) | ✅ same | ✅ | ✅ ratchet 0.72 / ceiling 0.07, target 0.70 (gap printed); plus a registry floor, `router_min_registry_skills` |
+| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out 550/561 records on real stream (exit 0), floor alarm via injected `--min-records 12` (exit 1); natural floor fail not seen yet (obs. 6) | ✅ same | ✅ | ✅ ratchet 0.74 / ceiling 0.07, target 0.70 (gap printed); plus a registry floor, `router_min_registry_skills` |
 | Authoritative source | ✅ | ✅ | ✅ | ✅ |
 | Skip-aware | ✅ an absent, short or aged-out stream FAILS — **unless** `GATE_REQUIRE_EVIDENCE=0`, which returns before any file is read and so skips all three; CI never sets it (obs. 4) | ✅ same | ✅ | ⚠️ never skips in practice |
 | Aggregatable | ✅ | ✅ | ✅ | ✅ |
@@ -208,7 +208,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 3. **KPI#7's ⚠️ rows were real, and are now closed.** The missing target was
    not a display problem: with no threshold, nothing forced anyone to notice
    that the metric underneath was a constant (see the metric-integrity case
-   study above). It now ratchets at the measured baseline (0.72 / 0.07), which
+   study above). It now ratchets at the measured baseline (0.74 / 0.07), which
    is *above* the 0.70 target: the target line ("BELOW TARGET …") no longer
    prints. Do not lower the ratchet back toward it — the ratchet is the
    no-regression floor, the target is the aspiration.
@@ -262,15 +262,15 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    the matrix stays conditional: wired and blocking in its own job, executed
    only when `validate` is green.
 8. **KPI#7's ratchet is re-baselined on the trigger-phrase measurement.**
-   Baseline is 72.5253% avg top1 / 5.1108% misdelegation over 33/33 routable
-   skills; the ratchet is 0.72 (0.5253pp under baseline) and the ceiling 0.07
+   Baseline is 74.4949% avg top1 / 5.1108% misdelegation over 33/33 routable
+   skills; the ratchet is 0.74 (0.4949pp under baseline) and the ceiling 0.07
    (1.5892pp above — wide enough that one flipped negative in a 3-negative skill,
    a 1.0101pp step, does not trip it). The smallest skill has 3 positives, so one flipped query
    moves the 33-skill average by `1 / (3 × 33)` = **1.0101pp**; the largest
    (`qcloud-finops-ops`, 35 positives) moves it 0.0866pp. The H-53 buffer zone
-   (1.5pp noise band + 2.5pp meaningful-regression band, effective floor 0.68)
+   (1.5pp noise band + 2.5pp meaningful-regression band, effective floor 0.70)
    absorbs a single query flip fleet-wide, so one query edit does not redden the
-   build — only a drop below 68% fails. The measured baseline (72.53%) is now
+   build — only a drop below 70% fails. The measured baseline (74.49%) is now
    above the 0.70 target, so the `BELOW TARGET 70.00%` line no longer prints;
    the target remains the aspiration line the gate measures against.
 

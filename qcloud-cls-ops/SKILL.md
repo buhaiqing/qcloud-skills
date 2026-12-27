@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Tencent
   Cloud CLS (Cloud Log Service) — log collection, storage, indexing, querying,
   and analysis. User mentions CLS, 日志服务, Cloud Log Service, log collection,
-  log search, or describes log management scenarios (e.g., application logs,
+  log search, 日志集, 日志主题, or describes log management scenarios (e.g., application logs,
   system logs, audit logs, log shipping, log analysis) even without naming the
   product directly. Not for metrics monitoring (use qcloud-monitor-ops),
   standalone COS operations (use qcloud-cos-ops), or database operations.
@@ -15,7 +15,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.5.2"
+  version: "1.5.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
