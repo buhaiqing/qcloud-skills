@@ -101,6 +101,13 @@ def _cjk_fragments(text: str) -> list[str]:
 # about WHICH skill applies, so they must not earn a point on their own: with
 # them scored, 'describe my CVM instances' tied (describe in a trigger vs CVM
 # in a trigger) and lost to qcloud-ags-runtime-ops on the alphabetical tie-break.
+# 'api' is generic too (shared by many skills): scored, apigw's three phrases
+# ('API 网关', 'API Gateway', 'API') sum 2.5 on any 'API' query and beat
+# distinctive product triggers ('CloudBase', 'AGSX'). Suppress its match in
+# `_trigger_score` WITHOUT removing it from the phrase's denominator, so
+# 'API Gateway' still scores 0.5 on a gateway-only query instead of 1.0
+# (which stole 'Configure Direct Connect gateway' from qcloud-dc-ops).
+_GENERIC_ASCII_TOKENS = frozenset({"api"})
 _STOP_TOKENS = frozenset(
     {"describe", "create", "delete", "get", "list", "update", "modify", "set", "query"}
 )
@@ -135,7 +142,8 @@ def _trigger_score(phrase: str, q_words: set, q_cjk: str) -> int:
     """
     ascii_tokens = _ascii_words(phrase) - _STOP_TOKENS
     score = (
-        sum(1 for w in ascii_tokens if w in q_words) / len(ascii_tokens)
+        sum(1 for w in ascii_tokens if w in q_words and w not in _GENERIC_ASCII_TOKENS)
+        / len(ascii_tokens)
         if ascii_tokens
         else 0.0
     )

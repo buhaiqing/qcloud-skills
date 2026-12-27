@@ -596,6 +596,33 @@ class HarnessRouterTest(unittest.TestCase):
         self.assertEqual(r["top1_skill"], "qcloud-zzz-wrapped-ops", r)
         self.assertEqual(r["score"], 4)
 
+    def test_generic_api_token_suppression_keeps_products_distinct(self) -> None:
+        """'api' is a generic token: with it scored, apigw's 'API 网关' /
+        'API Gateway' / 'API' triggers summed 2.5 on any 'API' query and stole
+        CloudBase / AGSX API-key queries. Suppressing the match must keep the
+        phrase denominator ('API Gateway' -> 0.5 on gateway-only queries) so
+        neighbouring skills are not robbed."""
+        registry = build_skill_registry.build()
+        cases = {
+            # Fixed: distinctive product triggers beat the generic 'api' token.
+            "List CloudBase API keys": "qcloud-cloudbase-ops",
+            "Show me my AGSX API key ak-1234567890abcdef": "qcloud-agsx-ops",
+            "List AGSX API keys and delete key ak-old123 after confirmation": "qcloud-agsx-ops",
+            # Anti-steal: apigw must keep its own queries.
+            "Create an API Gateway with a usage plan": "qcloud-apigw-ops",
+            "Configure a custom domain for API Gateway": "qcloud-apigw-ops",
+            "API 网关 限流配置": "qcloud-apigw-ops",
+            # Non-regression for neighbours sharing 'API'-adjacent or SSL tokens.
+            "Enable SSL on my PostgreSQL instance": "qcloud-postgres-ops",
+            "Create a VPN Gateway in vpc-xxx": "qcloud-vpn-ops",
+            # Denominator preserved: 'API Gateway' must not become 1.0 on a
+            # gateway-only query and steal Direct Connect.
+            "Configure Direct Connect gateway": "qcloud-dc-ops",
+        }
+        for q, want in cases.items():
+            got = harness_router.select_top1(registry, q)["top1_skill"]
+            self.assertEqual(got, want, q)
+
 
 if __name__ == "__main__":
     unittest.main()

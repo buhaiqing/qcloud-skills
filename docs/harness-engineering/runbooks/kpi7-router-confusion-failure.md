@@ -46,11 +46,13 @@ average over a minority. The registry itself is floored too
 would otherwise raise both averages, so a shrunken registry fails.
 
 The ratchet is set by the Round 4 measurement (12-skill trigger vocabulary
-on top of the Round 3 vendor filter + label fix): 0.93 stays 0.7223pp under
-the current measured 93.7223% avg top1 (Round 5 added `snapshot backup` on CVM
-and a narrow whole-token guard for `MySQL`/`PostgreSQL` — CVM 76.92% -> 88.46%,
-4 fixed / 0 broke; bare `SSD`, `disk size` and `attach ssd` were rejected because
-held-out probes showed they steal standalone CBS SSD/disk queries). Because
+on top of the Round 3 vendor filter + label fix): 0.93 stays 1.2498pp under
+the current measured 94.2498% avg top1 (Round 7 suppressed the generic `"api"`
+match in `_trigger_score` while keeping phrase denominators — 3 fixed / 0 broke;
+Round 5 added `snapshot backup` on CVM and a narrow whole-token guard for
+`MySQL`/`PostgreSQL` — CVM 76.92% -> 88.46%, 4 fixed / 0 broke; bare `SSD`,
+`disk size` and `attach ssd` were rejected because held-out probes showed they
+steal standalone CBS SSD/disk queries). Because
 reverting only Round 5 lands at 93.17% (still >= 0.93), the ratchet alone cannot
 catch a Round 5 revert; the two pin test methods in `harness_router_test.py`
 are the guard. The misdelegation ceiling 0.05 stays
@@ -176,8 +178,8 @@ diff <(jq -S . audit-results/router-confusion.json) /tmp/last-known.json
 
 See also: [kpi-pattern.md § Case study](../kpi-pattern.md#case-study-scoring-qcloud-skills-kpis-against-the-8-attributes) for what
 counts as a healthy baseline. Today (measured against owning-skill ground truth,
-not the phantom `intent` key, over all 33 routable skills): avg top1=93.72%,
-misdelegation=3.13% over 33/33 scoreable skills; 4.05% of queries route
+not the phantom `intent` key, over all 33 routable skills): avg top1=94.25%,
+misdelegation=3.13% over 33/33 scoreable skills; 4.14% of queries route
 nowhere (`fallback` in `audit-results/router-confusion.json`). The ratchet is
 0.93, the misdelegation ceiling 0.05, the target 0.70 (now above target, so the
 BELOW TARGET gap line no longer prints).

@@ -92,7 +92,7 @@ routable, so every skill is scoreable (`unmeasured: none`):
 
 | basis | skills | avg top1 | avg misdelegation | fallback |
 |---|---|---|---|---|
-| scoreable (routable) — guard + vendor filter + trigger vocabulary + SQL brand token guard | 33 | **93.72%** | **3.13%** | **4.05%** |
+| scoreable (routable) — guard + vendor filter + trigger vocabulary + SQL brand token guard + generic `api` suppression | 33 | **94.25%** | **3.13%** | **4.14%** |
 
 The 33 skills carry 406 positives (min 3, max 35). The router now reads the
 frontmatter `trigger_phrases` (natural-language phrases the skill author
@@ -105,7 +105,7 @@ basis). It moved through four effects: the Round 2 foreign-cloud guard adds
 instead of leaking into a Tencent skill, misdelegation 5.11% -> 3.43%); the
 Round 2 vocabulary cut 0.70pp (7.86% -> 7.15%); the Round 3 vendor-only CJK
 filter plus clb/migration/scf/vpc/cvm vocabulary brought it to 6.38%; the
-Round 4 trigger vocabulary for 12 low skills brought it to 4.05% (unchanged by Round 5).
+Round 4 trigger vocabulary for 12 low skills brought it to 4.05% (unchanged by Round 5; Round 7 generic `api` suppression -> 4.14%).
 
 **Metric-integrity case study (2026-09):** KPI#7 used to be threshold-less *and*
 its metric was a constant. `harness_router.confusion_matrix` decided correctness
@@ -316,10 +316,12 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    the matrix stays conditional: wired and blocking in its own job, executed
    only when `validate` is green.
 8. **KPI#7's ratchet stays at the Round 4 measurement (0.93); Round 5 did not move the two-decimal floor (2026-12-27).**
-   Current measurement is **93.7223%** avg top1 / **3.1313%** misdelegation over
-   33/33 routable skills (CVM top1 76.92% -> 88.46%, Postgres 93.33% -> 100%, 4
-   fixed / 0 broke). The ratchet stays **0.93** because the two-decimal floor of
-   0.937223 is still 0.93 (0.7223pp under measured) and the ceiling 0.05
+   Current measurement is **94.2498%** avg top1 / **3.1313%** misdelegation over
+   33/33 routable skills (Round 7 suppressed the generic `"api"` match in
+   `_trigger_score` while keeping phrase denominators: CloudBase/AGSX API-key
+   queries stopped routing to apigw, 3 fixed / 0 broke). The ratchet stays
+   **0.93** because the two-decimal floor of 0.942498 is still 0.93 (1.2498pp
+   under measured) and the ceiling 0.05
    unchanged (1.8687pp above measured — wide enough that one flipped negative in
    a 3-negative skill, a 1.0101pp step, does not trip it). The smallest skill
    has 3 positives, so one flipped query moves the 33-skill average by
@@ -332,7 +334,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    lands at 93.17%, which is still above 0.93 (and far above 0.89), so the gate
    ratchet alone does NOT catch a Round 5 revert — its teeth are the two
    `harness_router_test.py` pin methods and 7 mutation kills. The measured
-   baseline (93.72%) is above the 0.70 target, so the
+   baseline (94.25%) is above the 0.70 target, so the
    `BELOW TARGET 70.00%` line no longer prints; the target remains the
    aspiration line the gate measures against. *(Earlier baselines: Round 1
    74.4949% / 5.1108% at 0.74 / 0.07; Round 2 77.3457% / 3.4343% at 0.77 /
