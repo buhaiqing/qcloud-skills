@@ -185,7 +185,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 | Attribute | KPI#1 leak | KPI#2 token | KPI#3 golden | KPI#7 router |
 |-----------|------------|-------------|--------------|--------------|
 | Observable | ✅ | ✅ | ✅ | ✅ |
-| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: aged-out 550/561 records on real stream (exit 0), floor alarm via injected `--min-records 12` (exit 1); natural floor fail not seen yet (obs. 6) | ✅ same | ✅ | ✅ ratchet 0.74 / ceiling 0.07, target 0.70 (gap printed); plus a registry floor, `router_min_registry_skills` |
+| Thresholded | ✅ `evidence_min_records` / `evidence_max_age_days` — **runtime-observed 2026-12-27**: 21 fresh / 550 aged-out on real stream (exit 0), floor alarm via injected `--min-records 22` (exit 1); natural floor fail = 90d without evidence production (observation closed, obs. 6) | ✅ same | ✅ | ✅ ratchet 0.74 / ceiling 0.07, target 0.70 (gap printed); plus a registry floor, `router_min_registry_skills` |
 | Authoritative source | ✅ | ✅ | ✅ | ✅ |
 | Skip-aware | ✅ an absent, short or aged-out stream FAILS — **unless** `GATE_REQUIRE_EVIDENCE=0`, which returns before any file is read and so skips all three; CI never sets it (obs. 4) | ✅ same | ✅ | ⚠️ never skips in practice |
 | Aggregatable | ✅ | ✅ | ✅ | ✅ |
@@ -234,10 +234,14 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    the aged-out classification fired on real data (earlier measurements of 357 /
    550 records had reported 0 aged-out). The floor alarm branch was triggered on
    the real stream by injecting `--min-records 12` →
-   `FAIL only 11 fresh record(s) read; --min-records floor is 12` exit 1. A
-   natural floor failure (fresh < 10) has not occurred yet. Both branches are
-   also exercised by `scripts/fixtures/evidence/`: 12 fresh records (above the
-   floor) and 3 dated 2020 (aged out, reported and not counted).
+   `FAIL only 21 fresh record(s) read; --min-records floor is 22` exit 1. The
+   observation item was closed 2026-12-27: fresh records are 21 and growing
+   (every pipeline run appends one), so the floor arm fires only when evidence
+   production stops for a 90-day window (all records then age out, fresh=0 <
+   10) — that is the intended "pipeline stalled" signal, not a missing trigger.
+   Both branches are also exercised by `scripts/fixtures/evidence/`: 12 fresh
+   records (above the floor) and 3 dated 2020 (aged out, reported and not
+   counted).
    Bounded multi-generation rotation (5 MB x 3 generations) in `evidence_kernel.post_record` keeps local `audit-results/` evidence bounded; rotated `.jsonl.N` archives are gitignored local-only artifacts, not committed KPI fixtures.
 7. **For KPI#1/#2, "CI-hooked" now means a fixture, not the fleet.** Evidence
    records are *output* of the code under review, so no CI job can grade the
