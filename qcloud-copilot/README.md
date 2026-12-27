@@ -328,7 +328,7 @@ python -m copilot health sweep              # 实际清理
 15. SessionManager.append_history   → ~/.omo/memor/copilot/sessions/<id>.json
 ```
 
-每一步的执行事件由 `audit_trace` 落盘到 `.runtime/gcl/copilot/audit/<id>/step-<id>-<ts>.json`。
+每一步的执行事件由 `audit_trace` 追加到 `.runtime/gcl/copilot/audit/<id>/_index.jsonl`（一行一 record；旧 `step-<id>-<ts>.json` 仅保留只读兼容）。
 
 ---
 
