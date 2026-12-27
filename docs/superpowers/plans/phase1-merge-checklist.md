@@ -17,7 +17,7 @@
 | 4 | Markdown Python SDK lint | `python3 scripts/check_markdown_python.py --root .` | exit 0 |
 | 5 | Markdown link lint | `python3 scripts/check_markdown_links.py` | exit 0 |
 | 6 | Frontmatter validator | `python3 scripts/validate_skills_frontmatter.py` | exit 0 |
-| 7 | Skill registry schema check | `python3 scripts/build_skill_registry.py --output audit-results/skill-registry.json` | exit 0; JSON well-formed |
+| 7 | Skill registry schema check | `python3 scripts/build_skill_registry.py --emit --out audit-results/skill-registry.json` | exit 0; JSON well-formed |
 | 8 | Local full validation | `python3 scripts/validate_local.py` | exit 0 (KPI gate may skip if no `audit-results/evidence-*.json` — expected on clean tree) |
 | 9 | Unit tests | `cd scripts && python3 -m unittest discover -p "*_test.py" -v` | "Ran N tests / OK" with N ≥ 360 |
 | 10 | CADL hook lint | `python3 scripts/cadl_lint.py` | exit 0 |
@@ -64,7 +64,7 @@ git branch -d feature/phase1-l3-adaptive-orchestration
 | 4 | AGENTS.md size | `wc -l AGENTS.md` | within 750 lines (was 693, +30 cap) |
 | 5 | New L-rules present | grep -E "^### L17|^### L18" AGENTS.md | both rules present |
 | 6 | Frontmatter still validates | `python3 scripts/validate_skills_frontmatter.py` | exit 0 |
-| 7 | SkillRegistry rebuilt | `python3 scripts/build_skill_registry.py --output audit-results/skill-registry.json` | exit 0 |
+| 7 | SkillRegistry rebuilt | `python3 scripts/build_skill_registry.py --emit --out audit-results/skill-registry.json` | exit 0 |
 | 8 | CI green | push to remote → wait for `.github/workflows/validate-skills.yml` | all jobs green |
 
 ## 4. Known deferred items (NOT blockers for merge)

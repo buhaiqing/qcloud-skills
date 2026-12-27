@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -505,6 +506,138 @@ class TestOneTableSchema(unittest.TestCase):
             "one run over an unchanged corpus must not change count, and every "
             f"distinct trace must survive as a source; got {counts}",
         )
+
+    def test_cold_overflow_remerge_is_idempotent_and_has_no_cross_layer_dupes(self):
+        """H-46: cold-hit reconcile must not duplicate into hot when cold overflows.
+
+        Pre-fill cold beyond COLD_LIMIT, then merge a corpus that hits one cold key.
+        Run 1: last_seen is old (gap > SILENCE_THRESHOLD_DAYS) so the hit reconciles
+        in place in cold (no duplicate in hot). Run 2: same corpus after run 1 updated
+        last_seen to now, so the key is revived to hot cleanly (move, not duplicate).
+        Both runs must keep counts/sources idempotent and leave no cross-layer dupes.
+        """
+        key_hit = ("qcloud-cold-ops", "tccli cvm Describe", "Error: stale")
+        corpus = [
+            {
+                "category": "runtime",
+                "skill": key_hit[0],
+                "command": key_hit[1],
+                "error": key_hit[2],
+                "fix": "fix",
+                "severity": "minor",
+                "_source": "gcl-trace-hit.json",
+            }
+        ]
+
+        def _cold_entry(i: int) -> dict:
+            return {
+                "category": "runtime",
+                "skill": f"qcloud-pad-{i}-ops",
+                "command": f"tccli cvm Act{i}",
+                "error": f"Error: pad {i}",
+                "fix": "fix",
+                "count": 1,
+                "sources": {f"gcl-trace-pad-{i}.json"},
+                "reusable": True,
+                "first_seen": "2020-01-01",
+                "last_seen": "2020-01-01",
+                "severity": "minor",
+            }
+
+        # 4 entries > COLD_LIMIT=3, includes the hit key (old last_seen => no revive).
+        cold = {
+            key_hit: {
+                "category": "runtime",
+                "skill": key_hit[0],
+                "command": key_hit[1],
+                "error": key_hit[2],
+                "fix": "fix",
+                "count": 1,
+                "sources": {"gcl-trace-old.json"},
+                "reusable": True,
+                "first_seen": "2020-01-01",
+                "last_seen": "2020-01-01",
+                "severity": "minor",
+            }
+        }
+        for i in range(3):
+            k = (f"qcloud-pad-{i}-ops", f"tccli cvm Act{i}", f"Error: pad {i}")
+            cold[k] = _cold_entry(i)
+
+        with mock.patch.object(fpe, "COLD_LIMIT", 3), \
+             mock.patch.object(fpe, "HOT_LIMIT", 50), \
+             mock.patch.object(fpe, "WARM_LIMIT", 50):
+            hot, warm, cold_out = {}, {}, dict(cold)
+            snapshots = []
+            for _run in range(2):
+                hot, warm, cold_out = fpe.merge_failure_batch(
+                    [dict(p) for p in corpus], hot, warm, cold_out
+                )
+                errors = fpe.self_verify_failure(hot, warm, cold_out)
+                self.assertEqual(errors, [], f"self_verify_failure: {errors}")
+                locations = [
+                    name
+                    for name, layer in (("hot", hot), ("warm", warm), ("cold", cold_out))
+                    if key_hit in layer
+                ]
+                # Exactly one layer owns the key (no cross-layer duplicate).
+                self.assertEqual(len(locations), 1, f"key must exist in exactly one layer: {locations}")
+                layer = {"hot": hot, "warm": warm, "cold": cold_out}[locations[0]]
+                entry = layer[key_hit]
+                snapshots.append((locations[0], entry["count"], len(entry["sources"])))
+
+        # Run 1: old last_seen -> reconcile in cold, no revive. Run 2: last_seen is
+        # now recent -> revive to hot (move). Counts/sources stay idempotent.
+        self.assertEqual(snapshots[0], ("cold", 2, 2))
+        self.assertEqual(snapshots[1], ("hot", 2, 2))
+        # Overflow prune must cap cold (4 entries, limit 3) and must not leak into warm.
+        self.assertEqual(warm, {})
+        self.assertLessEqual(len(cold_out), 3)
+
+    def test_stale_warm_reobservation_does_not_duplicate_across_layers(self):
+        """Rejected warm entry (gap > 30 days) is dropped before fresh hot entry."""
+        key = ("qcloud-stale-warm-ops", "tccli cvm Act", "Error: stale")
+        warm_entry = {
+            "category": "runtime", "skill": key[0], "command": key[1], "error": key[2],
+            "fix": "f", "count": 3, "sources": {"old"}, "reusable": True,
+            "first_seen": "2020-01-01", "last_seen": "2020-01-01", "severity": "minor",
+        }
+        pattern = {
+            "category": "runtime", "skill": key[0], "command": key[1], "error": key[2],
+            "fix": "f", "severity": "minor", "_source": "trace-new.json",
+        }
+        hot, warm, cold = fpe.merge_failure_batch([pattern], {}, {key: warm_entry}, {})
+        self.assertIn(key, hot)
+        self.assertNotIn(key, warm)
+        self.assertNotIn(key, cold)
+        self.assertEqual(fpe.self_verify_failure(hot, warm, cold), [])
+
+    def test_line_cap_demotion_reclamps_warm_cap(self):
+        """H-47: demotion after the line cap must not leave warm over WARM_LIMIT."""
+        new = [
+            {
+                "category": "runtime", "skill": f"qcloud-s{i}-ops",
+                "command": f"tccli cvm Act{i}", "error": f"Error: x{i}",
+                "fix": "f", "severity": "minor", "_source": f"trace-{i}.json",
+            }
+            for i in range(701)
+        ]
+        with mock.patch.object(fpe, "HOT_LIMIT", 200), \
+                mock.patch.object(fpe, "WARM_LIMIT", 500), \
+                mock.patch.object(fpe, "COLD_LIMIT", 2000):
+            hot, warm, cold = fpe.merge_failure_batch(new, {}, {}, {})
+        self.assertGreater(len(warm), 0)
+        note = f"> **Token budget**: ≤ {fpe.MAX_LINES} lines."
+        snapshot = dict(hot)
+        fpe.enforce_line_cap(
+            hot, fpe.MAX_LINES,
+            render=lambda ps: fpe.emit_layer(ps, "Hot Layer", note),
+        )
+        for key in snapshot.keys() - hot.keys():
+            warm.setdefault(key, snapshot[key])
+        fpe._clamp_warm_cold(warm, cold)
+        self.assertLessEqual(len(warm), 500)
+        self.assertEqual(fpe.self_verify_failure(hot, warm, cold), [])
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.4.2"
+  version: "1.4.3"
   last_updated: "2026-12-27"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
@@ -304,6 +304,7 @@ Every **DeleteVpnGateway / DeleteVpnConnection / DeleteCustomerGateway / DeleteV
 | `InvalidParameter.PreShareKeyFormat` | HALT | 16 | — | — | Ask user for strong key |
 | `InvalidParameter.CidrConflict` | HALT | 0 | — | — | Pick non-overlapping ranges |
 | `ResourceInUse.VpnGateway` | HALT | 0 | — | — | Delete connections first |
+| `ResourceNotFound` | HALT | 0 | — | — | Resource already absent; treat delete as idempotent success and verify via Describe |
 | `InvalidSecretKey` | HALT | 0 | — | — | HALT; fix credentials |
 
 ## Quality Gate (GCL)

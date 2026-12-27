@@ -38,6 +38,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from error_escalator import Action, ErrorRule
 from error_table_parser import _extract_tables, parse_error_table
 
+MIN_RULES = 10
+# Stub skills exempt from the error-rule floor. Reason must be explicit.
+FLOOR_EXEMPT_SKILLS: dict[str, str] = {
+    "qcloud-test-ops": "M3 acceptance stub, zero-code, no product API",
+}
+
 
 def _load_known_skills(repo_root: Path) -> set[str]:
     """Read the registry JSON if present, otherwise scan dirs.
@@ -55,6 +61,43 @@ def _load_known_skills(repo_root: Path) -> set[str]:
         except (json.JSONDecodeError, KeyError):
             pass
     return {p.parent.name for p in repo_root.glob("qcloud-*-ops/SKILL.md")}
+
+
+def _collect_rule_texts(skill_dir: Path) -> list[str]:
+    """Return markdown texts to parse for error rules (SKILL.md + references)."""
+    texts: list[str] = []
+    skill_md = skill_dir / "SKILL.md"
+    if skill_md.is_file():
+        texts.append(skill_md.read_text(encoding="utf-8"))
+    refs = skill_dir / "references"
+    if refs.is_dir():
+        for p in sorted(refs.glob("*.md")):
+            texts.append(p.read_text(encoding="utf-8"))
+    return texts
+
+
+def _count_rules(texts: list[str]) -> int:
+    """Count parsed error rules across multiple markdown texts."""
+    return sum(len(parse_error_table(t)) for t in texts)
+
+
+def _validate_floor(
+    skill: str,
+    rule_count: int,
+    *,
+    min_rules: int = MIN_RULES,
+) -> list[str]:
+    """Enforce the P0 error-code floor for non-exempt skills."""
+    if skill in FLOOR_EXEMPT_SKILLS:
+        return []
+    if rule_count < min_rules:
+        reason = (
+            f"[{skill}] error-rule floor: {rule_count} < {min_rules} "
+            f"(counted across SKILL.md + references/*.md; "
+            f"exempt={sorted(FLOOR_EXEMPT_SKILLS)})"
+        )
+        return [reason]
+    return []
 
 
 def _validate_rules(
@@ -168,15 +211,19 @@ def main() -> int:
         skill_md = skill_dir / "SKILL.md"
         if not skill_md.is_file():
             continue
-        text = skill_md.read_text(encoding="utf-8")
-        rules = parse_error_table(text)
+        texts = _collect_rule_texts(skill_dir)
+        # Quality checks keep legacy scope (SKILL.md only) to avoid breaking
+        # pre-existing reference tables; floor counts across SKILL.md + refs.
+        skill_md_text = texts[0] if texts else ""
+        rules = parse_error_table(skill_md_text) if skill_md_text else []
         violations = _validate_rules(skill_dir.name, rules, known_skills)
-        violations.extend(
-            _validate_within_table_duplicates(skill_dir.name, text)
-        )
+        if skill_md_text:
+            violations.extend(_validate_within_table_duplicates(skill_dir.name, skill_md_text))
+        aggregated_count = _count_rules(texts)
+        violations.extend(_validate_floor(skill_dir.name, aggregated_count))
         scanned.append({
             "skill": skill_dir.name,
-            "rule_count": len(rules),
+            "rule_count": aggregated_count,
             "violations": violations,
         })
         all_violations.extend(violations)

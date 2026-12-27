@@ -440,14 +440,18 @@ def merge_failure_batch(
             # Substitution: add the observing trace, reconcile count
             _reconcile_count(hot[key], src)
             hot[key]["last_seen"] = now
-        elif key in warm and (
-            _days_between(warm[key].get("last_seen", ""), now) <= SILENCE_THRESHOLD_DAYS
-        ):
-            # Warm revive: gap ≤ 30 days
-            _reconcile_count(warm[key], src)
-            warm[key]["last_seen"] = now
-            hot[key] = warm[key]
-            del warm[key]
+        elif key in warm:
+            if _days_between(warm[key].get("last_seen", ""), now) <= SILENCE_THRESHOLD_DAYS:
+                # Warm revive: gap ≤ 30 days
+                _reconcile_count(warm[key], src)
+                warm[key]["last_seen"] = now
+                hot[key] = warm[key]
+                del warm[key]
+            else:
+                # Stale warm copy is superseded: drop it before creating the fresh
+                # hot entry, otherwise the same key exists in both layers (V1/V3).
+                del warm[key]
+                hot[key] = _new_pattern_entry(key, p, now, src)
         elif key in cold:
             # Cold hit (H-46): do not create a duplicate in hot. Reconcile in place;
             # revive to hot only if recently seen again.
@@ -458,9 +462,6 @@ def merge_failure_batch(
                 hot[key] = cold[key]
                 del cold[key]
         else:
-            # Fresh entry in hot. Also reached when the key is in warm but the
-            # gap is too wide to revive; the stale warm copy is left where it is,
-            # unchanged from before.
             hot[key] = _new_pattern_entry(key, p, now, src)
 
     # Silence eviction: hot cap
@@ -478,7 +479,15 @@ def merge_failure_batch(
                     warm[k] = hot[k]
             del hot[k]
 
-    # Silence eviction: warm → cold
+    _clamp_warm_cold(warm, cold)
+    return hot, warm, cold
+
+
+def _clamp_warm_cold(
+    warm: dict[str, dict[str, Any]],
+    cold: dict[str, dict[str, Any]],
+) -> None:
+    """Enforce WARM_LIMIT (evict warm → cold) and COLD_LIMIT (prune) in place."""
     if len(warm) > WARM_LIMIT:
         evict_keys = sorted(
             warm.keys(),
@@ -488,8 +497,6 @@ def merge_failure_batch(
         for k in evict_keys[:needed]:
             cold[k] = warm[k]
             del warm[k]
-
-    # Cold cap: prune lowest count
     if len(cold) > COLD_LIMIT:
         keep_keys = sorted(
             cold.keys(),
@@ -498,8 +505,6 @@ def merge_failure_batch(
         kept = {k: cold[k] for k in keep_keys}
         cold.clear()
         cold.update(kept)
-
-    return hot, warm, cold
 
 
 def self_verify_failure(
@@ -829,9 +834,11 @@ def main() -> int:
         # Rows the line cap evicts are demoted, not destroyed — hot → warm is the
         # same policy the row cap applies above, and it keeps the layered store's
         # promise (the number of *retained* patterns is not bounded by the
-        # single-file line budget).
+        # single-file line budget). Re-enforce warm/cold caps after demotion so a
+        # warm layer already at its cap does not overflow into V2 failure (H-47).
         for key in snapshot.keys() - hot.keys():
             warm.setdefault(key, snapshot[key])
+        _clamp_warm_cold(warm, cold)
         capped = len(snapshot) - len(hot)
         # Self-verify AFTER demotion so V2 (warm cap) reflects post-demotion state (H-47).
         errors = self_verify_failure(hot, warm, cold)

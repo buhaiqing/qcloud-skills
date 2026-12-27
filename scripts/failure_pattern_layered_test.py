@@ -78,9 +78,11 @@ class TestWarmRevive(unittest.TestCase):
         warm = {("cvm", "Run", "Err"): fp(count=3, last_seen=old_date)}
         cold = {}
         h, w, _ = fpe.merge_failure_batch(new, hot, warm, cold)
-        # Stays in warm, hot gets new entry
-        self.assertIn(("cvm", "Run", "Err"), w)
+        # Stale warm entry is dropped (same key must not exist in two layers);
+        # hot gets a fresh entry instead.
+        self.assertNotIn(("cvm", "Run", "Err"), w)
         self.assertEqual(len(h), 1)
+        self.assertEqual(h[("cvm", "Run", "Err")]["count"], 1)
 
 
 class TestSilenceEviction(unittest.TestCase):

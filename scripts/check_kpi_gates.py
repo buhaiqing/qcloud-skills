@@ -204,20 +204,18 @@ def _safe_evidence_glob(raw: str) -> str:
     """
     if not raw:
         return EVIDENCE_GLOB
-    # Strip leading slashes (Path treats them as relative) and disallow
-    # `..` segments — both are unambiguous escape attempts.
-    cleaned = raw.lstrip("/")
-    if ".." in cleaned.split("/"):
-        raise GateConfigError(
-            f"GATE_EVIDENCE_GLOB={raw!r} contains '..' — refusing to read"
-            f" outside {AUDIT} (H-52)"
-        )
-    if Path(cleaned).is_absolute():
+    # Reject absolute paths and `..` segments — unambiguous escape attempts.
+    if Path(raw).is_absolute() or raw.startswith("/"):
         raise GateConfigError(
             f"GATE_EVIDENCE_GLOB={raw!r} is an absolute path — refusing"
             f" to read outside {AUDIT} (H-52)"
         )
-    return cleaned
+    if ".." in raw.split("/"):
+        raise GateConfigError(
+            f"GATE_EVIDENCE_GLOB={raw!r} contains '..' — refusing to read"
+            f" outside {AUDIT} (H-52)"
+        )
+    return raw
 
 
 def _thresholds() -> dict:
@@ -283,7 +281,7 @@ def kpi1_2_safety() -> tuple[str, str, str]:
     cfg = _thresholds()  # GateConfigError -> exit 2, not a KPI failure
     min_records = int(_threshold(cfg, "evidence_min_records"))
     max_age_days = _threshold(cfg, "evidence_max_age_days")
-    glob = os.environ.get("GATE_EVIDENCE_GLOB") or EVIDENCE_GLOB
+    glob = _safe_evidence_glob(os.environ.get("GATE_EVIDENCE_GLOB") or EVIDENCE_GLOB)
     evidence_files = sorted(AUDIT.glob(glob))
     if not evidence_files:
         return (

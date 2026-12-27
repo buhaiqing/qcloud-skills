@@ -12,7 +12,7 @@ FAIL record[N].safety.plan_hash: KPI#2 destructive op requires a non-null plan_h
 ## First diagnosis
 
 ```bash
-python3 scripts/validate_evidence_schema.py audit-results/evidence-*.json
+python3 scripts/validate_evidence_schema.py audit-results/evidence-*.json*
 ```
 
 `N` and file identify the offending run.
@@ -42,7 +42,7 @@ not capturing the hash even when the token matches.
 
 ```bash
 # After fixing producer, regenerate the failing evidence file by re-running
-python3 scripts/gcl_runner.py --check --request "..." --command "..." \
+python3 scripts/gcl_runner.py run --request "..." --command "..." \
     --trace-id "fix-$(date +%s)" --skill qcloud-XXX-ops
 ```
 

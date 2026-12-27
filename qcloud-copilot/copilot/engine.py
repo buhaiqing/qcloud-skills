@@ -44,6 +44,16 @@ class CopilotEngine:
         self._goal_inference = GoalInference(skill_registry=self._skill_dispatcher)
         self._orchestration_selector = OrchestrationSelector()
         # EVO-1: lazy-init EvolutionPolicy so it does not force a
+        # docs/ dependency when the copilot is imported as a library.
+        self._evolution_policy = None  # type: ignore[assignment]
+        self._last_evo_signals = None  # type: ignore[assignment]
+
+    def _mark_session_terminal(self, session_id: str | None, status: str) -> None:
+        """Persist a terminal blackboard status for a session, best-effort."""
+        if not session_id:
+            return
+        with suppress(Exception):
+            SessionManager().blackboard_client().set_status(session_id, status)
 
     def _init_evolution_policy(self) -> None:
         """Lazily bootstrap EvolutionPolicy (EVO-1 Generator component)."""
@@ -211,6 +221,7 @@ class CopilotEngine:
                     error_code="l0",
                     source="gate",
                 )
+            self._mark_session_terminal(session_id, "failed")
             return self._deliver_report(
                 self._error_report(
                     f"L0 gate failed: {', '.join(l0_result['issues'])}",
@@ -252,6 +263,7 @@ class CopilotEngine:
                     error_code="l1",
                     source="gate",
                 )
+            self._mark_session_terminal(session_id, "failed")
             return self._deliver_report(
                 self._error_report(
                     f"L1 gate failed: {', '.join(l1_result['issues'])}",
@@ -284,6 +296,7 @@ class CopilotEngine:
                     error_code="l2",
                     source="gate",
                 )
+            self._mark_session_terminal(session_id, "failed")
             return self._deliver_report(
                 self._error_report(
                     f"L2 gate failed: {', '.join(l2_result['issues'])}",
@@ -475,6 +488,16 @@ class CopilotEngine:
                     "pass",
                     "reviewed" if l3_reviewed else "no_critical_or_approved",
                 )
+
+        status_map = {
+            "completed": "completed",
+            "aborted": "failed",
+            "awaiting_confirmation": "awaiting_confirmation",
+        }
+        terminal = status_map.get(exec_result.status)
+        if terminal:
+            with suppress(Exception):
+                bb_client.set_status(session_id, terminal)
 
         return exec_result
 

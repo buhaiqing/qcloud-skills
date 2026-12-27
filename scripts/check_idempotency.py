@@ -36,6 +36,40 @@ import sys
 import tempfile
 from pathlib import Path
 
+# ─── Triple-quoted string handling ────────────────────────────────────────────
+
+def _code_outside_triples(line: str, in_triple: bool) -> tuple[str, bool]:
+    """Return the code portion of `line` (triple-quoted content removed) and new state."""
+    out: list[str] = []
+    i = 0
+    while i < len(line):
+        if in_triple:
+            close_idx: int | None = None
+            close_q = ""
+            for q in ('"""', "'''"):
+                idx = line.find(q, i)
+                if idx != -1 and (close_idx is None or idx < close_idx):
+                    close_idx, close_q = idx, q
+            if close_idx is None:
+                return "".join(out), True
+            i = close_idx + len(close_q)
+            in_triple = False
+        else:
+            open_idx: int | None = None
+            open_q = ""
+            for q in ('"""', "'''"):
+                idx = line.find(q, i)
+                if idx != -1 and (open_idx is None or idx < open_idx):
+                    open_idx, open_q = idx, q
+            if open_idx is None:
+                out.append(line[i:])
+                break
+            out.append(line[i:open_idx])
+            i = open_idx + len(open_q)
+            in_triple = True
+    return "".join(out), in_triple
+
+
 # ─── Rule A: tccli subprocess ─────────────────────────────────────────────────
 
 _TCCLI_RE = re.compile(r"subprocess\.run\s*\(\s*(\[|\")", re.IGNORECASE)
@@ -53,24 +87,28 @@ def check_tccli_subprocess(text: str) -> list[str]:
     issues = []
     in_triple = False
     for lineno, line in enumerate(text.splitlines(), 1):
-        stripped = line.strip()
-        # Track triple-quoted string boundaries
-        if '"""' in stripped or "'''" in stripped:
-            in_triple = not in_triple
-            continue
-        if in_triple:
-            continue
+        code_line, in_triple = _code_outside_triples(line, in_triple)
+        stripped = code_line.strip()
         # Skip blank, comment-only lines
         if not stripped or stripped.startswith('#'):
             continue
-        if not _TCCLI_RE.search(line):
+        m = _TCCLI_RE.search(code_line)
+        if not m:
+            continue
+        lower = code_line.lower()
+        # Only flag actual tccli invocations (not regex defs / string fixtures).
+        if "tccli" not in lower:
+            continue
+        before = code_line[: m.start()]
+        if before.count("'") % 2 == 1 or before.count('"') % 2 == 1:
+            continue
+        if "re.compile" in code_line or stripped[:1] in ('"', "'"):
             continue
         # Skip read-only operations (check after tccli marker for string form)
-        lower = line.lower()
         if '--version' in lower or 'describe' in lower or 'query' in lower or 'list' in lower or 'get' in lower or 'check' in lower:
             continue
         # tccli call detected — check for ClientToken flag
-        if not _CLIENTTOKEN_RE.search(line):
+        if not _CLIENTTOKEN_RE.search(code_line):
             issues.append(f"  Line {lineno}: tccli subprocess without --ClientToken\n    {line.strip()}")
     return issues
 
@@ -96,9 +134,16 @@ def check_tencentcloud_sdk(text: str) -> list[str]:
     """
     issues: list[str] = []
     lines = text.splitlines()
+    in_triple = False
 
     for lineno, line in enumerate(lines, 1):
-        if not _SDK_CALL_RE.search(line):
+        code_line, in_triple = _code_outside_triples(line, in_triple)
+        stripped = code_line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        if stripped[:1] in ('"', "'") or "re.compile" in code_line:
+            continue
+        if not _SDK_CALL_RE.search(code_line):
             continue
         # Look backward for SDK import
         start = max(0, lineno - 6)
@@ -128,11 +173,41 @@ _IDEMPOTENCY_KEY_RE = re.compile(r"Idempotency-Key", re.IGNORECASE)
 def check_requests_headers(text: str) -> list[str]:
     """Return list of line numbers where requests calls lack Idempotency-Key header."""
     issues = []
+    in_triple = False
     for lineno, line in enumerate(text.splitlines(), 1):
-        if not _REQUESTS_CALL_RE.search(line):
+        code_line, in_triple = _code_outside_triples(line, in_triple)
+        stripped = code_line.strip()
+        if not stripped or stripped.startswith('#'):
             continue
-        if not _IDEMPOTENCY_KEY_RE.search(line):
-            issues.append(f"  Line {lineno}: requests call without Idempotency-Key header\n    {line.strip()}")
+        if stripped[:1] in ('"', "'") or "re.compile" in code_line:
+            continue
+        m = _REQUESTS_CALL_RE.search(code_line)
+        if not m:
+            continue
+        # Scope the check to this call's balanced paren span (no adjacent-call cross-talk).
+        all_lines = text.splitlines()
+        rest = line[m.start():]
+        depth = 0
+        span_parts: list[str] = []
+        for idx in range(lineno - 1, min(len(all_lines), lineno + 20)):
+            seg = rest if idx == lineno - 1 else all_lines[idx]
+            span_parts.append(seg)
+            for ch in seg:
+                if ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+            rest = ""
+            if depth <= 0:
+                break
+        span = "\n".join(span_parts)
+        if _IDEMPOTENCY_KEY_RE.search(span):
+            continue
+        # If headers are passed as a variable (not an inline dict), contents are unverifiable.
+        hm = re.search(r"\bheaders\s*=\s*", span)
+        if hm and not span[hm.end():].lstrip().startswith("{"):
+            continue
+        issues.append(f"  Line {lineno}: requests call without Idempotency-Key header\n    {line.strip()}")
     return issues
 
 
@@ -228,58 +303,65 @@ def check_azure_sdk(text: str) -> list[str]:
       - raw requests.post/get calls mentioning azure endpoints without idempotency header
     """
     issues = []
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
-        return []
+    # Rule E AST heuristic applies only to azure-mgmt usage (import or azure.mgmt call context).
+    has_azure_context = bool(
+        re.search(r"^\s*(?:from|import)\s+azure\b", text, re.MULTILINE)
+        or _AZURE_MGMT_CALL_RE.search(text)
+    )
 
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        # Detect azure.mgmt.X.Y.Z.client.begin_*() or similar
-        method_name = None
-        if isinstance(node.func, ast.Attribute):
-            method_name = node.func.attr
-        elif isinstance(node.func, ast.Name):
-            method_name = node.func.id
+    if has_azure_context:
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            tree = None
+        if tree is not None:
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call):
+                    continue
+                # Detect azure.mgmt.X.Y.Z.client.begin_*() or similar
+                method_name = None
+                if isinstance(node.func, ast.Attribute):
+                    method_name = node.func.attr
+                elif isinstance(node.func, ast.Name):
+                    method_name = node.func.id
 
-        if not method_name:
-            continue
+                if not method_name:
+                    continue
 
-        # Check begin_* mutation methods
-        is_begin_mutation = method_name.startswith("begin_")
-        is_mutation = method_name in IDEMPOTENT_AZURE_METHODS or any(
-            method_name.startswith(p) for p in ("create", "update", "delete", "put", "patch")
-        )
-        if not (is_begin_mutation or is_mutation):
-            continue
+                # Check begin_* mutation methods
+                is_begin_mutation = method_name.startswith("begin_")
+                is_mutation = method_name in IDEMPOTENT_AZURE_METHODS or any(
+                    method_name.startswith(p) for p in ("create", "update", "delete", "put", "patch")
+                )
+                if not (is_begin_mutation or is_mutation):
+                    continue
 
-        # Check if kwarg contains request_id or client_request_id
-        kwarg_names = [k.arg for k in node.keywords if k.arg]
-        has_request_id = any(
-            "request_id" in name.lower() or "client_request_id" in name.lower()
-            for name in kwarg_names
-        )
-        if has_request_id:
-            continue
+                # Check if kwarg contains request_id or client_request_id
+                kwarg_names = [k.arg for k in node.keywords if k.arg]
+                has_request_id = any(
+                    "request_id" in name.lower() or "client_request_id" in name.lower()
+                    for name in kwarg_names
+                )
+                if has_request_id:
+                    continue
 
-        # Check headers kwarg for x-ms-client-request-id
-        has_header_id = False
-        for k in node.keywords:
-            if (k.arg in ("headers", "header_dict", "kwargs")
-                    and isinstance(k.value, ast.Dict)):
-                for key_node in k.value.keys:
-                    if isinstance(key_node, ast.Constant) and "request-id" in str(key_node.value).lower():
-                        has_header_id = True
-                        break
-        if has_header_id:
-            continue
+                # Check headers kwarg for x-ms-client-request-id
+                has_header_id = False
+                for k in node.keywords:
+                    if (k.arg in ("headers", "header_dict", "kwargs")
+                            and isinstance(k.value, ast.Dict)):
+                        for key_node in k.value.keys:
+                            if isinstance(key_node, ast.Constant) and "request-id" in str(key_node.value).lower():
+                                has_header_id = True
+                                break
+                if has_header_id:
+                    continue
 
-        lineno = getattr(node, "lineno", 0)
-        issues.append(
-            f"  Line {lineno}: azure-sdk {method_name} without request-id\n"
-            f"    Add x-ms-client-request-id header or polling Operation-Location"
-        )
+                lineno = getattr(node, "lineno", 0)
+                issues.append(
+                    f"  Line {lineno}: azure-sdk {method_name} without request-id\n"
+                    f"    Add x-ms-client-request-id header or polling Operation-Location"
+                )
 
     # Also flag raw requests calls to *.azure.com without Idempotency-Key
     # (complement to Rule C, but azure-specific)

@@ -166,6 +166,40 @@ class TestDeduplicatePattern:
         # Must not raise
         wf._deduplicate_pattern("shellcheck", "SC2086")
 
+    def test_decrement_uses_count_header_not_severity_on_8col_row(
+        self, fake_repo: Path, tmp_path: Path
+    ):
+        """H-49: 8-column row (Severity present) must decrement Count by header.
+
+        Old fallback `cells[-2]` reads Sources (non-int) on an 8-col row, so the
+        row was misread as count=1 and deleted. Correct behavior: decrement Count
+        (2 -> 1) and keep the row; Severity must remain unchanged.
+        """
+        p = tmp_path / "failure-patterns-8col.md"
+        p.write_text(
+            "| Skill | Command | Error | Fix | Count | Last Seen | Severity | Sources |\n"
+            "| --- | --- | --- | --- | ---: | --- | --- | --- |\n"
+            "| `qcloud-cvm-ops` | `tccli cvm DescribeInstances` | `AuthFailure` | `check creds` | 2 | 2026-09-01 | major | `gcl-trace-1.json` |\n",
+            encoding="utf-8",
+        )
+        wf = SelfHealPRWorkflow(
+            repo_path=str(fake_repo),
+            github_token="fake-token",
+            failure_patterns_path=p,
+        )
+        wf._deduplicate_pattern("qcloud-cvm-ops", "AuthFailure")
+        content = p.read_text()
+        assert "qcloud-cvm-ops" in content, "row must not be deleted (misread as count=1)"
+        # Locate Count/Severity by header name (same contract as production code).
+        row = [ln for ln in content.splitlines() if "qcloud-cvm-ops" in ln][0]
+        header = [ln for ln in content.splitlines() if ln.strip().startswith("|") and "Count" in ln][0]
+        hdr = [c.strip().strip("`").lower() for c in header.split("|")]
+        count_idx = next(i for i, name in enumerate(hdr) if name == "count")
+        sev_idx = next(i for i, name in enumerate(hdr) if name == "severity")
+        cells = [c.strip() for c in row.split("|")]
+        assert cells[count_idx] == "1", f"Count must decrement 2->1, got row: {row}"
+        assert cells[sev_idx] == "major", f"Severity must remain 'major', got row: {row}"
+
 
 # ---------------------------------------------------------------------------
 # _create_pr — label correctness via mocked requests

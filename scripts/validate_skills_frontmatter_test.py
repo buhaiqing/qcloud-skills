@@ -189,6 +189,52 @@ class GitDiffBumpGateTests(unittest.TestCase):
         errs, _ = vf.validate_git_diff(root, "HEAD")
         self.assertEqual(errs, [])
 
+    def test_same_day_version_bump_passes(self) -> None:
+        # Date field has day granularity: a same-day edit cannot advance it,
+        # so a version bump with unchanged (today's) last_updated is valid.
+        root = self._repo_with_base(valid(version="1.0.0", updated="2026-01-01"))
+        write_skill(
+            root / "qcloud-fake-ops",
+            valid(version="1.0.1", updated="2026-01-01").replace(
+                "Test skill description.", "Changed."
+            ),
+        )
+        errs, _ = vf.validate_git_diff(root, "HEAD")
+        self.assertEqual(errs, [])
+
+    def test_date_only_change_without_version_bump_fires(self) -> None:
+        root = self._repo_with_base(valid(version="1.0.0", updated="2026-01-01"))
+        write_skill(
+            root / "qcloud-fake-ops",
+            valid(version="1.0.0", updated="2026-01-02").replace(
+                "Test skill description.", "Changed."
+            ),
+        )
+        errs, _ = vf.validate_git_diff(root, "HEAD")
+        self.assertTrue(any("not bumped" in e for e in errs))
+
+    def test_last_updated_regression_fires(self) -> None:
+        root = self._repo_with_base(valid(version="1.0.0", updated="2026-01-10"))
+        write_skill(
+            root / "qcloud-fake-ops",
+            valid(version="1.0.1", updated="2026-01-01").replace(
+                "Test skill description.", "Changed."
+            ),
+        )
+        errs, _ = vf.validate_git_diff(root, "HEAD")
+        self.assertTrue(any("regressed" in e for e in errs))
+
+    def test_malformed_last_updated_fires(self) -> None:
+        root = self._repo_with_base(valid(version="1.0.0", updated="2026-01-10"))
+        write_skill(
+            root / "qcloud-fake-ops",
+            valid(version="1.0.1", updated="unknown").replace(
+                "Test skill description.", "Changed."
+            ),
+        )
+        errs, _ = vf.validate_git_diff(root, "HEAD")
+        self.assertTrue(any("YYYY-MM-DD" in e for e in errs))
+
     def test_new_file_skipped(self) -> None:
         root = self._repo_with_base(valid())
         write_skill(root / "qcloud-other-ops", valid())  # not committed -> untracked, not in diff

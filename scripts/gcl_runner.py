@@ -1540,14 +1540,20 @@ def cmd_run(args: argparse.Namespace) -> int:
                     scores = critic.get("scores") or {}
                     op_match = re.search(r"tccli\s+\w+\s+(\w+)", command or "")
                     operation = op_match.group(1) if op_match else ""
-                    write_pending_with_lock({
-                        "skill": args.skill,
-                        "operation": operation,
-                        "command": command or "",
-                        "iter": iteration,
-                        "scores": scores,
-                        "timestamp": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
-                    })
+                    write_pending_with_lock(
+                        _audit_dir(root) / "gcl-success-pending.jsonl",
+                        {
+                            "skill": args.skill,
+                            "operation": operation,
+                            "command": command or "",
+                            "iter": iteration,
+                            "scores": scores,
+                            "timestamp": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
+                            # Local runs share the "local" default run_id; use the
+                            # unique trace filename so each run is a distinct source.
+                            "run_id": run_id if run_id != "local" else path.stem,
+                        },
+                    )
                 except Exception:  # noqa: BLE001, S110
                     pass  # non-blocking: success logging must not break the main return path
                 print(f"PASS (iter {iteration}) — trace: {path}")

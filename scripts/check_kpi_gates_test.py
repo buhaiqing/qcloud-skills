@@ -532,6 +532,56 @@ class Kpi1SafetyEvidenceTest(unittest.TestCase):
                 self.assertEqual(check_kpi_gates.main(), 1)  # fires
 
 
+class SafeEvidenceGlobTest(unittest.TestCase):
+    """H-52: GATE_EVIDENCE_GLOB must not escape audit-results/."""
+
+    def test_rejects_dotdot_segment(self) -> None:
+        with self.assertRaises(check_kpi_gates.GateConfigError) as ctx:
+            check_kpi_gates._safe_evidence_glob("../../etc/*")
+        self.assertIn("..", str(ctx.exception))
+
+    def test_rejects_absolute_path(self) -> None:
+        with self.assertRaises(check_kpi_gates.GateConfigError) as ctx:
+            check_kpi_gates._safe_evidence_glob("/etc/passwd")
+        self.assertIn("absolute path", str(ctx.exception))
+
+    def test_normal_glob_and_empty_return_expected(self) -> None:
+        self.assertEqual(
+            check_kpi_gates._safe_evidence_glob("evidence-*.jsonl"),
+            "evidence-*.jsonl",
+        )
+        self.assertEqual(
+            check_kpi_gates._safe_evidence_glob(""),
+            check_kpi_gates.EVIDENCE_GLOB,
+        )
+
+    def test_normal_glob_works_via_kpi(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            audit = Path(td) / "audit-results"
+            audit.mkdir()
+            (audit / "custom.jsonl").write_text(
+                "\n".join(json.dumps(VALID_EVIDENCE) for _ in range(FLOOR)) + "\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(check_kpi_gates, "AUDIT", audit), \
+                    mock.patch.dict(os.environ, {"GATE_EVIDENCE_GLOB": "custom.jsonl"}):
+                status, detail, _ = check_kpi_gates.kpi1_2_safety()
+        self.assertEqual(status, "pass")
+        self.assertIn(f"{FLOOR} record(s) valid", detail)
+
+    def test_main_exits_2_when_evidence_glob_escapes(self) -> None:
+        with tempfile.TemporaryDirectory() as td, _stub_other_kpis(), _quiet():
+            audit = Path(td) / "audit-results"
+            audit.mkdir()
+            (audit / "evidence-local.jsonl").write_text(
+                "\n".join(json.dumps(VALID_EVIDENCE) for _ in range(FLOOR)) + "\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(check_kpi_gates, "AUDIT", audit), \
+                    mock.patch.dict(os.environ, {"GATE_EVIDENCE_GLOB": "../../etc/*"}):
+                self.assertEqual(check_kpi_gates.main(), 2)
+
+
 class CommittedEvidenceFixtureTest(unittest.TestCase):
     """The KPI#1/#2 CI hook grades the committed fixtures in
     scripts/fixtures/evidence/, staged by the workflow step under one name and

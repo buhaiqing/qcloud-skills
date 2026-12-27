@@ -394,7 +394,7 @@ class SelfHealPRWorkflow:
                     i += 1
                     continue
                 cells[idx] = str(count - 1)
-                new_lines.append("|" + "|".join(cells) + "|")
+                new_lines.append("|".join(cells))
                 i += 1
                 continue
             new_lines.append(line)

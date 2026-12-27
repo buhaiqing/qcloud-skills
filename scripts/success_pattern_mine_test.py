@@ -129,10 +129,11 @@ class TestWarmRevive(unittest.TestCase):
         warm = {make_key(e()): e(count=3, last=old_date)}
         cold = {}
         h, w, _ = merge_batch(pending, hot, warm, cold)
-        # Warm entry stays in warm (stale)
-        self.assertIn(make_key(e()), w)
-        # But hot gets a new entry (count=1)
+        # Stale warm entry is dropped (same key must not exist in two layers)
+        self.assertNotIn(make_key(e()), w)
+        # New entry in hot with count=1
         self.assertEqual(len(h), 1)
+        self.assertEqual(h[make_key(e())].count, 1)
 
 
 class TestSilenceEviction(unittest.TestCase):
@@ -230,6 +231,196 @@ class TestMakeKey(unittest.TestCase):
     def test_key_is_skill_op_sig(self):
         entry = e(skill="cvm", op="Run", sig="tccli cvm Run")
         self.assertEqual(make_key(entry), ("cvm", "Run", "tccli cvm Run"))
+
+
+class TestSourceIdempotence(unittest.TestCase):
+
+    def test_same_source_replay_is_idempotent(self):
+        """Replaying identical pending entries (same run_id) is idempotent."""
+        pending = [{
+            "skill": "cvm", "operation": _PENDING_OP,
+            "command": _PENDING_CMD,
+            "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00",
+            "run_id": "run-1",
+        }]
+        hot, warm, cold = {}, {}, {}
+        h, w, c = merge_batch(pending, hot, warm, cold)
+        h, w, c = merge_batch(pending, h, w, c)
+        key = make_key(e())
+        self.assertEqual(h[key].count, 1)
+        self.assertEqual(sorted(h[key].sources), ["run-1"])
+        self.assertAlmostEqual(h[key].avg_iter, 1.0)
+
+    def test_two_distinct_sources_increment_count(self):
+        """Two distinct run_ids for same key => count 2 with both sources."""
+        p1 = [{
+            "skill": "cvm", "operation": _PENDING_OP,
+            "command": _PENDING_CMD,
+            "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00",
+            "run_id": "run-1",
+        }]
+        p2 = [{
+            "skill": "cvm", "operation": _PENDING_OP,
+            "command": _PENDING_CMD,
+            "iter": 3, "scores": {}, "timestamp": f"{_TODAY}T00:00:00",
+            "run_id": "run-2",
+        }]
+        hot, warm, cold = {}, {}, {}
+        h, w, c = merge_batch(p1, hot, warm, cold)
+        h, w, c = merge_batch(p2, h, w, c)
+        key = make_key(e())
+        self.assertEqual(h[key].count, 2)
+        self.assertEqual(sorted(h[key].sources), ["run-1", "run-2"])
+        self.assertAlmostEqual(h[key].avg_iter, 2.0)
+
+    def test_same_source_suffix_iter_is_idempotent(self):
+        """run_id with #iter-N suffix is treated as same source."""
+        p1 = [{"skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+               "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-1#iter-1"}]
+        p2 = [{"skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+               "iter": 9, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-1#iter-2"}]
+        h, w, c = merge_batch(p1, {}, {}, {})
+        h, w, c = merge_batch(p2, h, w, c)
+        key = make_key(e())
+        self.assertEqual(h[key].count, 1)
+        self.assertEqual(sorted(h[key].sources), ["run-1"])
+        self.assertAlmostEqual(h[key].avg_iter, 1.0)
+
+    def test_replay_after_save_load_is_idempotent(self):
+        """Sources survive round-trip so replayed batch does not inflate count."""
+        import tempfile
+        from success_pattern_mine import load_layer, save_layer
+
+        pending = [{"skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+                    "iter": 2, "scores": {"C": 1.0}, "timestamp": f"{_TODAY}T00:00:00",
+                    "run_id": "run-1"}]
+        h, w, c = merge_batch(pending, {}, {}, {})
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p = Path(tmpdir) / "hot.md"
+            save_layer(p, h, "Hot (Test)")
+            loaded = load_layer(p)
+            h2, _, _ = merge_batch(pending, loaded, {}, {})
+        key = make_key(e())
+        self.assertEqual(h2[key].count, 1)
+        self.assertEqual(sorted(h2[key].sources), ["run-1"])
+        self.assertAlmostEqual(h2[key].avg_iter, 2.0)
+
+    def test_legacy_row_without_sources_column_preserves_count_on_sourced_pending(self):
+        """Legacy table row (no Sources column) keeps count when a sourced pending arrives."""
+        legacy = e(count=3, iter_=1)
+        legacy.sources = set()
+        legacy._sources_recorded = False
+        hot = {make_key(legacy): legacy}
+        pending = [{"skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+                    "iter": 2, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-new"}]
+        h, _, _ = merge_batch(pending, hot, {}, {})
+        key = make_key(e())
+        self.assertEqual(h[key].count, 4)
+        self.assertEqual(sorted(h[key].sources), ["run-new"])
+        self.assertAlmostEqual(h[key].avg_iter, 1.25)
+
+    def test_legacy_no_source_pending_keeps_increment(self):
+        """No-source pending against legacy row keeps per-observation increment."""
+        legacy = e(count=2, iter_=1)
+        legacy.sources = set()
+        legacy._sources_recorded = False
+        hot = {make_key(legacy): legacy}
+        pending = [{"skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+                    "iter": 3, "scores": {}, "timestamp": f"{_TODAY}T00:00:00"}]
+        h, _, _ = merge_batch(pending, hot, {}, {})
+        key = make_key(e())
+        self.assertEqual(h[key].count, 3)
+        self.assertEqual(sorted(h[key].sources), [])
+        self.assertAlmostEqual(h[key].avg_iter, (1.0 * 2 + 3.0) / 3)
+
+    def test_warm_revive_same_source_is_idempotent(self):
+        """Reviving warm entry with same source does not double-count."""
+        warm_entry = e(count=1, last=_TODAY)
+        warm_entry.sources = {"run-1"}
+        warm_entry._sources_recorded = True
+        warm = {make_key(warm_entry): warm_entry}
+        pending = [{"skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+                    "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-1"}]
+        h, w, _ = merge_batch(pending, {}, warm, {})
+        key = make_key(e())
+        self.assertIn(key, h)
+        self.assertEqual(h[key].count, 1)
+        self.assertEqual(sorted(h[key].sources), ["run-1"])
+
+    def test_stale_warm_reobservation_does_not_duplicate_across_layers(self):
+        """Stale warm entry is dropped before creating the fresh hot entry."""
+        old_date = "2020-01-01"
+        warm_entry = e(count=3, last=old_date)
+        warm = {make_key(warm_entry): warm_entry}
+        pending = [{
+            "skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+            "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-new",
+        }]
+        h, w, c = merge_batch(pending, {}, warm, {})
+        key = make_key(e())
+        self.assertIn(key, h)
+        self.assertNotIn(key, w)
+        self.assertNotIn(key, c)
+        self.assertEqual(self_verify(h, w, c), [])
+
+    def test_cold_hit_reconciles_and_revives_when_recent(self):
+        """Cold key is reconciled in place; recent last_hit revives to hot cleanly."""
+        key = make_key(e())
+        cold_entry = e(count=5, last=_TODAY)
+        cold_entry.sources = {"old"}
+        cold_entry._sources_recorded = True
+        pending = [{
+            "skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+            "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-new",
+        }]
+        h, w, c = merge_batch(pending, {}, {}, {key: cold_entry})
+        self.assertIn(key, h)
+        self.assertNotIn(key, c)
+        self.assertEqual(h[key].count, 6)
+        self.assertEqual(sorted(h[key].sources), ["old", "run-new"])
+        self.assertEqual(self_verify(h, w, c), [])
+
+    def test_cold_hit_old_reconciles_in_place_without_duplicate(self):
+        key = make_key(e())
+        cold_entry = e(count=5, last="2020-01-01")
+        cold_entry.sources = {"old"}
+        cold_entry._sources_recorded = True
+        pending = [{
+            "skill": "cvm", "operation": _PENDING_OP, "command": _PENDING_CMD,
+            "iter": 1, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-new",
+        }]
+        h, w, c = merge_batch(pending, {}, {}, {key: cold_entry})
+        self.assertNotIn(key, h)
+        self.assertIn(key, c)
+        self.assertEqual(c[key].count, 6)
+        self.assertEqual(sorted(c[key].sources), ["old", "run-new"])
+        self.assertEqual(self_verify(h, w, c), [])
+
+    def test_old_format_table_round_trip_preserves_count(self):
+        """Old hot table without Sources column parses as legacy and keeps count."""
+        import tempfile
+        from success_pattern_mine import load_layer, save_layer
+
+        old = (
+            "# Success Patterns — Hot\n"
+            "| Skill | Operation | CommandSignature | FullCommand | Iter | Count | FirstHit | LastHit | Scores | AvgIter |\n"
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
+            "| `cvm` | `RunInstances` | `tccli cvm RunInstances` | `tccli cvm RunInstances` | 1 | 3 | 2026-01-01 | 2026-01-01 | {} | 1.0 |\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p = Path(tmpdir) / "hot.md"
+            p.write_text(old, encoding="utf-8")
+            loaded = load_layer(p)
+            pending = [{"skill": "cvm", "operation": "RunInstances", "command": "tccli cvm RunInstances",
+                        "iter": 2, "scores": {}, "timestamp": f"{_TODAY}T00:00:00", "run_id": "run-new"}]
+            h2, _, _ = merge_batch(pending, loaded, {}, {})
+            key = ("cvm", "RunInstances", "tccli cvm RunInstances")
+            self.assertEqual(h2[key].count, 4)
+            self.assertEqual(sorted(h2[key].sources), ["run-new"])
+            save_layer(p, h2, "Hot")
+            text = p.read_text(encoding="utf-8")
+            self.assertIn("Sources", text)
+            self.assertIn("run-new", text)
 
 
 class TestWritePending(unittest.TestCase):

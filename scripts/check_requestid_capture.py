@@ -25,6 +25,40 @@ import sys
 import tempfile
 from pathlib import Path
 
+# ─── Triple-quoted string handling ────────────────────────────────────────────
+
+def _code_outside_triples(line: str, in_triple: bool) -> tuple[str, bool]:
+    """Return the code portion of `line` (triple-quoted content removed) and new state."""
+    out: list[str] = []
+    i = 0
+    while i < len(line):
+        if in_triple:
+            close_idx: int | None = None
+            close_q = ""
+            for q in ('"""', "'''"):
+                idx = line.find(q, i)
+                if idx != -1 and (close_idx is None or idx < close_idx):
+                    close_idx, close_q = idx, q
+            if close_idx is None:
+                return "".join(out), True
+            i = close_idx + len(close_q)
+            in_triple = False
+        else:
+            open_idx: int | None = None
+            open_q = ""
+            for q in ('"""', "'''"):
+                idx = line.find(q, i)
+                if idx != -1 and (open_idx is None or idx < open_idx):
+                    open_idx, open_q = idx, q
+            if open_idx is None:
+                out.append(line[i:])
+                break
+            out.append(line[i:open_idx])
+            i = open_idx + len(open_q)
+            in_triple = True
+    return "".join(out), in_triple
+
+
 # ─── Rule A: tccli subprocess + RequestId capture ─────────────────────────────
 
 _TCCLI_RE = re.compile(r"subprocess\.run\s*\(\s*(\[|\")", re.IGNORECASE)
@@ -34,7 +68,7 @@ _REQUESTID_LOG_RE = re.compile(r'RequestId["\']', re.IGNORECASE)
 _REQUESTID_VAR_RE = re.compile(r'request[_-]?id\s*=', re.IGNORECASE)
 # Skip read-only operations (no write semantics, traceability less critical)
 _READONLY_OPS_RE = re.compile(
-    r"--version|Describe|Query|List|Get|Check|",
+    r"--version|Describe|Query|List|Get|Check",
     re.IGNORECASE
 )
 
@@ -49,16 +83,24 @@ def check_tccli_requestid(text: str) -> list[str]:
     in_triple = False
 
     for lineno, line in enumerate(lines, 1):
-        stripped = line.strip()
-        if '"""' in stripped or "'''" in stripped:
-            in_triple = not in_triple
+        code_line, in_triple = _code_outside_triples(line, in_triple)
+        stripped = code_line.strip()
+        if not stripped or stripped.startswith('#'):
             continue
-        if in_triple or not stripped or stripped.startswith('#'):
+        m = _TCCLI_RE.search(code_line)
+        if not m:
             continue
-        if not _TCCLI_RE.search(line):
+        before = code_line[: m.start()]
+        if before.count("'") % 2 == 1 or before.count('"') % 2 == 1:
+            continue
+        lower = code_line.lower()
+        # Only flag actual tccli invocations (not regex defs / string fixtures).
+        if "tccli" not in lower:
+            continue
+        if "re.compile" in code_line or stripped[:1] in ('"', "'"):
             continue
         # Skip read-only operations
-        if _READONLY_OPS_RE.search(line):
+        if _READONLY_OPS_RE.search(code_line):
             continue
 
         # Found tccli call — look forward for Response consumption and RequestId capture
@@ -94,9 +136,16 @@ def check_sdk_requestid(text: str) -> list[str]:
     """
     issues: list[str] = []
     lines = text.splitlines()
+    in_triple = False
 
     for lineno, line in enumerate(lines, 1):
-        if not _SDK_CALL_RE.search(line):
+        code_line, in_triple = _code_outside_triples(line, in_triple)
+        stripped = code_line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        if stripped[:1] in ('"', "'") or "re.compile" in code_line:
+            continue
+        if not _SDK_CALL_RE.search(code_line):
             continue
         # Look backward for SDK import
         start = max(0, lineno - 6)
@@ -134,19 +183,27 @@ def check_json_stdout_requestid(text: str) -> list[str]:
     in_triple = False
 
     for lineno, line in enumerate(lines, 1):
-        stripped = line.strip()
-        if '"""' in stripped or "'''" in stripped:
-            in_triple = not in_triple
+        code_line, in_triple = _code_outside_triples(line, in_triple)
+        stripped = code_line.strip()
+        if not stripped or stripped.startswith('#'):
             continue
-        if in_triple or not stripped or stripped.startswith('#'):
+        if stripped[:1] in ('"', "'") or "re.compile" in code_line:
             continue
 
-        has_json_parse = _JSON_PARSE_RE.search(line)
-        has_stdout = _RESULT_STDOUT_RE.search(line)
-        if not (has_json_parse or has_stdout):
+        has_json_parse = _JSON_PARSE_RE.search(code_line)
+        has_stdout = _RESULT_STDOUT_RE.search(code_line)
+        # Only flag stdout/stderr parsing (tccli subprocess output), not arbitrary JSON.
+        stdout_like = has_stdout or bool(re.search(r"json\.loads?\(\s*\w*std(?:out|err)\w*\b", code_line, re.IGNORECASE))
+        if not stdout_like:
+            continue
+        if not has_json_parse and "json" not in code_line.lower():
             continue
         # Skip cases that already capture RequestId in this line
-        if _SDK_REQUESTID_RE.search(line):
+        if _SDK_REQUESTID_RE.search(code_line):
+            continue
+        # Skip inline one-liner extraction (json.loads(...).get("Response", ...)) where
+        # no intermediate response variable exists to capture RequestId from.
+        if has_json_parse and re.search(r"json\.loads?\([^)]*\)\.get\([\"\']Response", code_line):
             continue
 
         # Look forward for Response consumption

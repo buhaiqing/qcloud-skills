@@ -193,6 +193,7 @@ class SessionState:
     created_at: str
     history: list[dict] = field(default_factory=list)
     current_plan: ExecutionPlan | None = None
+    context: dict[str, Any] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------

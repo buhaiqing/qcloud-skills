@@ -71,10 +71,10 @@ aggregation:   kpi-gate-report.json (avg across *scoreable* skills; the
                excluded skills are named in the detail string)
 failure_mode:  Improve intent_keywords in qcloud-*-ops/SKILL.md frontmatter
                (runbook: runbooks/kpi7-router-confusion-failure.md)
-ci_hook:       make kpi-gates; CI step "KPI gates" in
-               .github/workflows/validate-skills.yml (blocking; step 16 of 17
-               named steps, so it executes only if every preceding step is green:
-               a red step 1 aborts the job before this runs — see obs. 7)
+ci_hook:       make kpi-gates; blocking `kpi-gates` job in
+               .github/workflows/validate-skills.yml (separate job:
+               `needs: validate`, `if: always() && needs.validate.result == 'success'`;
+               runs only after a green `validate` job — see obs. 7)
 drift_check:   none — definition is self-evident
 ```
 
@@ -106,8 +106,8 @@ other 7 do. `29` is the *corpus* numerator and does not pair with the registry
 denominator.)
 The gate printed `avg top1=14.72%` (a different, phantom quantity) and returned
 **PASS** with no threshold to cross. Measured honestly against owning-skill
-ground truth the same router scores **9.87% (46/466 positive queries)** across
-all 36 skill directories, with 26 skills at 0.0. Same lesson as the KPI#3 drift
+a 2026-09 measurement scored the same router at **9.87% (46/466 positive queries)** across
+the 36 skill directories present in that snapshot, with 27 skills at 0.0. Same lesson as the KPI#3 drift
 case study above: *a KPI that passes while measuring nothing is worse than no
 KPI* — the anti-pattern below. The metric was rebuilt on owning-skill labels and
 ratcheted at the measured baseline, with an explicit 0.70 target whose gap is
@@ -181,7 +181,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
 | Skip-aware | ✅ an absent, short or aged-out stream FAILS — **unless** `GATE_REQUIRE_EVIDENCE=0`, which returns before any file is read and so skips all three; CI never sets it (obs. 4) | ✅ same | ✅ | ⚠️ never skips in practice |
 | Aggregatable | ✅ | ✅ | ✅ | ✅ |
 | Failure-mode-defined | ✅ [rb1](./runbooks/kpi1-leak-checked-failure.md) | ✅ [rb2](./runbooks/kpi2-destructive-token-plan-hash-failure.md) | ✅ [rb3](./runbooks/kpi3-golden-coverage-failure.md) | ✅ [rb7](./runbooks/kpi7-router-confusion-failure.md) |
-| CI-hooked | ✅ `make kpi-gates` locally; the **blocking** "KPI gates" step in `validate-skills.yml` stages `scripts/fixtures/evidence/` and asserts the clean fixture passes *and* the violating one exits 1 (obs. 7). The fleet stream is never graded in CI — it cannot be. **Conditional:** the step is step 16 of 17 and runs only if every preceding step is green, so a red step 1 skips it silently (obs. 7) | ✅ same (same step, same condition — obs. 7) | ✅ same step, same condition (obs. 7) | ✅ `make kpi-gates`, **blocking** CI step "KPI gates" in `validate-skills.yml` — step 16 of 17, so conditional exactly as the first column (obs. 7) |
+| CI-hooked | ✅ `make kpi-gates` locally; the **blocking** `kpi-gates` job in `validate-skills.yml` stages `scripts/fixtures/evidence/` and asserts the clean fixture passes *and* the violating one exits 1 (obs. 7). The fleet stream is never graded in CI — it cannot be. **Conditional:** the job runs only after a green `validate` job (`needs: validate`, `if: always() && needs.validate.result == 'success'`); a red `validate` skips it (obs. 7) | ✅ same job, same condition (obs. 7) | ✅ same job, same condition (obs. 7) | ✅ `make kpi-gates`, **blocking** `kpi-gates` job in `validate-skills.yml`, same condition as the first column (obs. 7) |
 | Drift-detectable | ⚠️ | ⚠️ | ✅ | ⚠️ |
 
 **Observations:**
@@ -237,19 +237,17 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    fleet evidence, only the records earlier steps left there (the workflow's own
    smoke test writes one today; the unit-test step minted 17 more until it was
    isolated in 2026-09, which is what the old escape was hiding).
-   **The step is blocking, but its *execution* is conditional — and that gap is
-   the whole point.** "KPI gates" is step 16 of 17 named steps in the `validate`
-   job, and Actions runs steps sequentially and aborts the job at the first
-   failure that is not `continue-on-error`. So a red step 1 (Ruff) aborts
-   everything downstream, this gate is never executed, and the run reports a
-   Ruff failure with no KPI verdict at all — a red run is honest, but a *green*
-   run proves only "nothing upstream was red". It never, on its own, proves the
-   KPI gate ran or passed. Read the step list, not the run badge. This is a
-   property of CI step order rather than of the gate, and it is why `CI-hooked`
-   in the matrix above is stated as conditional rather than absolute: the claim
-   to make about this step is "wired and blocking, and positioned 16th, so it
-   executes only when everything before it is green" — a claim that stays true
-   whether or not step 1 happens to be green today.
+   **The gate is blocking, but its *execution* is conditional — and that gap is
+   the whole point.** "KPI gates" runs as the separate `kpi-gates` job
+   (`needs: validate`, `if: always() && needs.validate.result == 'success'`),
+   not as a step inside `validate`. It executes only after a green `validate`
+   job; a red `validate` skips `kpi-gates`, and `ci-complete` (which needs both
+   jobs and asserts both succeeded) fails the pipeline. So a red validate run
+   reports the validate failure with no KPI verdict from `kpi-gates` — a red run
+   is honest, but a *green* `validate` run alone does not prove the KPI gate ran
+   or passed. Read job results, not a single job badge. The CI-hooked claim in
+   the matrix stays conditional: wired and blocking in its own job, executed
+   only when `validate` is green.
 8. **KPI#7's ratchet has sub-percentage-point granularity.** `0.28` sits
    0.2755pp under the measured 28.2755% (the misdelegation ceiling is 0.79pp
    under its own baseline). The smallest reachable step is one flipped query,

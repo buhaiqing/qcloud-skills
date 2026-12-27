@@ -102,7 +102,7 @@ grep -n 'leak_checked' scripts/gcl_runner.py
 For V3 (validator regression):
 
 ```bash
-# Edit scripts/validate_evidence_schema.py:64 — verify the strict comparison
+# Edit scripts/validate_evidence_schema.py:82 — verify the strict comparison
 grep 'leak_checked.*is not True\|leak_checked.*== True' scripts/validate_evidence_schema.py
 # Expected: ...is not True:  Any match for == True means strictness was lost; restore.
 ```

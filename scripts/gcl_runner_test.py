@@ -510,6 +510,12 @@ class CmdRunEndToEndTests(unittest.TestCase):
         self.assertEqual(len(trace_files), 1)
         data = json.loads(trace_files[0].read_text())
         self.assertEqual(data["final"]["status"], "PASS")
+        # P0-A pending success log is written under --root, never the repo audit dir.
+        pending = root / "audit-results" / "gcl-success-pending.jsonl"
+        self.assertTrue(pending.is_file(), "PASS success pending log was not written")
+        entry = json.loads(pending.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(entry["skill"], "qcloud-test-ops")
+        self.assertTrue(entry["run_id"], "pending entry must carry run_id")
 
     def test_external_critic_pass(self) -> None:
         critic = {

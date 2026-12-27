@@ -15,7 +15,7 @@ while IFS= read -r -d '' f; do
     *.py) STAGED_PY+=("$f") ;;
     */SKILL.md) STAGED_SKILL+=("$f") ;;
   esac
-done < <(git diff --cached --name-only -z)
+done < <(git diff --cached --name-only -z --diff-filter=ACM)
 
 # --- Ruff on staged .py ---
 if [ ${#STAGED_PY[@]} -gt 0 ]; then
@@ -27,6 +27,26 @@ if [ ${#STAGED_PY[@]} -gt 0 ]; then
   }
   # Re-stage any auto-fixed files so the fixes go into the commit
   git add "${STAGED_PY[@]}" 2>/dev/null || true
+fi
+
+# --- Idempotency check on staged .py ---
+if [ ${#STAGED_PY[@]} -gt 0 ]; then
+  echo "[pre-commit] check_idempotency.py (${#STAGED_PY[@]} .py files)..."
+  python3 scripts/check_idempotency.py --files "${STAGED_PY[@]}" 2>/dev/null || {
+    echo "[pre-commit] FAIL: idempotency check failed on staged .py files"
+    echo "  Run 'python3 scripts/check_idempotency.py --files <files>' to see details."
+    exit 1
+  }
+fi
+
+# --- RequestId capture check on staged .py ---
+if [ ${#STAGED_PY[@]} -gt 0 ]; then
+  echo "[pre-commit] check_requestid_capture.py (${#STAGED_PY[@]} .py files)..."
+  python3 scripts/check_requestid_capture.py --files "${STAGED_PY[@]}" 2>/dev/null || {
+    echo "[pre-commit] FAIL: RequestId capture check failed on staged .py files"
+    echo "  Run 'python3 scripts/check_requestid_capture.py --files <files>' to see details."
+    exit 1
+  }
 fi
 
 # --- Frontmatter validation on staged SKILL.md ---

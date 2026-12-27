@@ -78,6 +78,8 @@ class SuccessEntry:
         "operation",
         "scores",
         "skill",
+        "sources",
+        "_sources_recorded",
     )
 
     def __init__(self, **kwargs: Any) -> None:
@@ -92,9 +94,18 @@ class SuccessEntry:
             self.last_hit = self.first_hit
         if self.avg_iter is None:
             self.avg_iter = float(self.iter) if self.iter is not None else 1.0
+        if self.sources is None:
+            self.sources = set()
+        elif not isinstance(self.sources, set):
+            self.sources = set(self.sources)
+        if self._sources_recorded is None:
+            # Rows parsed from tables without a Sources column keep legacy fallback.
+            self._sources_recorded = bool(self.sources)
 
     def to_dict(self) -> dict[str, Any]:
-        return {f: getattr(self, f) for f in self.__slots__}
+        d = {f: getattr(self, f) for f in self.__slots__}
+        d["sources"] = sorted(getattr(self, "sources") or [])
+        return d
 
     @classmethod
     def from_pending(cls, raw: dict[str, Any]) -> SuccessEntry:
@@ -103,6 +114,7 @@ class SuccessEntry:
         sig = cmd[:80] if cmd else ""
         scores = raw.get("scores") or {}
         iter_count = raw.get("iter") or 1
+        src = source_of_pending(raw)
         return cls(
             skill=raw.get("skill") or "",
             operation=raw.get("operation") or "",
@@ -114,6 +126,8 @@ class SuccessEntry:
             last_hit=raw.get("timestamp", "")[:10],
             scores=scores,
             avg_iter=float(iter_count),
+            sources={src} if src else set(),
+            _sources_recorded=bool(src),
         )
 
 
@@ -186,6 +200,17 @@ def _parse_section(heading: str, lines: list[str]) -> dict[str, SuccessEntry]:
             except ValueError:
                 avg_iter = 1.0
 
+            sources: set[str] = set()
+            sources_recorded = "sources" in row
+            sources_raw = row.get("sources", "").strip()
+            if sources_recorded and sources_raw and sources_raw not in ("—", "-", "[]"):
+                try:
+                    parsed = json.loads(sources_raw)
+                    if isinstance(parsed, list):
+                        sources = {str(s).strip() for s in parsed if str(s).strip()}
+                except (json.JSONDecodeError, ValueError):
+                    sources = set()
+
             key = (skill, operation, sig)
             patterns[key] = SuccessEntry(
                 skill=skill,
@@ -198,6 +223,8 @@ def _parse_section(heading: str, lines: list[str]) -> dict[str, SuccessEntry]:
                 last_hit=last_hit,
                 scores=scores,
                 avg_iter=avg_iter,
+                sources=sources,
+                _sources_recorded=sources_recorded,
             )
     return patterns
 
@@ -230,7 +257,7 @@ def _scores_to_str(scores: dict[str, float]) -> str:
 def _emit_table(entries: dict[str, SuccessEntry], title: str) -> list[str]:
     headers = [
         "Skill", "Operation", "CommandSignature", "FullCommand",
-        "Iter", "Count", "FirstHit", "LastHit", "Scores", "AvgIter"
+        "Iter", "Count", "FirstHit", "LastHit", "Scores", "AvgIter", "Sources"
     ]
     lines = [title, "", "| " + " | ".join(headers) + " |", "| " + " | ".join(["---"] * len(headers)) + " |"]
     for key, e in sorted(entries.items(), key=lambda x: (-x[1].count, x[0][0])):
@@ -241,10 +268,12 @@ def _emit_table(entries: dict[str, SuccessEntry], title: str) -> list[str]:
         # Truncate full_command to avoid huge cells
         if len(full) > 200:
             full = full[:200] + "..."
+        sources = sorted(getattr(e, "sources", None) or [])
+        sources_cell = json.dumps(sources, ensure_ascii=False) if sources else "—"
         lines.append(
             f"| `{s}` | `{o}` | `{sig}` | `{full}` | "
             f"{e.iter} | {e.count} | {e.first_hit} | {e.last_hit} | "
-            f"{_scores_to_str(e.scores)} | {e.avg_iter:.1f} |"
+            f"{_scores_to_str(e.scores)} | {e.avg_iter:.1f} | {sources_cell} |"
         )
     return lines
 
@@ -305,6 +334,56 @@ def make_key(e: SuccessEntry) -> tuple[str, str, str]:
     return (e.skill or "", e.operation or "", e.command_signature or "")
 
 
+def source_of_pending(raw: dict[str, Any]) -> str:
+    """Source id for one pending observation (one GCL run).
+
+    Uses run_id (preferred) or _source. Strips an '#iter-N' suffix so one run is
+    one source, matching failure_pattern_extract.source_of semantics.
+    """
+    src = (raw.get("run_id") or raw.get("_source") or "").strip()
+    return src.split("#", 1)[0]
+
+
+def _reconcile_success(entry: SuccessEntry, src: str, iter_count: int | float) -> bool:
+    """Apply one observation to an existing success entry.
+
+    Returns True when the observation was counted (new source or legacy
+    no-source fallback), False when it was an idempotent replay of the same
+    source. avg_iter is updated only when counted, so replay never re-weights.
+    """
+    sources = entry.sources if isinstance(entry.sources, set) else set(entry.sources or [])
+    entry.sources = sources
+    stored_count = int(entry.count or 0)
+    if getattr(entry, "_sources_recorded", True):
+        unattributed = max(0, stored_count - len(sources))
+    else:
+        # Legacy row with no source provenance: preserve historical count.
+        unattributed = stored_count
+    iter_val = float(iter_count) if iter_count is not None else 1.0
+
+    if src:
+        if src in sources:
+            entry.count = len(sources) + unattributed
+            entry._sources_recorded = True
+            return False
+        prev_count = len(sources) + unattributed
+        sources.add(src)
+        new_count = len(sources) + unattributed
+        total = float(entry.avg_iter or 0.0) * prev_count + iter_val
+        entry.avg_iter = total / new_count if new_count else iter_val
+        entry.count = new_count
+        entry._sources_recorded = True
+        return True
+
+    # Legacy fallback: no attributable source, keep per-observation increment.
+    prev_count = stored_count
+    new_count = stored_count + 1
+    total = float(entry.avg_iter or 0.0) * prev_count + iter_val
+    entry.avg_iter = total / new_count if new_count else iter_val
+    entry.count = new_count
+    return True
+
+
 def today_str() -> str:
     return datetime.now().strftime("%Y-%m-%d")
 
@@ -346,23 +425,23 @@ def merge_batch(
             continue
         entry = SuccessEntry.from_pending(raw)
         key = make_key(entry)
+        src = source_of_pending(raw)
+        iter_count = raw.get("iter") or 1
 
         # --- Substitution: check hot first ---
         if key in hot:
             h = hot[key]
-            h.count += 1
-            h.last_hit = today_str()
-            # Weighted average of avg_iter
-            total = h.avg_iter * (h.count - 1) + float(entry.iter or 1)
-            h.avg_iter = total / h.count
-            # Update scores with latest
-            if entry.scores:
-                h.scores = entry.scores
-            # Update iter to latest
-            h.iter = entry.iter
-            # Update full_command if changed
-            if entry.full_command:
-                h.full_command = entry.full_command
+            counted = _reconcile_success(h, src, iter_count)
+            if counted:
+                h.last_hit = today_str()
+                # Update scores with latest
+                if entry.scores:
+                    h.scores = entry.scores
+                # Update iter to latest
+                h.iter = entry.iter
+                # Update full_command if changed
+                if entry.full_command:
+                    h.full_command = entry.full_command
 
         # --- Substitution: check warm ---
         elif key in warm:
@@ -370,13 +449,38 @@ def merge_batch(
             gap = days_between(warm[key].last_hit, today_str())
             if gap <= SILENCE_THRESHOLD_DAYS:
                 # Revive: move from warm to hot
-                warm[key].last_hit = today_str()
-                warm[key].count += 1
-                hot[key] = warm[key]
+                revived = warm[key]
+                counted = _reconcile_success(revived, src, iter_count)
+                if counted:
+                    revived.last_hit = today_str()
+                    if entry.scores:
+                        revived.scores = entry.scores
+                    revived.iter = entry.iter
+                    if entry.full_command:
+                        revived.full_command = entry.full_command
+                hot[key] = revived
                 del warm[key]
             else:
-                # No revival: create new entry in hot (warm gets stale, will be evicted later)
+                # Stale warm copy is superseded: drop it before creating the fresh
+                # hot entry, otherwise the same key exists in both layers (V1/V3).
+                del warm[key]
                 hot[key] = entry
+
+        # --- Substitution: check cold ---
+        elif key in cold:
+            # Cold hit: reconcile in place; revive to hot only if recently seen.
+            gap = days_between(cold[key].last_hit or "", today_str())
+            counted = _reconcile_success(cold[key], src, iter_count)
+            if counted:
+                cold[key].last_hit = today_str()
+                if entry.scores:
+                    cold[key].scores = entry.scores
+                cold[key].iter = entry.iter
+                if entry.full_command:
+                    cold[key].full_command = entry.full_command
+            if gap <= SILENCE_THRESHOLD_DAYS:
+                hot[key] = cold[key]
+                del cold[key]
 
         # --- Fresh entry ---
         else:
@@ -401,7 +505,15 @@ def merge_batch(
                     warm[k] = e
             del hot[k]
 
-    # --- Warm cap: evict to cold ---
+    _clamp_warm_cold(warm, cold)
+    return hot, warm, cold
+
+
+def _clamp_warm_cold(
+    warm: dict[str, SuccessEntry],
+    cold: dict[str, SuccessEntry],
+) -> None:
+    """Enforce WARM_LIMIT (evict warm → cold) and COLD_LIMIT (prune) in place."""
     if len(warm) > WARM_LIMIT:
         evict_keys = sorted(
             warm.keys(),
@@ -411,19 +523,14 @@ def merge_batch(
         for k in evict_keys[:needed]:
             cold[k] = warm[k]
             del warm[k]
-
-    # --- Cold cap: hard prune lowest count ---
     if len(cold) > COLD_LIMIT:
         keep_keys = sorted(
             cold.keys(),
             key=lambda k: -cold[k].count,
         )[:COLD_LIMIT]
-        # Save entries before clearing, then rebuild
         kept_entries = {k: cold[k] for k in keep_keys}
         cold.clear()
         cold.update(kept_entries)
-
-    return hot, warm, cold
 
 
 # ---------------------------------------------------------------------------

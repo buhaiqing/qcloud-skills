@@ -61,7 +61,7 @@ Each pattern in `docs/failure-patterns.md` follows this structure:
 
 | Rule | Description |
 |------|-------------|
-| **Token budget** | `docs/failure-patterns.md` ≤ 200 lines, enforced by dropping the least-recurring rows — on **both** storage paths. The layered `--layered` write reaches the same file through `HOT_PATH`, so it caps the rendered hot layer by lines rather than by its 200-*row* limit (`HOT_LIMIT`, which renders as ~214 lines) |
+| **Token budget** | `docs/failure-patterns.md` rendered hot file is capped by line budget (`MAX_LINES`, default 200, via `enforce_line_cap`) and by dropping the least-recurring rows — on **both** storage paths. The layered `--layered` write reaches the same file through `HOT_PATH`; it applies both a row cap (`HOT_LIMIT`) and the rendered-line cap (`MAX_LINES`) |
 | **Dedup** | Before adding, check if pattern exists (match by `skill` + `command` + `error`). If it exists, add this trace to its `sources`; `count` follows the source set (§10) |
 | **Source** | Patterns come from: (1) GCL trace `failure_pattern` field, (2) lessons learned captured after Self-Review Round 1/2 findings |
 | **Review** | Patterns are reviewed monthly. Patterns with `count ≥ 10` are candidates for promotion to Anti-Patterns sections |
@@ -238,10 +238,11 @@ so omitting it silently re-caps warm/cold and demotion destroys memory instead o
 it. `render` selects the emitter whose line count is capped — `_emit_store` by default,
 `emit_layer` for the layered hot layer.
 
-`HOT_LIMIT` / `WARM_LIMIT` / `COLD_LIMIT` are **row** counts, not line counts. The hot layer's
-file *is* `docs/failure-patterns.md`, so both budgets bind there and they are not the same
-budget: 200 rows render as ~214 lines with the shared 8-column schema. `--layered` therefore
-applies both — `merge_failure_batch()` accumulates to the row cap and demotes hot → warm, then
+`HOT_LIMIT` / `WARM_LIMIT` / `COLD_LIMIT` are **row** counts, not rendered-line counts. The hot
+layer's file *is* `docs/failure-patterns.md`, so two caps apply there: the row cap
+(`HOT_LIMIT`) and the rendered-line budget (`MAX_LINES`, enforced by `enforce_line_cap`). They
+are related but different dimensions (rows vs rendered lines). `--layered` therefore applies
+both — `merge_failure_batch()` accumulates to the row cap and demotes hot → warm, then
 `main()` caps the rendered hot layer at `MAX_LINES` and demotes what it evicts to warm as well.
 Rows are demoted, never destroyed: the layered store's promise is that the number of
 *retained* patterns is not bounded by the single-file line budget. Warm and cold are separate

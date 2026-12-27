@@ -186,11 +186,22 @@ def validate_git_diff(root: Path, base_ref: str) -> tuple[list[str], list[str]]:
         if not work_version or not work_updated:
             errors.append(f"{rel}: missing metadata.version/last_updated (git-diff bump check)")
             continue
-        if work_version == base_version or work_updated == base_updated:
+        iso_date = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+        if not iso_date.match(work_updated):
+            errors.append(
+                f"{rel}: metadata.last_updated must be YYYY-MM-DD (got {work_updated!r})"
+            )
+            continue
+        if work_version == base_version:
             errors.append(
                 f"{rel}: metadata.version/last_updated not bumped since {base_ref} "
                 f"(base version={base_version or '-'}, last_updated={base_updated or '-'}; "
                 f"work version={work_version}, last_updated={work_updated})"
+            )
+        elif base_updated and iso_date.match(base_updated) and work_updated < base_updated:
+            errors.append(
+                f"{rel}: metadata.last_updated regressed since {base_ref} "
+                f"(base last_updated={base_updated or '-'}; work last_updated={work_updated})"
             )
     return errors, notes
 
