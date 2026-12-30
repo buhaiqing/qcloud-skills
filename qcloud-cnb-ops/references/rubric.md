@@ -66,7 +66,7 @@ If the operation is not in the left column, the Orchestrator skips the GCL loop 
 
 | Check | Score 1 | Score 0.5 | Score 0 |
 |---|---|---|---|
-| Effective placeholders (`{{user.repo}}`, `{{user.number}}`, `{{sn}}`) resolved in trace | ✓ | one missing with note | unresolved placeholder |
+| Effective placeholders (`{{user.repo}}`, `{{user.number}}`, `{{user.sn}}`) resolved in trace | ✓ | one missing with note | unresolved placeholder |
 | `trace` id captured on error | ✓ | — | no diagnostic evidence |
 | Build diagnosis cites failing stage/command | ✓ | — | generic "build failed" |
 

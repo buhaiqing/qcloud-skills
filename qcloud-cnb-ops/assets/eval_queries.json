@@ -48,6 +48,18 @@
     "expected_flow": "cnb registries list-packages"
   },
   {
+    "query": "检查 CNB 仓库的流水线构建状态",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb build get-build-status"
+  },
+  {
+    "query": "CNB 流水线构建失败，帮我看构建日志",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb build get-build-logs"
+  },
+  {
     "query": "Create a CODING CI/CD pipeline for my repository",
     "should_trigger": false,
     "reason": "CODING DevOps pipelines are owned by qcloud-cicd-ops"
@@ -76,5 +88,10 @@
     "query": "Create a CBS cloud disk and attach it to an instance",
     "should_trigger": false,
     "reason": "Cloud Block Storage is owned by qcloud-cbs-ops"
+  },
+  {
+    "query": "帮我配置一条 CODING 流水线，构建后部署到测试环境",
+    "should_trigger": false,
+    "reason": "CODING CI/CD pipelines (shared CJK word 流水线) are owned by qcloud-cicd-ops"
   }
 ]

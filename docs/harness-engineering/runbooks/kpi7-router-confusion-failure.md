@@ -72,7 +72,7 @@ a KPI weakening, not a fix.
 ## First diagnosis
 
 ```bash
-ls qcloud-*-ops/assets/eval_queries.json | wc -l   # expect 33
+ls qcloud-*-ops/assets/eval_queries.json | wc -l   # expect 34
 ls audit-results/router-confusion.json              # expect exists after first run
 ```
 
@@ -150,7 +150,7 @@ skill the router cannot route raises both averages — that is not a routing
 improvement, it is a deleted measurement.
 
 ```bash
-ls -d qcloud-*-ops | wc -l    # expect 33
+ls -d qcloud-*-ops | wc -l    # expect 34
 ```
 
 Fix: restore the deleted skill directory (and make it routable — V3/V5), or, if
@@ -178,8 +178,8 @@ diff <(jq -S . audit-results/router-confusion.json) /tmp/last-known.json
 
 See also: [kpi-pattern.md § Case study](../kpi-pattern.md#case-study-scoring-qcloud-skills-kpis-against-the-8-attributes) for what
 counts as a healthy baseline. Today (measured against owning-skill ground truth,
-not the phantom `intent` key, over all 33 routable skills): avg top1=94.25%,
-misdelegation=3.13% over 33/33 scoreable skills; 4.14% of queries route
+not the phantom `intent` key, over all 34 routable skills): avg top1=94.42%,
+misdelegation=3.04% over 34/34 scoreable skills; 4.02% of queries route
 nowhere (`fallback` in `audit-results/router-confusion.json`). The ratchet is
 0.93, the misdelegation ceiling 0.05, the target 0.70 (now above target, so the
 BELOW TARGET gap line no longer prints).

@@ -27,7 +27,7 @@ from typing import Any
 # Mirrors AGENTS.md §8. Single source of truth — when AGENTS.md changes,
 # update this set and re-run check.
 GCL_SKILLS: frozenset[str] = frozenset({
-    # Product-scoped (31)
+    # Product-scoped (32)
     "qcloud-cvm-ops", "qcloud-cdb-ops", "qcloud-clb-ops", "qcloud-cos-ops",
     "qcloud-es-ops", "qcloud-redis-ops", "qcloud-tke-ops", "qcloud-vpc-ops",
     "qcloud-cam-ops", "qcloud-cdn-ops", "qcloud-cbs-ops", "qcloud-cls-ops",

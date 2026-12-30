@@ -87,14 +87,14 @@ skill with a unique intent keyword, a frontmatter `trigger_phrase`, or a unique
 product alias. A skill the router structurally cannot return scores a 0.0 on
 every positive *and* a 0.0 on misdelegation, so averaging it in dilutes both
 arms; such a skill is excluded and named in `unmeasured:`. With frontmatter
-trigger phrases wired into the router, **33 of 33** registry skills are
+trigger phrases wired into the router, **34 of 34** registry skills are
 routable, so every skill is scoreable (`unmeasured: none`):
 
 | basis | skills | avg top1 | avg misdelegation | fallback |
 |---|---|---|---|---|
-| scoreable (routable) — guard + vendor filter + trigger vocabulary + SQL brand token guard + generic `api` suppression | 33 | **94.25%** | **3.13%** | **4.14%** |
+| scoreable (routable) — guard + vendor filter + trigger vocabulary + SQL brand token guard + generic `api` suppression + CNB skill | 34 | **94.42%** | **3.04%** | **4.02%** |
 
-The 33 skills carry 406 positives (min 3, max 35). The router now reads the
+The 34 skills carry 416 positives (min 3, max 35). The router now reads the
 frontmatter `trigger_phrases` (natural-language phrases the skill author
 already writes) in addition to API-name `intent_keywords`, so queries match the
 author's domain vocabulary instead of only CamelCase API names. Fallback
@@ -315,18 +315,20 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    or passed. Read job results, not a single job badge. The CI-hooked claim in
    the matrix stays conditional: wired and blocking in its own job, executed
    only when `validate` is green.
-8. **KPI#7's ratchet stays at the Round 4 measurement (0.93); Round 5 did not move the two-decimal floor (2026-12-27).**
-   Current measurement is **94.2498%** avg top1 / **3.1313%** misdelegation over
-   33/33 routable skills (Round 7 suppressed the generic `"api"` match in
+8. **KPI#7's ratchet stays at the Round 4 measurement (0.93); Rounds 5–9 did not move the two-decimal floor (2026-12-30).**
+   Current measurement is **94.42%** avg top1 / **3.04%** misdelegation over
+   34/34 routable skills (Round 7 suppressed the generic `"api"` match in
    `_trigger_score` while keeping phrase denominators: CloudBase/AGSX API-key
-   queries stopped routing to apigw, 3 fixed / 0 broke). The ratchet stays
+   queries stopped routing to apigw, 3 fixed / 0 broke; R8 added `qcloud-cnb-ops`
+   as the 34th product skill, 94.25%→94.42%; R9 added CNB-qualified CJK pipeline
+   trigger phrases and a stale-registry trigger-drift guard). The ratchet stays
    **0.93** because the two-decimal floor of 0.942498 is still 0.93 (1.2498pp
    under measured) and the ceiling 0.05
-   unchanged (1.8687pp above measured — wide enough that one flipped negative in
+   unchanged (1.96pp above measured — wide enough that one flipped negative in
    a 3-negative skill, a 1.0101pp step, does not trip it). The smallest skill
-   has 3 positives, so one flipped query moves the 33-skill average by
-   `1 / (3 × 33)` = **1.0101pp**; the largest (`qcloud-finops-ops`, 35 positives)
-   moves it 0.0866pp. The H-53 buffer zone (1.5pp noise band + 2.5pp
+   has 3 positives, so one flipped query moves the 34-skill average by
+   `1 / (3 × 34)` = **0.9804pp**; the largest (`qcloud-finops-ops`, 35 positives)
+   moves it 0.0840pp. The H-53 buffer zone (1.5pp noise band + 2.5pp
    meaningful-regression band, effective floor 0.89) absorbs a single query flip
    fleet-wide, so one query edit does not redden the build — a drop below 89%
    fails (reverting the 12 Round 4 trigger edits lands at 84.45% and DOES
@@ -334,7 +336,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    lands at 93.17%, which is still above 0.93 (and far above 0.89), so the gate
    ratchet alone does NOT catch a Round 5 revert — its teeth are the two
    `harness_router_test.py` pin methods and 7 mutation kills. The measured
-   baseline (94.25%) is above the 0.70 target, so the
+   baseline (94.42%) is above the 0.70 target, so the
    `BELOW TARGET 70.00%` line no longer prints; the target remains the
    aspiration line the gate measures against. *(Earlier baselines: Round 1
    74.4949% / 5.1108% at 0.74 / 0.07; Round 2 77.3457% / 3.4343% at 0.77 /

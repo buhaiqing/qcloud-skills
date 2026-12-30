@@ -6,7 +6,8 @@ description: >-
   pipelines and build logs, artifact registries, cloud-native workspaces,
   missions, or NPC roles on cnb.cool. User mentions CNB, Cloud Native Build,
   云原生构建, cnb.cool, .cnb.yml, NPC, 云原生开发, 任务集, CNB CLI, CNB
-  pipeline, CNB registry, CNB issue. Not for CODING DevOps pipelines (use
+  pipeline, CNB registry, CNB issue, CNB 流水线, CNB 构建流水线, CNB build
+  pipeline. Not for CODING DevOps pipelines (use
   `qcloud-cicd-ops`), Tencent Cloud CAM (use `qcloud-cam-ops`), or TKE cluster
   operations (use `qcloud-tke-ops`).
 license: MIT

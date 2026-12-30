@@ -223,6 +223,21 @@ class RouterRegistryStaleGuardTest(unittest.TestCase):
             )
         )
 
+    def test_trigger_vocabulary_drift_is_stale(self) -> None:
+        """Editing a SKILL.md trigger clause must invalidate the gitignored
+        registry even when all router keys are present (R-CHIEF-COMPOUND)."""
+        import build_skill_registry
+
+        fresh = build_skill_registry.build()
+        self.assertFalse(check_kpi_gates.registry_triggers_stale(fresh))
+        # Mutate one skill's trigger phrases in the emitted copy.
+        fresh["skills"][0]["trigger_phrases"] = ["__stale__"]
+        self.assertTrue(check_kpi_gates.registry_triggers_stale(fresh))
+        # Restore and mutate routing_signals (the other ROUTER_REGISTRY_KEYS).
+        fresh["skills"][0]["trigger_phrases"] = build_skill_registry.build()["skills"][0]["trigger_phrases"]
+        fresh["skills"][0]["routing_signals"] = ["__stale__"]
+        self.assertTrue(check_kpi_gates.registry_triggers_stale(fresh))
+
 
 class Kpi7RouterThresholdTest(unittest.TestCase):
     def test_fails_below_router_min_top1_accuracy(self) -> None:

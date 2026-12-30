@@ -353,6 +353,39 @@ def registry_lacks_router_keys(skills: list[dict]) -> bool:
     return any(any(k not in s for k in ROUTER_REGISTRY_KEYS) for s in skills)
 
 
+def registry_triggers_stale(registry: dict, root: Path | None = None) -> bool:
+    """True when the gitignored registry's router keys drift from the current
+    SKILL.md frontmatter on disk.
+
+    `registry_lacks_router_keys` only catches structural gaps (missing keys),
+    so editing a SKILL.md trigger clause leaves the cached registry intact and
+    the gate silently measures the old vocabulary. Load the builder from `root`
+    (default ROOT) via spec_from_file_location so a patched ROOT in tests is
+    honoured rather than hitting a cached `sys.modules` copy (single source).
+    """
+    base = root if root is not None else ROOT
+    builder = base / "scripts" / "build_skill_registry.py"
+    if not builder.is_file() or not registry.get("skills"):
+        return False
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_cnb_builder", builder)
+    if spec is None or spec.loader is None:
+        return False
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    current = {
+        s["name"]: {k: s.get(k, []) for k in ROUTER_REGISTRY_KEYS}
+        for s in module.build()["skills"]
+    }
+    emitted = {
+        s["name"]: {k: s.get(k, []) for k in ROUTER_REGISTRY_KEYS}
+        for s in registry["skills"]
+    }
+    return current != emitted
+
+
 def kpi7_router_confusion() -> tuple[str, str, str]:
     """KPI#7: emit confusion matrix per skill into audit-results/router-confusion.json.
 
@@ -398,7 +431,10 @@ def kpi7_router_confusion() -> tuple[str, str, str]:
     if (
         builder.is_file()
         and registry.get("skills")
-        and registry_lacks_router_keys(registry["skills"])
+        and (
+            registry_lacks_router_keys(registry["skills"])
+            or registry_triggers_stale(registry)
+        )
     ):
         emit = _run(["python3", "scripts/build_skill_registry.py", "--emit"])
         if emit.returncode != 0:

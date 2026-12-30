@@ -633,8 +633,12 @@ class HarnessRouterTest(unittest.TestCase):
             "Check the CNB build status and logs for sn cnb-123": "qcloud-cnb-ops",
             "Review this CNB pull request and tell me its CI status": "qcloud-cnb-ops",
             "List docker packages in our CNB artifact registry": "qcloud-cnb-ops",
+            # CNB-qualified CJK pipeline phrases must beat cicd's bare 流水线.
+            "检查 CNB 仓库的流水线构建状态": "qcloud-cnb-ops",
+            "CNB 流水线构建失败，帮我看构建日志": "qcloud-cnb-ops",
             # Anti-steal: CODING DevOps and neighbours keep their own queries.
             "Create a CODING CI/CD pipeline for my repository": "qcloud-cicd-ops",
+            "帮我配置一条 CODING 流水线，构建后部署到测试环境": "qcloud-cicd-ops",
             "Deploy a container workload to TKE cluster": "qcloud-tke-ops",
             "Create a CVM instance in ap-guangzhou": "qcloud-cvm-ops",
         }
