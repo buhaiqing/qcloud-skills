@@ -18,7 +18,7 @@ compatibility: >-
   (cnb.cool or the private deployment host).
 metadata:
   author: qcloud
-  version: "1.0.0"
+  version: "1.1.0"
   last_updated: "2026-12-30"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
@@ -176,14 +176,138 @@ console as the primary agent execution path**.
 
 ## Quick Start
 
-1. Check the CLI: `command -v cnb` — if absent, install with
-   `npm install -g @cnbcool/cnb-cli` (or run the Docker image `cnbcool/cnb-cli`).
+> **New to CNB or onboarding a project?** Follow
+> [`## Beginner Onboarding Wizard`](#beginner-onboarding-wizard-first-cnb-project)
+> below — it auto-detects the local environment (installs `cnb` only after
+> confirmation) and walks S0→S7 to a green pipeline.
+
+1. Check the CLI: `command -v cnb` — if absent, follow wizard state **S0**
+   (auto-detect OS/arch/tools, then confirm before installing:
+   `npm install -g @cnbcool/cnb-cli`, the shell/Windows installer, or the
+   `cnbcool/cnb-cli` Docker image).
 2. Check auth: `cnb status` — if not logged in, run `cnb login` (OAuth2 device
    flow prints a URL for the user) or export `CNB_TOKEN`.
 3. Discover in-scope commands (never guess flags):
    `cnb --help`, `cnb <module> --help`, `cnb <module> <tool> --help`.
 4. For the current repo/Issue context: `cnb --short` prints the matching quick
    commands.
+
+## Beginner Onboarding Wizard (first CNB project)
+
+> Use when the user is new to CNB or asks how to get a project running (what to
+> configure, whether a token is needed). Walk the states in order: print the
+> state id, run the entry check, then act. Stop at the first failing state and
+> map the error with the Error Code Reference. Ask only for `{{user.*}}` values —
+> **never ask for or echo the token value**.
+
+### S0 — Local environment auto-detect (read-only, always first)
+
+Run the block for this OS and record the facts before proposing anything:
+
+```bash
+uname -s; uname -m; echo "shell=$SHELL"
+command -v cnb && cnb --version || echo "cnb=MISSING"
+command -v node && node --version || echo "node=MISSING"
+command -v npm && npm --version || echo "npm=MISSING"
+command -v docker && docker --version || echo "docker=MISSING"
+command -v curl || echo "curl=MISSING"
+test -n "$CNB_TOKEN" && echo "CNB_TOKEN=set" || echo "CNB_TOKEN=unset"
+test -f "$HOME/.cnb/token" && echo "login_file=present" || echo "login_file=absent"
+```
+
+```powershell
+# Windows PowerShell
+[System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+(Get-Command cnb  -ErrorAction SilentlyContinue).Source
+(Get-Command node -ErrorAction SilentlyContinue).Version
+(Get-Command npm  -ErrorAction SilentlyContinue).Version
+(Get-Command docker -ErrorAction SilentlyContinue).Version
+if ($env:CNB_TOKEN) { "CNB_TOKEN=set" } else { "CNB_TOKEN=unset" }
+Test-Path "$env:USERPROFILE\.cnb\token"
+```
+
+Map the detection result to an install path (first matching row wins):
+
+| Detected | Install path (run only after confirmation) | Needs user confirm |
+|---|---|---|
+| `cnb` present | none — verify `cnb --version` | no |
+| npm + Node >= 20 (package `engines`) | `npm install -g @cnbcool/cnb-cli` | yes (`{{user.install_confirm}}=true`) |
+| macOS/Linux + `curl` (no Node needed) | `curl -fsSL https://cnb.cool/cnb/skills/cnb-skill/-/git/raw/main/install.sh | sh` (binary into `~/.local/bin` or a writable PATH dir) | yes |
+| Windows x64 | `irm https://cnb.cool/cnb/skills/cnb-skill/-/git/raw/main/install.ps1 | iex` (→ `%USERPROFILE%\.cnb\bin`) or `cnb-windows-x64.exe` from the repo Releases | yes |
+| `docker` present (no host install wanted) | `docker run --rm -v "$PWD:$PWD" -w "$PWD" cnbcool/cnb-cli cnb --help` | yes (use container) |
+| none of the above | name the missing prerequisite (Node.js LTS >= 20 / curl / Docker) and offer to install it with the detected package manager (`brew` / `apt` / `dnf` / `winget`) | yes |
+
+**Install protocol (never skip):**
+
+1. Check `cnb --version` first; if present, skip installation entirely.
+2. If absent: show the detected OS/arch/shell + available tools + the exact command
+   from the table above, then **ask the user whether to install**
+   (`{{user.install_confirm}}=true`). Do not install, do not run `sudo`, do not
+   edit shell profiles, and do not switch package managers without that confirmation.
+3. After yes: run the chosen command → pass criterion is `cnb --version` printing a
+   version. If it fails, try the next compatible row.
+4. If every path fails (or the user declines), report the command + error and
+   continue with the OpenAPI HTTPS fallback (`curl` + `CNB_TOKEN`).
+
+### S1–S7 — from zero to a green pipeline
+
+| State | Entry check | Action | Pass criterion |
+|---|---|---|---|
+| **S1 Auth** | `cnb status` | `cnb login` (OAuth2 device flow — hand the printed URL to the user) **or** export `CNB_TOKEN` created at https://cnb.cool/profile/token | `cnb status` shows logged in and `cnb users get-user-info` returns `username` |
+| **S2 Organization** | `cnb organizations get-group --group {{user.org}}` | if missing: `cnb organizations create-organization --path {{user.org}}` (needs `group-manage:rw`) | `get-group` returns group info |
+| **S3 Repository** | `cnb repositories get-by-id --repo {{user.org}}/{{user.repo}}` | if missing: `cnb repositories create-repo --slug {{user.org}} --name {{user.repo}}` | `get-by-id` returns repo info |
+| **S4 Seed `.cnb.yml`** | `cnb git get-content --repo {{user.org}}/{{user.repo}} --file-path .cnb.yml --ref main` | clone `https://cnb.cool/{{user.org}}/{{user.repo}}.git` (Git HTTPS username `cnb`, password = access token), add the minimal `.cnb.yml` below, commit, push to `main`; alternatives: CNB workspace web IDE, or `@WorkBuddyCode` in an Issue | `get-content` returns the pipeline file |
+| **S5 Run pipeline** | `cnb build get-build-logs --repo {{user.org}}/{{user.repo}} --page-size 5` | push to `main` fires the `push` event; or, if `.cnb.yml` has an `api_trigger:` stanza, `cnb build start-build --repo {{user.org}}/{{user.repo}} --branch main --event api_trigger` (write op, confirm first) | a build with an `sn` appears |
+| **S6 Verify** | `cnb build get-build-status --repo {{user.org}}/{{user.repo}} --sn {{user.sn}}` | re-check until terminal; on `error`/`cancel` run `get-build-stage` + `get-build-logs` | `status: success` |
+| **S7 Optional** | — | add optional files below; branch protection `cnb git-settings post-branch-protection --repo {{user.org}}/{{user.repo}} ...` | optional |
+
+Minimal `.cnb.yml` (repo root, from the official docs example):
+
+```yaml
+main:
+  push:
+    - name: ci
+      docker:
+        image: node:22
+      stages:
+        - name: install
+          script: npm install
+        - name: test
+          script: npm test
+# Uncomment only if API-triggered builds are needed (start-build --event api_trigger)
+# api_trigger:
+#   - name: manual
+#     docker:
+#       image: node:22
+#     stages:
+#       - script: echo manual
+```
+
+### What must be configured to run
+
+| Item | Required? | Notes |
+|---|---|---|
+| Organization + repository | yes | S2/S3 |
+| `.cnb.yml` at repo root | yes | declares branch + event + stages; nothing else is needed for a first pipeline |
+| Role | yes | trigger build = Developer or above; view build logs = Reporter or above; rebuild = Developer or above |
+| Token (local CLI / raw OpenAPI) | yes, local only | see token table below |
+| `.cnb/settings.yml`, `.ide/dockerfile`, `.cnb/web_trigger.yml`, `.cnb/tag_deploy.yml`, `.cnb/security/code_scan_config.yml` | optional | NPC/UI/tag config, workspace image, manual trigger buttons, tag deploy, security scan |
+
+### Token requirements by surface
+
+| Surface | Token needed? | How |
+|---|---|---|
+| Local CLI / agent shell | **YES** | `CNB_TOKEN` env var **or** `cnb login` (per-host state in `~/.cnb/token`) |
+| CNB pipeline script | NO | `CNB_TOKEN` injected automatically, current-repo scoped, destroyed after the build |
+| NPC in Issue/PR (`@WorkBuddyCode` / `@org/repo(role)`) | NO | platform signs a task-scoped token for the principal user |
+| Git HTTPS clone/push | **YES** | username `cnb`, password = access token (or read-only deploy token) |
+| CNB workspace (web IDE) | NO | browser session |
+| Raw OpenAPI via curl | **YES** | `Authorization: Bearer $CNB_TOKEN` |
+
+Access tokens are created in Profile settings → Access Tokens
+(https://cnb.cool/profile/token); default scopes are read-only on public
+resources, private repos need explicit scopes (docs `/zh/guide/access-token.md`).
+
 
 ## Capabilities at a Glance
 
@@ -429,6 +553,7 @@ This skill participates in the **Generator-Critic-Loop (GCL)** (`gcl: required`,
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.1.0 | 2026-12-30 | Add Beginner Onboarding Wizard (S0 environment auto-detect + per-OS install paths with confirmation, S1–S7 zero-to-green states, minimal config + token-by-surface tables) |
 | 1.0.0 | 2026-12-30 | Initial CNB ops skill (cli-first, `cnb` CLI 1.26.33; 4 slices; 14 error rules; safety gates; GCL artifacts) |
 
 > 任务完成后按根 AGENTS.md 的「复利资产沉淀机制 (CADL)」复盘并沉淀可复用资产。
