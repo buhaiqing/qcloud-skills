@@ -623,6 +623,25 @@ class HarnessRouterTest(unittest.TestCase):
             got = harness_router.select_top1(registry, q)["top1_skill"]
             self.assertEqual(got, want, q)
 
+    def test_cnb_routes_without_stealing_cicd_and_neighbors(self) -> None:
+        """CNB trigger vocabulary must own CNB queries and must not steal
+        CODING CI/CD or neighbouring product queries (shared CJK words like
+        '流水线' belong to qcloud-cicd-ops)."""
+        registry = build_skill_registry.build()
+        cases = {
+            "帮我查看 CNB 仓库的 Issue 列表": "qcloud-cnb-ops",
+            "Check the CNB build status and logs for sn cnb-123": "qcloud-cnb-ops",
+            "Review this CNB pull request and tell me its CI status": "qcloud-cnb-ops",
+            "List docker packages in our CNB artifact registry": "qcloud-cnb-ops",
+            # Anti-steal: CODING DevOps and neighbours keep their own queries.
+            "Create a CODING CI/CD pipeline for my repository": "qcloud-cicd-ops",
+            "Deploy a container workload to TKE cluster": "qcloud-tke-ops",
+            "Create a CVM instance in ap-guangzhou": "qcloud-cvm-ops",
+        }
+        for q, want in cases.items():
+            got = harness_router.select_top1(registry, q)["top1_skill"]
+            self.assertEqual(got, want, q)
+
 
 if __name__ == "__main__":
     unittest.main()

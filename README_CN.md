@@ -66,6 +66,7 @@ Canonical 技能清单以仓库中的 `qcloud-*` 目录和 `AGENTS.md` 为准。
 | `qcloud-cloudbase-ops` | 云开发 CloudBase (TCB) | 环境生命周期、云数据库、云存储、云函数、静态托管、鉴权域名、API 密钥 |
 | `qcloud-apigw-ops` | API 网关 | 服务生命周期、API 定义、发布与环境管理、使用计划、自定义域名、IP 策略、插件 |
 | `qcloud-tdmq-ops` | 分布式消息队列 TDMQ | RocketMQ/Pulsar/RabbitMQ/CMQ 集群、主题、订阅、位点重置、消息回溯、死信队列 |
+| `qcloud-cnb-ops` | 云原生构建 CNB | 仓库/Git、Issue/PR、`.cnb.yml` 流水线构建与诊断、制品库、云原生开发工作区、任务集、知识库、NPC；`cnb` CLI 主路径（cli-first） |
 | `qcloud-vpn-ops` | VPN（IPSec / SSL VPN） | VPN 网关、VPN 通道、客户网关、SSL VPN 服务端/客户端、混合云连接 |
 | `qcloud-test-ops` | 验收验证 stub | 零代码路由/委派验证、SkillRegistry 发现校验；cli-only，委派 qcloud-monitor-ops |
 

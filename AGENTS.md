@@ -14,7 +14,7 @@ Collection of Tencent Cloud AI Agent skills (OpenSpec) for ops runbooks. Each sk
 qcloud-skills/
   scripts/                     # Shared executables: validate_*, gcl_runner, gcl_trace_aggregate
   audit-results/               # Runtime output (gitignored)
-  qcloud-[product]-ops/        # 33 skill directories
+  qcloud-[product]-ops/        # 34 skill directories
     SKILL.md                   # YAML frontmatter + Markdown runbook
     assets/
       eval_queries.json        # Intent classification test set
@@ -25,9 +25,9 @@ qcloud-skills/
 
 All schemas, handoff contracts, and skill-specific config live under the owning skill's `assets/` (or `references/` for Markdown-only contracts).
 
-## Skills inventory (38)
+## Skills inventory (39)
 
-- Product-scoped (33): `cvm`, `cdb`, `clb`, `cos`, `es`, `redis`, `monitor`, `tke`, `vpc`, `cam`, `cdn`, `cbs`, `cls`, `ckafka`, `cloudbase`, `scf`, `mongodb`, `postgres`, `ssl`, `agsregistry`, `agsruntime`, `agsx`, `finops`, `ccn`, `vpn`, `dc`, `cicd`, `service-mesh`, `migration`, `tcop`, `tdmq`, `test`, `apigw`
+- Product-scoped (34): `cvm`, `cdb`, `clb`, `cos`, `es`, `redis`, `monitor`, `tke`, `vpc`, `cam`, `cdn`, `cbs`, `cls`, `ckafka`, `cloudbase`, `scf`, `mongodb`, `postgres`, `ssl`, `agsregistry`, `agsruntime`, `agsx`, `finops`, `ccn`, `vpn`, `dc`, `cicd`, `service-mesh`, `migration`, `tcop`, `tdmq`, `test`, `apigw`, `cnb`
 - Cross-product (4): `qcloud-aiops-diagnosis`, `qcloud-proactive-inspection`, `qcloud-well-architected-review`, `qcloud-copilot`
 - Meta-skill (1): `qcloud-skill-generator` (scaffolds/updates other skills)
 

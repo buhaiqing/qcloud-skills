@@ -1,0 +1,35 @@
+# Example CNB pipeline configuration (.cnb.yml at repository root).
+# Syntax reference: https://docs.cnb.cool/zh/build/grammar.md
+# This file is a starting template — verify fields against the live docs before use.
+
+main:
+  push:
+    - name: build-and-test
+      docker:
+        image: node:22-bookworm-slim
+      stages:
+        - name: install-and-test
+          script: |
+            npm ci
+            npm test
+
+  pull_request:
+    - name: pr-check
+      docker:
+        image: node:22-bookworm-slim
+      stages:
+        - name: lint
+          script: |
+            npm ci
+            npm run lint
+
+# API-triggered build (cnb build start-build --event api_trigger)
+api_trigger:
+  - name: on-demand-build
+    docker:
+      image: node:22-bookworm-slim
+    stages:
+      - name: build
+        script: |
+          npm ci
+          npm run build

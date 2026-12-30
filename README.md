@@ -66,6 +66,7 @@ The canonical skill inventory is the set of `qcloud-*` directories in this repos
 | `qcloud-cloudbase-ops` | CloudBase (TCB) | Environment lifecycle, cloud database, cloud storage, cloud functions, static hosting, auth domains, API keys |
 | `qcloud-apigw-ops` | API Gateway | Service lifecycle, API definition, release/environment management, usage plans, custom domains, IP strategies, plugins |
 | `qcloud-tdmq-ops` | Distributed Message Queue (TDMQ) | RocketMQ/Pulsar/RabbitMQ/CMQ clusters, topics, subscriptions, offset reset, message rewind, dead-letter queues |
+| `qcloud-cnb-ops` | Cloud Native Build (CNB) | Repositories/Git, Issues/PRs, `.cnb.yml` pipeline builds and diagnostics, artifact registries, workspaces, missions, knowledge base, NPC; `cnb` CLI primary (cli-first) |
 | `qcloud-vpn-ops` | VPN (IPSec / SSL VPN) | VPN gateway, VPN tunnels, customer gateway, SSL VPN server/client, hybrid connectivity |
 | `qcloud-test-ops` | Acceptance validation stub | Zero-code routing/delegate verification, SkillRegistry discovery validation; cli-only, delegates to qcloud-monitor-ops |
 

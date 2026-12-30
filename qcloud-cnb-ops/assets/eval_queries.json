@@ -1,0 +1,80 @@
+[
+  {
+    "query": "帮我查看 CNB 仓库 my-org/demo 的 Issue 列表",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb issues list-issues"
+  },
+  {
+    "query": "Create an issue in my CNB repository my-org/demo",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb issues create-issue"
+  },
+  {
+    "query": "Check the CNB build status and logs for sn cnb-123",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb build get-build-status / get-build-logs"
+  },
+  {
+    "query": "Trigger a .cnb.yml pipeline build on branch main in CNB",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb build start-build"
+  },
+  {
+    "query": "Review this CNB pull request and tell me its CI status",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb pulls check-status"
+  },
+  {
+    "query": "List my CNB cloud native development workspaces",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb workspace list-workspaces"
+  },
+  {
+    "query": "Query the CNB knowledge base in repo my-org/docs",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb knowledge-base query-knowledge-base-get"
+  },
+  {
+    "query": "List docker packages in our CNB artifact registry",
+    "should_trigger": true,
+    "expected_skill": "qcloud-cnb-ops",
+    "expected_flow": "cnb registries list-packages"
+  },
+  {
+    "query": "Create a CODING CI/CD pipeline for my repository",
+    "should_trigger": false,
+    "reason": "CODING DevOps pipelines are owned by qcloud-cicd-ops"
+  },
+  {
+    "query": "Deploy a container workload to TKE cluster",
+    "should_trigger": false,
+    "reason": "TKE cluster operations are owned by qcloud-tke-ops"
+  },
+  {
+    "query": "Create a CVM instance in ap-guangzhou",
+    "should_trigger": false,
+    "reason": "CVM lifecycle is owned by qcloud-cvm-ops"
+  },
+  {
+    "query": "Query my Tencent Cloud bill for last month",
+    "should_trigger": false,
+    "reason": "Billing is owned by qcloud-finops-ops"
+  },
+  {
+    "query": "Configure a CAM policy for a sub-account",
+    "should_trigger": false,
+    "reason": "CAM policies are owned by qcloud-cam-ops"
+  },
+  {
+    "query": "Create a CBS cloud disk and attach it to an instance",
+    "should_trigger": false,
+    "reason": "Cloud Block Storage is owned by qcloud-cbs-ops"
+  }
+]

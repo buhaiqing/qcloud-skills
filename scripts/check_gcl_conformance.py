@@ -38,6 +38,7 @@ GCL_SKILLS: frozenset[str] = frozenset({
     "qcloud-ccn-ops", "qcloud-vpn-ops", "qcloud-dc-ops",
     "qcloud-cicd-ops", "qcloud-service-mesh-ops", "qcloud-migration-ops",
     "qcloud-tcop-ops", "qcloud-tdmq-ops", "qcloud-apigw-ops",
+    "qcloud-cnb-ops",
     # Cross-product (3)
     "qcloud-aiops-diagnosis", "qcloud-proactive-inspection",
     "qcloud-well-architected-review",

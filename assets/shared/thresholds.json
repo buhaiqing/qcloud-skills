@@ -8,7 +8,7 @@
   "router_min_top1_accuracy": 0.93,
   "router_max_misdelegation": 0.05,
   "router_target_top1_accuracy": 0.7,
-  "router_min_registry_skills": 33,
+  "router_min_registry_skills": 34,
   "evidence_min_records": 10,
   "evidence_max_age_days": 90,
   "tests_min_collected": 981,
