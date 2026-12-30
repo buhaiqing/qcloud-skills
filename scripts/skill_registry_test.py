@@ -9,6 +9,7 @@ Run via: cd scripts && python3 -m unittest skill_registry_test -v
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -410,15 +411,21 @@ class SkillRegistryFromRepoTest(unittest.TestCase):
         self.assertEqual(e_cvm.version, "1.4.4")
         self.assertEqual(e_cvm.last_updated, "2026-12-27")
 
-    def test_repo_real_skills_intent_keywords_partially_populated(self):
-        """At least 50% of skills should have populated intent_keywords."""
+    def test_repo_real_skills_trigger_phrases_populated(self):
+        """>=50% of production skills declare frontmatter trigger phrases.
+
+        `intent_keywords` now holds only backtick API names (Neighbour-skill
+        "Not for ... (use `qcloud-*-ops`)" references were excluded in L43), so
+        frontmatter `trigger_phrases` is the authoritative trigger coverage
+        signal for the measurement router.
+        """
         names = self.reg.discover()
         # Exclude the M3 stub (has no eval_queries.json or backtick API names).
         production = [n for n in names if n != "qcloud-test-ops"]
         populated = sum(1 for n in production
-                        if self.reg.get_entry(n).intent_keywords)
+                        if self.reg.get_entry(n).trigger_phrases)
         self.assertGreaterEqual(populated, len(production) // 2,
-                                f"only {populated}/{len(production)} production skills have intent_keywords")
+                                f"only {populated}/{len(production)} production skills have trigger_phrases")
 
 
 class IntentKeywordPolarityTest(unittest.TestCase):
@@ -473,6 +480,30 @@ class IntentKeywordPolarityTest(unittest.TestCase):
             kws = _load_intent_keywords(skill, "uses `DescribeInstances` internally")
             self.assertIn("kept", kws)
             self.assertIn("DescribeInstances", kws)
+
+
+class BacktickSkillNameGuardTest(unittest.TestCase):
+    """Exclusion references (`Not for ... (use qcloud-*-ops)`) must never
+    leak into routing signals or intent keywords (L43)."""
+
+    SKILL_RE = re.compile(r"^qcloud-[a-z0-9-]+-ops$", re.IGNORECASE)
+
+    def test_backtick_names_filters_skill_names_keeps_api_names(self) -> None:
+        from skill_registry import _backtick_names
+
+        got = _backtick_names(
+            "Not for VPC (use `qcloud-vpc-ops`, `QCloud-VPC-OPS`) — call `DescribeInstances`"
+        )
+        self.assertNotIn("qcloud-vpc-ops", got)
+        self.assertNotIn("QCloud-VPC-OPS", got)
+        self.assertIn("DescribeInstances", got)
+
+    def test_repo_no_skill_name_in_signals_or_keywords(self) -> None:
+        reg = SkillRegistry.from_skill_dirs(ROOT)
+        for name, entry in reg._entries.items():
+            for field in (entry.routing_signals, entry.intent_keywords):
+                leaked = [x for x in field if self.SKILL_RE.match(x)]
+                self.assertFalse(leaked, f"{name} leaked a skill name into {field}")
 
 
 # Late import so test module is self-contained even before SkillRegistry exists

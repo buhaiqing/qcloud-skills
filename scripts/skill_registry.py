@@ -156,8 +156,18 @@ def parse_frontmatter(text: str) -> dict[str, Any]:
 
 def _backtick_names(text: str) -> list[str]:
     """Backtick-quoted API names in a SKILL.md description (one extractor, used
-    by both the legacy keyword set and the metadata-only routing signals)."""
-    return re.findall(r"`([^`]+)`", text or "")
+    by both the legacy keyword set and the metadata-only routing signals).
+
+    Exclude `qcloud-*-ops` skill references: descriptions use them in
+    "Not for ... (use `qcloud-vpc-ops`)" clauses, so harvesting them as this
+    skill's own routing signals polluted the registry with neighbour skill
+    names (L43). `delegate_to` is the authoritative cross-skill signal.
+    """
+    return [
+        name
+        for name in re.findall(r"`([^`]+)`", text or "")
+        if not re.fullmatch(r"qcloud-[a-z0-9-]+-ops", name.strip(), re.IGNORECASE)
+    ]
 
 
 def _camel_split(token: str) -> list[str]:

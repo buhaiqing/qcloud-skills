@@ -7,8 +7,9 @@ description: >-
   bandwidth limits, and cross-region / cross-account network orchestration.
   User mentions CCN, 云联网, Cloud Connect Network, multi-region VPC interconnect,
   cross-region peering, cross-account network, 多地域互联, 跨账号组网, hub-and-spoke
-  network, or describes scenarios where multiple VPCs (possibly across regions
-  and accounts) need a single shared routing backbone. Not for billing, CAM,
+  network, VPC to cloud connect network, or describes scenarios where multiple
+  VPCs (possibly across regions and accounts) need a single shared routing
+  backbone. Not for billing, CAM,
   same-region same-account VPC peering (use `qcloud-vpc-ops`), IPSec / SSL VPN
   to on-prem (use `qcloud-vpn-ops`), or related products that have their own
   ops skills.
@@ -19,8 +20,8 @@ compatibility: >-
   valid API credentials, network access to Tencent Cloud endpoints.
 metadata:
   author: qcloud
-  version: "1.0.2"
-  last_updated: "2026-12-27"
+  version: "1.0.3"
+  last_updated: "2026-12-30"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   python_version_minimum: "3.8"
   api_profile: "https://cloud.tencent.com/document/api/215/19200"

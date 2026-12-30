@@ -178,7 +178,7 @@ diff <(jq -S . audit-results/router-confusion.json) /tmp/last-known.json
 
 See also: [kpi-pattern.md § Case study](../kpi-pattern.md#case-study-scoring-qcloud-skills-kpis-against-the-8-attributes) for what
 counts as a healthy baseline. Today (measured against owning-skill ground truth,
-not the phantom `intent` key, over all 34 routable skills): avg top1=94.42%,
+not the phantom `intent` key, over all 34 routable skills): avg top1=94.57%,
 misdelegation=3.04% over 34/34 scoreable skills; 4.02% of queries route
 nowhere (`fallback` in `audit-results/router-confusion.json`). The ratchet is
 0.93, the misdelegation ceiling 0.05, the target 0.70 (now above target, so the

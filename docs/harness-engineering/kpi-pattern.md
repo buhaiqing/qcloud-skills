@@ -92,7 +92,7 @@ routable, so every skill is scoreable (`unmeasured: none`):
 
 | basis | skills | avg top1 | avg misdelegation | fallback |
 |---|---|---|---|---|
-| scoreable (routable) — guard + vendor filter + trigger vocabulary + SQL brand token guard + generic `api` suppression + CNB skill | 34 | **94.42%** | **3.04%** | **4.02%** |
+| scoreable (routable) — guard + vendor filter + trigger vocabulary + SQL brand token guard + generic `api` suppression + CNB skill + L44 backtick guard | 34 | **94.57%** | **3.04%** | **4.02%** |
 
 The 34 skills carry 416 positives (min 3, max 35). The router now reads the
 frontmatter `trigger_phrases` (natural-language phrases the skill author
@@ -315,13 +315,15 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    or passed. Read job results, not a single job badge. The CI-hooked claim in
    the matrix stays conditional: wired and blocking in its own job, executed
    only when `validate` is green.
-8. **KPI#7's ratchet stays at the Round 4 measurement (0.93); Rounds 5–9 did not move the two-decimal floor (2026-12-30).**
-   Current measurement is **94.42%** avg top1 / **3.04%** misdelegation over
+8. **KPI#7's ratchet stays at the Round 4 measurement (0.93); Rounds 5–10 did not move the two-decimal floor (2026-12-30).**
+   Current measurement is **94.57%** avg top1 / **3.04%** misdelegation over
    34/34 routable skills (Round 7 suppressed the generic `"api"` match in
    `_trigger_score` while keeping phrase denominators: CloudBase/AGSX API-key
    queries stopped routing to apigw, 3 fixed / 0 broke; R8 added `qcloud-cnb-ops`
    as the 34th product skill, 94.25%→94.42%; R9 added CNB-qualified CJK pipeline
-   trigger phrases and a stale-registry trigger-drift guard). The ratchet stays
+   trigger phrases and a stale-registry trigger-drift guard; R10 excluded `Not for ... (use
+   qcloud-*-ops)` exclusion references from `_backtick_names` and added a CCN-owned
+   `VPC to cloud connect network` trigger, 94.42%→94.57%). The ratchet stays
    **0.93** because the two-decimal floor of 0.942498 is still 0.93 (1.2498pp
    under measured) and the ceiling 0.05
    unchanged (1.96pp above measured — wide enough that one flipped negative in
@@ -336,7 +338,7 @@ that `make kpi-gates` actually enforces today (Sep 2026), the matrix is:
    lands at 93.17%, which is still above 0.93 (and far above 0.89), so the gate
    ratchet alone does NOT catch a Round 5 revert — its teeth are the two
    `harness_router_test.py` pin methods and 7 mutation kills. The measured
-   baseline (94.42%) is above the 0.70 target, so the
+   baseline (94.57%) is above the 0.70 target, so the
    `BELOW TARGET 70.00%` line no longer prints; the target remains the
    aspiration line the gate measures against. *(Earlier baselines: Round 1
    74.4949% / 5.1108% at 0.74 / 0.07; Round 2 77.3457% / 3.4343% at 0.77 /
